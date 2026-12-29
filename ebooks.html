@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sách điện tử — Bến Nghé Books</title>
+  <style>
+    :root {
+      --navy: #1B4686;
+      --navy-dark: #133363;
+      --ivory: #FAF8F5;
+      --card-bg: #FFFFFF;
+      --border: #E6E1D8;
+      --muted: #5C6B82;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--ivory);
+      color: #162238;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* 1. Top Banner 1920x80px */
+    .top-banner-wrap {
+      width: 100%;
+      height: 80px;
+      background: var(--navy-dark);
+      display: flex;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .top-banner {
+      width: 100%;
+      max-width: 1920px;
+      height: 80px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ivory);
+      background: linear-gradient(90deg, #133363, #1B4686, #133363);
+    }
+    .top-banner img { width: 100%; height: 80px; object-fit: cover; display: block; }
+    .top-banner-fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 12px;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+    }
+    .top-banner img.loaded + .top-banner-fallback { display: none; }
+
+    /* 2. Menu đồng bộ */
+    .menu-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--navy);
+      color: var(--ivory);
+      border-bottom: 1px solid rgba(250, 248, 245, 0.14);
+    }
+    .menu-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand-link {
+      color: var(--ivory);
+      text-decoration: none;
+      font-size: 20px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: var(--ivory);
+      color: var(--navy);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .menu-toggle {
+      display: none;
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--ivory);
+      border: 1px solid rgba(250, 248, 245, 0.35);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .nav-links a, .login-btn {
+      color: var(--ivory);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      padding: 6px 2px;
+      white-space: nowrap;
+    }
+    .nav-links a.active { color: #EBD399; }
+    .login-btn {
+      border: 1px solid rgba(250, 248, 245, 0.45);
+      border-radius: 8px;
+      padding: 6px 14px;
+    }
+    .nav-links a:hover, .login-btn:hover { color: #EBD399; border-color: #EBD399; }
+
+    .nav-search { position: relative; display: flex; align-items: center; }
+    .nav-search input {
+      width: 225px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(250, 248, 245, 0.35);
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--ivory);
+      font-size: 13px;
+      outline: none;
+    }
+    .nav-search input::placeholder { color: rgba(250, 248, 245, 0.72); }
+    .search-dropdown {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      width: 320px;
+      max-width: calc(100vw - 32px);
+      max-height: 320px;
+      overflow-y: auto;
+      background: #FFFFFF;
+      color: #162238;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.22);
+      display: none;
+      z-index: 60;
+    }
+    .search-dropdown.open { display: block; }
+    .search-item { padding: 10px 12px; border-bottom: 1px solid #F1ECE4; cursor: pointer; font-size: 13px; }
+    .search-item:last-child { border-bottom: 0; }
+    .search-item:hover { background: #FAF8F5; }
+
+    /* Header trang */
+    .page-header {
+      max-width: 1280px;
+      margin: 28px auto 14px;
+      padding: 0 24px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .breadcrumb { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    .breadcrumb a { color: var(--navy); text-decoration: none; font-weight: 600; }
+    .breadcrumb a:hover { text-decoration: underline; }
+    .page-title { margin: 0; font-size: clamp(24px, 3vw, 34px); font-weight: 800; color: #111827; }
+    .page-sub { margin: 6px 0 0; font-size: 14px; color: var(--muted); }
+    .total-badge {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--navy);
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Banner 1920x441px */
+    .cat-banner-wrap {
+      width: 100%;
+      height: 441px;
+      background: var(--navy);
+      display: flex;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+    .cat-banner {
+      width: 100%;
+      max-width: 1920px;
+      height: 441px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #133363 0%, #1B4686 60%, #275AA5 100%);
+      color: var(--ivory);
+    }
+    .cat-banner img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 441px;
+      object-fit: cover;
+      display: block;
+    }
+    .cat-banner-overlay {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      padding: 0 36px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .cat-banner.has-image .cat-banner-overlay { background: rgba(19, 51, 99, 0.48); }
+    .cat-banner h2 { margin: 0 0 10px; font-size: clamp(22px, 2.8vw, 38px); line-height: 1.2; max-width: 820px; }
+    .cat-banner p { margin: 0; font-size: clamp(14px, 1.3vw, 18px); color: #EFECE6; max-width: 720px; }
+
+    /* Thanh thể loại + Sắp xếp */
+    .main-wrap { max-width: 1280px; margin: 28px auto 64px; padding: 0 24px; }
+    .toolbar {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .genre-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .genre-btn {
+      border: 1px solid var(--border);
+      background: var(--ivory);
+      color: #162238;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .genre-btn:hover { border-color: var(--navy); color: var(--navy); }
+    .genre-btn.active { background: var(--navy); color: var(--ivory); border-color: var(--navy); }
+
+    .sort-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #F1ECE4;
+      flex-wrap: wrap;
+    }
+    .filter-summary { font-size: 13px; color: var(--muted); }
+    .sort-group { display: flex; align-items: center; gap: 10px; }
+    .sort-group label { font-size: 14px; font-weight: 700; color: var(--navy); }
+    .sort-group select {
+      min-width: 190px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #162238;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      outline: none;
+    }
+
+    /* Lưới sách (KHÔNG hiện tag thể loại bên ngoài) */
+    .books-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .book-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .book-card:hover { transform: translateY(-3px); box-shadow: 0 12px 24px rgba(27, 70, 134, 0.12); }
+    .book-cover { height: 224px; padding: 12px; color: #FFFFFF; display: flex; flex-direction: column; justify-content: space-between; }
+    .cover-top { display: flex; justify-content: flex-end; }
+    .badge {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      padding: 3px 7px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      background: rgba(15, 23, 42, 0.58);
+    }
+    .badge-free { color: #86EFAC; }
+    .badge-new { color: #93C5FD; }
+    .badge-paid { color: #FDE68A; }
+    .cover-center { text-align: center; padding: 0 4px; }
+    .cover-brand { font-size: 13px; font-weight: 800; letter-spacing: 1.5px; }
+    .cover-line { width: 34px; height: 1px; background: rgba(255,255,255,0.45); margin: 8px auto; }
+    .cover-sub { font-size: 11px; line-height: 1.35; opacity: 0.92; }
+    .book-meta { padding: 12px; display: flex; flex-direction: column; flex: 1; }
+    .book-title { margin: 0 0 4px; font-size: 14px; font-weight: 700; color: #111827; line-height: 1.35; }
+    .book-author { margin: 0 0 12px; font-size: 12px; color: var(--muted); }
+    .book-stats {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid #F1ECE4;
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .rating { color: #D97706; font-weight: 700; }
+
+    .scroll-status {
+      margin-top: 28px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      min-height: 28px;
+    }
+    .empty-box {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    /* Modal chi tiết sách (mới hiện tag thể loại ẩn) */
+    .detail-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(11, 24, 46, 0.68);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .detail-backdrop.open { display: flex; }
+    .detail-card {
+      width: 100%;
+      max-width: 620px;
+      background: #FFFFFF;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 200px 1fr;
+    }
+    .detail-cover {
+      padding: 18px;
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 290px;
+    }
+    .detail-body { padding: 20px 22px; display: flex; flex-direction: column; }
+    .detail-title { margin: 0 0 6px; font-size: 20px; font-weight: 800; color: #111827; line-height: 1.3; }
+    .detail-author { margin: 0 0 12px; font-size: 14px; color: var(--muted); }
+    .detail-stats { display: flex; gap: 16px; font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+    .detail-desc { margin: 0 0 16px; font-size: 14px; line-height: 1.55; color: #334155; }
+    .detail-tags-label { font-size: 12px; font-weight: 700; color: var(--navy); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 8px; }
+    .detail-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+    .detail-tag {
+      background: #EEF2FF;
+      color: var(--navy);
+      border: 1px solid #C7D2FE;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .detail-actions { margin-top: auto; display: flex; justify-content: flex-end; gap: 10px; }
+
+    /* Modal Đăng nhập / Đăng ký */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(11, 24, 46, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 24px;
+      border: 1px solid var(--border);
+    }
+    .modal-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .modal-tab {
+      flex: 1;
+      padding: 9px;
+      border: 1px solid var(--border);
+      background: #FAF8F5;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--navy);
+    }
+    .modal-tab.active { background: var(--navy); color: var(--ivory); border-color: var(--navy); }
+    .modal-card input {
+      width: 100%;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    .form-error { color: #B91C1C; font-size: 12px; margin: -4px 0 10px; min-height: 16px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+    .btn-navy { background: var(--navy); color: var(--ivory); border: 0; border-radius: 8px; padding: 9px 14px; font-weight: 600; cursor: pointer; }
+    .btn-ghost { background: #F1F5F9; color: #334155; border: 0; border-radius: 8px; padding: 9px 14px; cursor: pointer; }
+
+    @media (max-width: 1100px) { .books-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 900px) {
+      .menu-inner { padding: 10px 14px; gap: 10px; }
+      .brand-link { font-size: 17px; }
+      .menu-toggle { display: inline-flex; align-items: center; justify-content: center; }
+      .nav-links {
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+        padding-top: 8px;
+        border-top: 1px solid rgba(250, 248, 245, 0.16);
+      }
+      .nav-links.open { display: flex; }
+      .nav-links a { padding: 8px 4px; font-size: 15px; }
+      .nav-search { width: 100%; margin: 4px 0; }
+      .nav-search input { width: 100%; font-size: 14px; padding: 9px 12px; }
+      .search-dropdown { left: 0; right: 0; width: 100%; max-width: 100%; }
+      .login-btn { width: 100%; text-align: center; padding: 9px 12px; }
+
+      .cat-banner-wrap, .cat-banner, .cat-banner img { height: 260px; }
+      .books-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .book-cover { height: 170px; }
+      .detail-card { grid-template-columns: 1fr; }
+      .detail-cover { min-height: 160px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 1. Top Banner 1920x80px -->
+  <div class="top-banner-wrap">
+    <div class="top-banner">
+      <img src="assets/top-banner-1920x80.png" alt="Top Banner Bến Nghé Books" onload="this.classList.add('loaded')" onerror="this.remove()" />
+      <div class="top-banner-fallback">Bến Nghé Books — Tủ sách tuyển chọn &amp; cộng đồng đọc</div>
+    </div>
+  </div>
+
+  <!-- 2. Menu -->
+  <header class="menu-bar">
+    <div class="menu-inner">
+      <a class="brand-link" href="index.html" aria-label="Trang chủ Bến Nghé Books">
+        <span class="brand-mark">BN</span>
+        <span>Bến Nghé Books</span>
+      </a>
+      <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Mở menu">&#9776;</button>
+      <nav class="nav-links" id="nav-links" aria-label="Điều hướng chính">
+        <a href="https://bennghebooks.com" target="_blank" rel="noopener">Trang chủ Bến Nghé Books</a>
+        <a href="ebooks.html" class="active">Sách điện tử</a>
+        <a href="index.html#summaries">Tóm tắt sách</a>
+        <a href="index.html#news">Bản tin</a>
+        <div class="nav-search">
+          <input type="search" id="menu-search" placeholder="Tìm sách, tác giả..." autocomplete="off" />
+          <div class="search-dropdown" id="search-dropdown"></div>
+        </div>
+        <button type="button" class="login-btn" id="login-btn">Đăng nhập</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Tiêu đề trang -->
+  <div class="page-header">
+    <div>
+      <div class="breadcrumb"><a href="index.html">Trang chủ</a> / <span>Sách điện tử</span></div>
+      <h1 class="page-title">Sách điện tử</h1>
+      <p class="page-sub">Chọn thể loại để lọc theo tag ẩn do Admin gắn cho từng đầu sách.</p>
+    </div>
+    <div class="total-badge" id="total-badge">0 đầu sách</div>
+  </div>
+
+  <!-- Banner 1920x441px -->
+  <section class="cat-banner-wrap" aria-label="Banner Sách điện tử">
+    <div class="cat-banner" id="cat-banner">
+      <img id="cat-banner-img" src="assets/banner-ebooks-1920x441.png" alt="Banner Sách điện tử" />
+      <div class="cat-banner-overlay">
+        <h2>Kho Sách điện tử Bến Nghé Books</h2>
+        <p>Đọc sâu mọi lúc, lọc nhanh theo từng chuyên ngành và khám phá đầu sách mới mỗi tuần.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Thanh thể loại + Sắp xếp + Lưới sách -->
+  <main class="main-wrap">
+    <div class="toolbar">
+      <div class="genre-tabs" id="genre-tabs" role="tablist" aria-label="Thể loại sách"></div>
+      <div class="sort-row">
+        <div class="filter-summary" id="filter-summary">Đang xem: Tất cả</div>
+        <div class="sort-group">
+          <label for="sort-select">Sắp xếp theo:</label>
+          <select id="sort-select">
+            <option value="views_desc" selected>Nhiều lượt đọc</option>
+            <option value="newest">Mới nhất</option>
+            <option value="oldest">Cũ nhất</option>
+            <option value="title_asc">Từ A–Z</option>
+            <option value="title_desc">Từ Z–A</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="books-grid" id="books-grid"></div>
+    <div class="scroll-status" id="scroll-status"></div>
+    <div id="scroll-sentinel" style="height:1px;"></div>
+  </main>
+
+  <!-- Modal Chi tiết sách (CHỈ ở đây mới hiện tag thể loại ẩn) -->
+  <div class="detail-backdrop" id="detail-backdrop" role="dialog" aria-modal="true" aria-label="Chi tiết sách">
+    <div class="detail-card">
+      <div class="detail-cover" id="detail-cover">
+        <div class="cover-top"><span class="badge" id="detail-badge"></span></div>
+        <div class="cover-center">
+          <div class="cover-brand">BẾN NGHÉ</div>
+          <div class="cover-line"></div>
+          <div class="cover-sub" id="detail-cover-title"></div>
+        </div>
+        <div style="height:12px;"></div>
+      </div>
+      <div class="detail-body">
+        <h2 class="detail-title" id="detail-title"></h2>
+        <p class="detail-author" id="detail-author"></p>
+        <div class="detail-stats">
+          <span class="rating" id="detail-rating"></span>
+          <span id="detail-views"></span>
+        </div>
+        <p class="detail-desc" id="detail-desc"></p>
+        <div class="detail-tags-label">Thể loại (tag)</div>
+        <div class="detail-tags" id="detail-tags"></div>
+        <div class="detail-actions">
+          <button type="button" class="btn-ghost" id="detail-close">Đóng</button>
+          <button type="button" class="btn-navy" id="detail-read-btn">Đọc ngay</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Đăng nhập / Đăng ký -->
+  <div class="modal-backdrop" id="login-backdrop" role="dialog" aria-modal="true" aria-label="Tài khoản độc giả">
+    <div class="modal-card">
+      <div class="modal-tabs">
+        <button type="button" class="modal-tab active" id="tab-login">Đăng nhập</button>
+        <button type="button" class="modal-tab" id="tab-register">Đăng ký</button>
+      </div>
+      <form id="login-form">
+        <input type="email" id="login-email" placeholder="Email của bạn" required />
+        <input type="password" id="login-pass" placeholder="Mật khẩu" required />
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost" id="login-cancel">Đóng</button>
+          <button type="submit" class="btn-navy">Đăng nhập</button>
+        </div>
+      </form>
+      <form id="register-form" style="display:none;">
+        <input type="text" id="reg-name" placeholder="Họ và tên" required />
+        <input type="email" id="reg-email" placeholder="Gmail (ví dụ: ten@gmail.com)" required />
+        <input type="password" id="reg-pass" placeholder="Mật khẩu (tối thiểu 6 ký tự)" minlength="6" required />
+        <div class="form-error" id="reg-error"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost" id="reg-cancel">Đóng</button>
+          <button type="submit" class="btn-navy">Đăng ký</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Danh sách thể loại (sau này đọc từ bảng genres/tags trên Supabase)
+    const GENRES = [
+      { slug: "all", name: "Tất cả" },
+      { slug: "kinh-doanh", name: "Kinh doanh" },
+      { slug: "ke-toan", name: "Kế toán" },
+      { slug: "tai-chinh", name: "Tài chính" },
+      { slug: "marketing", name: "Marketing" },
+      { slug: "y-khoa", name: "Y khoa" },
+      { slug: "tieu-thuyet", name: "Tiểu thuyết" },
+      { slug: "van-hoa-lich-su", name: "Văn hóa & Lịch sử" }
+    ];
+
+    // Dữ liệu mẫu: mỗi cuốn có hiddenTags (tag ẩn do Admin gắn, 1 cuốn có thể có nhiều tag)
+    const BOOKS = [
+      { id: 1, title: "Đừng Chạy Theo Số Đông", author: "Kiên Trần", tag: "MIỄN PHÍ", rating: 4.5, views: 1542, createdAt: "2026-12-20T09:00:00Z", color: "#154360", hiddenTags: ["kinh-doanh", "tai-chinh"], desc: "Góc nhìn thẳng thắn về tư duy độc lập trong sự nghiệp, học tập và tài chính cá nhân." },
+      { id: 2, title: "Chiến Lược Marketing Thực Chiến", author: "Bến Nghé Studio", tag: "MIỄN PHÍ", rating: 4.5, views: 1320, createdAt: "2026-12-18T09:00:00Z", color: "#1E5631", hiddenTags: ["marketing", "kinh-doanh"], desc: "Tổng hợp khung chiến lược tăng trưởng, định vị thương hiệu và đo lường hiệu quả." },
+      { id: 3, title: "Quản Trị Tài Chính Cá Nhân", author: "Nguyễn Hoàng", tag: "MIỄN PHÍ", rating: 4.5, views: 1120, createdAt: "2026-12-15T09:00:00Z", color: "#146C43", hiddenTags: ["tai-chinh", "ke-toan"], desc: "Hướng dẫn lập ngân sách, đọc dòng tiền cá nhân và xây dựng quỹ dự phòng bền vững." },
+      { id: 4, title: "Chạy Trong Chánh Niệm", author: "Mackenzie L. Havey", tag: "MỚI", rating: 4.5, views: 980, createdAt: "2026-12-22T09:00:00Z", color: "#1D4ED8", hiddenTags: ["y-khoa", "tieu-thuyet"], desc: "Kết nối sức khỏe thể chất và tinh thần qua thói quen vận động chánh niệm." },
+      { id: 5, title: "Tư Duy Khởi Nghiệp Tinh Gọn", author: "Eric Ries (Tóm lược)", tag: "MIỄN PHÍ", rating: 4.5, views: 875, createdAt: "2026-12-10T09:00:00Z", color: "#9A3412", hiddenTags: ["kinh-doanh", "marketing"], desc: "Phương pháp kiểm chứng ý tưởng nhanh, giảm lãng phí khi xây dựng sản phẩm mới." },
+      { id: 6, title: "Nghệ Thuật Kể Chuyện Thương Hiệu", author: "Minh Khôi", tag: "MỚI", rating: 4.5, views: 790, createdAt: "2026-12-24T09:00:00Z", color: "#312E81", hiddenTags: ["marketing"], desc: "Cách xây dựng câu chuyện nhất quán giúp thương hiệu chạm đúng cảm xúc độc giả." },
+      { id: 7, title: "Lịch Sử Sài Gòn - Gia Định", author: "Biên khảo Bến Nghé", tag: "MỚI", rating: 4.8, views: 1240, createdAt: "2026-12-25T09:00:00Z", color: "#1B4686", hiddenTags: ["van-hoa-lich-su"], desc: "Hành trình hình thành đô thị, văn hóa đọc và đời sống cư dân vùng đất phương Nam." },
+      { id: 8, title: "Những Mùa Gió Chướng", author: "Trần Thanh", tag: "MIỄN PHÍ", rating: 4.6, views: 640, createdAt: "2026-12-05T09:00:00Z", color: "#5B21B6", hiddenTags: ["tieu-thuyet"], desc: "Tiểu thuyết về những chuyến đi dài, ký ức tuổi trẻ và sự bình yên sau biến cố." },
+      { id: 9, title: "Đọc Báo Cáo Tài Chính Dễ Hiểu", author: "Lê Minh", tag: "MỚI", rating: 4.4, views: 590, createdAt: "2026-12-12T09:00:00Z", color: "#0F766E", hiddenTags: ["ke-toan", "tai-chinh", "kinh-doanh"], desc: "Giải mã bảng cân đối kế toán, báo cáo kết quả kinh doanh và lưu chuyển tiền tệ." },
+      { id: 10, title: "Dinh Dưỡng & Phòng Bệnh Hiện Đại", author: "BS. Minh Tâm", tag: "MIỄN PHÍ", rating: 4.7, views: 830, createdAt: "2026-12-08T09:00:00Z", color: "#0369A1", hiddenTags: ["y-khoa"], desc: "Kiến thức y khoa phổ thông dễ áp dụng cho giấc ngủ, dinh dưỡng và sức khỏe dài hạn." },
+      { id: 11, title: "Nguyên Lý Kế Toán Ứng Dụng", author: "ThS. Quốc Bảo", tag: "MỚI", rating: 4.6, views: 615, createdAt: "2026-11-28T09:00:00Z", color: "#334155", hiddenTags: ["ke-toan"], desc: "Hệ thống kiến thức kế toán căn bản gắn với tình huống thực tế tại doanh nghiệp Việt Nam." },
+      { id: 12, title: "Văn Hóa Đọc Đô Thị", author: "Bến Nghé Books", tag: "MIỄN PHÍ", rating: 4.7, views: 710, createdAt: "2026-11-24T09:00:00Z", color: "#475569", hiddenTags: ["van-hoa-lich-su", "tieu-thuyet"], desc: "Tập hợp bài viết về không gian đọc, hiệu sách độc lập và thói quen đọc sách thời số hóa." },
+      { id: 13, title: "Quản Trị Rủi Ro Doanh Nghiệp", author: "Phạm Anh Tuấn", tag: "MỚI", rating: 4.4, views: 520, createdAt: "2026-11-20T09:00:00Z", color: "#7C2D12", hiddenTags: ["kinh-doanh", "tai-chinh", "ke-toan"], desc: "Nhận diện rủi ro vận hành, tài chính và pháp lý cho doanh nghiệp vừa và nhỏ." },
+      { id: 14, title: "Y Học Dự Phòng Trong Gia Đình", author: "BS. Lan Anh", tag: "MIỄN PHÍ", rating: 4.5, views: 490, createdAt: "2026-11-16T09:00:00Z", color: "#0E7490", hiddenTags: ["y-khoa"], desc: "Cẩm nang theo dõi các chỉ số sức khỏe cơ bản và phòng ngừa bệnh mãn tính." },
+      { id: 15, title: "Bản Giao Hưởng Đêm Mưa", author: "Hải Yến", tag: "MỚI", rating: 4.6, views: 440, createdAt: "2026-11-12T09:00:00Z", color: "#4C1D95", hiddenTags: ["tieu-thuyet"], desc: "Tuyển tập truyện ngắn tinh tế xoay quanh những cuộc gặp gỡ bất ngờ giữa lòng phố thị." }
+    ];
+
+    const genreNameMap = Object.fromEntries(GENRES.map((g) => [g.slug, g.name]));
+    document.getElementById("total-badge").textContent = `${BOOKS.length} đầu sách`;
+
+    const bannerEl = document.getElementById("cat-banner");
+    const bannerImg = document.getElementById("cat-banner-img");
+    bannerImg.addEventListener("load", () => bannerEl.classList.add("has-image"));
+    bannerImg.addEventListener("error", () => bannerImg.remove());
+
+    // Menu mobile
+    const menuToggle = document.getElementById("menu-toggle");
+    const navLinks = document.getElementById("nav-links");
+    menuToggle.addEventListener("click", () => {
+      const open = navLinks.classList.toggle("open");
+      menuToggle.setAttribute("aria-expanded", String(open));
+    });
+
+    let activeGenre = "all";
+    let activeSort = "views_desc";
+    const BATCH_SIZE = 12;
+    let renderedCount = 0;
+    let currentList = [];
+
+    function renderGenreTabs() {
+      const wrap = document.getElementById("genre-tabs");
+      wrap.innerHTML = "";
+      GENRES.forEach((g) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `genre-btn ${g.slug === activeGenre ? "active" : ""}`;
+        btn.setAttribute("role", "tab");
+        btn.setAttribute("aria-selected", String(g.slug === activeGenre));
+        btn.textContent = g.name;
+        btn.addEventListener("click", () => {
+          activeGenre = g.slug;
+          renderGenreTabs();
+          resetAndRender();
+        });
+        wrap.appendChild(btn);
+      });
+    }
+
+    function getFilteredSortedBooks() {
+      const filtered = activeGenre === "all"
+        ? [...BOOKS]
+        : BOOKS.filter((b) => Array.isArray(b.hiddenTags) && b.hiddenTags.includes(activeGenre));
+
+      if (activeSort === "views_desc") filtered.sort((a, b) => b.views - a.views || b.id - a.id);
+      else if (activeSort === "newest") filtered.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt) || b.id - a.id);
+      else if (activeSort === "oldest") filtered.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt) || a.id - b.id);
+      else if (activeSort === "title_asc") filtered.sort((a, b) => a.title.localeCompare(b.title, "vi", { sensitivity: "base" }));
+      else if (activeSort === "title_desc") filtered.sort((a, b) => b.title.localeCompare(a.title, "vi", { sensitivity: "base" }) * -1);
+
+      return filtered;
+    }
+
+    // Modal chi tiết sách: chỉ ở đây mới hiển thị hiddenTags
+    const detailBackdrop = document.getElementById("detail-backdrop");
+    function openBookDetail(book, viewsEl) {
+      book.views += 1;
+      if (viewsEl) viewsEl.textContent = `${book.views.toLocaleString("vi-VN")} lượt`;
+
+      const badgeCls = book.tag === "MIỄN PHÍ" ? "badge-free" : (book.tag === "MỚI" ? "badge-new" : "badge-paid");
+      document.getElementById("detail-cover").style.background = `linear-gradient(160deg, ${book.color}, #0F172A)`;
+      const badgeEl = document.getElementById("detail-badge");
+      badgeEl.className = `badge ${badgeCls}`;
+      badgeEl.textContent = book.tag;
+      document.getElementById("detail-cover-title").textContent = book.title;
+      document.getElementById("detail-title").textContent = book.title;
+      document.getElementById("detail-author").textContent = book.author;
+      document.getElementById("detail-rating").textContent = `★ ${book.rating.toFixed(1)}`;
+      document.getElementById("detail-views").textContent = `${book.views.toLocaleString("vi-VN")} lượt đọc`;
+      document.getElementById("detail-desc").textContent = book.desc || "Nội dung giới thiệu đang được cập nhật.";
+
+      const tagsWrap = document.getElementById("detail-tags");
+      tagsWrap.innerHTML = (book.hiddenTags || [])
+        .map((slug) => `<span class="detail-tag">${genreNameMap[slug] || slug}</span>`)
+        .join("");
+
+      detailBackdrop.classList.add("open");
+    }
+    document.getElementById("detail-close").addEventListener("click", () => detailBackdrop.classList.remove("open"));
+    document.getElementById("detail-read-btn").addEventListener("click", () => {
+      alert("Trang đọc sách sẽ được nối khi bạn thiết lập kho nội dung/Supabase.");
+    });
+    detailBackdrop.addEventListener("click", (e) => { if (e.target === detailBackdrop) detailBackdrop.classList.remove("open"); });
+
+    // Card sách bên ngoài KHÔNG hiển thị hiddenTags
+    function createBookCard(book) {
+      const badgeCls = book.tag === "MIỄN PHÍ" ? "badge-free" : (book.tag === "MỚI" ? "badge-new" : "badge-paid");
+      const card = document.createElement("article");
+      card.className = "book-card";
+      card.innerHTML = `
+        <div class="book-cover" style="background: linear-gradient(160deg, ${book.color}, #0F172A);">
+          <div class="cover-top"><span class="badge ${badgeCls}">${book.tag}</span></div>
+          <div class="cover-center">
+            <div class="cover-brand">BẾN NGHÉ</div>
+            <div class="cover-line"></div>
+            <div class="cover-sub">${book.title}</div>
+          </div>
+          <div style="height:12px;"></div>
+        </div>
+        <div class="book-meta">
+          <h3 class="book-title">${book.title}</h3>
+          <p class="book-author">${book.author}</p>
+          <div class="book-stats">
+            <span class="rating">★ ${book.rating.toFixed(1)}</span>
+            <span class="views-text">${book.views.toLocaleString("vi-VN")} lượt</span>
+          </div>
+        </div>
+      `;
+      card.addEventListener("click", () => openBookDetail(book, card.querySelector(".views-text")));
+      return card;
+    }
+
+    function appendNextBatch() {
+      const grid = document.getElementById("books-grid");
+      const status = document.getElementById("scroll-status");
+
+      if (!currentList.length) {
+        grid.innerHTML = `<div class="empty-box" style="grid-column:1/-1;">Chưa có đầu sách nào thuộc thể loại này.</div>`;
+        status.textContent = "";
+        return;
+      }
+
+      const nextSlice = currentList.slice(renderedCount, renderedCount + BATCH_SIZE);
+      nextSlice.forEach((book) => grid.appendChild(createBookCard(book)));
+      renderedCount += nextSlice.length;
+
+      status.textContent = renderedCount < currentList.length
+        ? `Đang hiển thị ${renderedCount}/${currentList.length} đầu sách · Kéo xuống để xem tiếp`
+        : `Đã hiển thị toàn bộ ${currentList.length} đầu sách`;
+    }
+
+    function resetAndRender() {
+      document.getElementById("books-grid").innerHTML = "";
+      renderedCount = 0;
+      currentList = getFilteredSortedBooks();
+      document.getElementById("filter-summary").textContent = `Đang xem: ${genreNameMap[activeGenre]} (${currentList.length} đầu sách)`;
+      appendNextBatch();
+    }
+
+    document.getElementById("sort-select").addEventListener("change", (e) => {
+      activeSort = e.target.value;
+      resetAndRender();
+    });
+
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting) && renderedCount < currentList.length) {
+        appendNextBatch();
+      }
+    }, { rootMargin: "240px" });
+    observer.observe(document.getElementById("scroll-sentinel"));
+
+    // Tìm kiếm mờ
+    const stripVN = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
+    const searchInput = document.getElementById("menu-search");
+    const searchDropdown = document.getElementById("search-dropdown");
+    searchInput.addEventListener("input", () => {
+      const q = stripVN(searchInput.value.trim());
+      if (!q) { searchDropdown.classList.remove("open"); return; }
+      const matches = BOOKS.filter((b) => stripVN(`${b.title} ${b.author}`).includes(q)).slice(0, 8);
+      searchDropdown.innerHTML = matches.length
+        ? matches.map((b) => `<div class="search-item" data-id="${b.id}"><strong>${b.title}</strong><br><span style="color:#5C6B82">${b.author} · ★ ${b.rating.toFixed(1)}</span></div>`).join("")
+        : `<div class="search-item" style="color:#5C6B82">Không tìm thấy sách hoặc tác giả phù hợp.</div>`;
+      searchDropdown.querySelectorAll(".search-item[data-id]").forEach((el) => {
+        el.addEventListener("click", () => {
+          const found = BOOKS.find((x) => x.id === Number(el.dataset.id));
+          if (found) { openBookDetail(found); searchDropdown.classList.remove("open"); }
+        });
+      });
+      searchDropdown.classList.add("open");
+    });
+    document.addEventListener("click", (e) => { if (!e.target.closest(".nav-search")) searchDropdown.classList.remove("open"); });
+
+    // Modal Đăng nhập / Đăng ký
+    const loginBackdrop = document.getElementById("login-backdrop");
+    const tabLogin = document.getElementById("tab-login");
+    const tabRegister = document.getElementById("tab-register");
+    const loginForm = document.getElementById("login-form");
+    const registerForm = document.getElementById("register-form");
+    const regError = document.getElementById("reg-error");
+
+    document.getElementById("login-btn").addEventListener("click", () => {
+      navLinks.classList.remove("open");
+      menuToggle.setAttribute("aria-expanded", "false");
+      loginBackdrop.classList.add("open");
+    });
+    document.getElementById("login-cancel").addEventListener("click", () => loginBackdrop.classList.remove("open"));
+    document.getElementById("reg-cancel").addEventListener("click", () => loginBackdrop.classList.remove("open"));
+    loginBackdrop.addEventListener("click", (e) => { if (e.target === loginBackdrop) loginBackdrop.classList.remove("open"); });
+
+    tabLogin.addEventListener("click", () => {
+      tabLogin.classList.add("active");
+      tabRegister.classList.remove("active");
+      loginForm.style.display = "block";
+      registerForm.style.display = "none";
+    });
+    tabRegister.addEventListener("click", () => {
+      tabRegister.classList.add("active");
+      tabLogin.classList.remove("active");
+      loginForm.style.display = "none";
+      registerForm.style.display = "block";
+    });
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = document.getElementById("login-email").value.trim();
+      document.getElementById("login-btn").textContent = email.split("@")[0];
+      loginBackdrop.classList.remove("open");
+    });
+
+    registerForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("reg-name").value.trim();
+      const email = document.getElementById("reg-email").value.trim().toLowerCase();
+      if (!/^[a-z0-9._%+-]+@gmail\.com$/.test(email)) {
+        regError.textContent = "Vui lòng nhập đúng định dạng @gmail.com.";
+        return;
+      }
+      regError.textContent = "Đã kiểm tra định dạng Gmail. Khi nối Supabase Auth, hệ thống sẽ gửi link xác nhận.";
+      document.getElementById("login-btn").textContent = name.split(" ").slice(-1)[0] || "Tài khoản";
+      setTimeout(() => loginBackdrop.classList.remove("open"), 900);
+    });
+
+    renderGenreTabs();
+    resetAndRender();
+  </script>
+</body>
+</html>
