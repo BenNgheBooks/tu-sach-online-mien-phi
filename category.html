@@ -14,7 +14,7 @@
       --muted: #5C6B82;
     }
 
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
     html, body {
       margin: 0;
       padding: 0;
@@ -70,7 +70,7 @@
     .menu-inner {
       max-width: 1320px;
       margin: 0 auto;
-      padding: 12px 24px;
+      padding: 12px 32px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -169,9 +169,9 @@
 
     /* Header nhóm sách + Banner 1920x441px */
     .cat-header {
-      max-width: 1280px;
+      max-width: 1320px;
       margin: 28px auto 14px;
-      padding: 0 24px;
+      padding: 0 32px;
       display: flex;
       align-items: baseline;
       justify-content: space-between;
@@ -239,7 +239,7 @@
     .cat-banner p { margin: 0; font-size: clamp(14px, 1.3vw, 18px); color: #EFECE6; max-width: 720px; }
 
     /* Thanh sắp xếp */
-    .main-wrap { max-width: 1280px; margin: 28px auto 64px; padding: 0 24px; }
+    .main-wrap { max-width: 1320px; margin: 28px auto 64px; padding: 0 32px; }
     .toolbar {
       background: #FFFFFF;
       border: 1px solid var(--border);
@@ -270,7 +270,7 @@
     .books-grid {
       display: grid;
       grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: 16px;
+      gap: 18px;
     }
     .book-card {
       background: var(--card-bg);
@@ -283,7 +283,7 @@
       transition: transform 0.16s ease, box-shadow 0.16s ease;
     }
     .book-card:hover { transform: translateY(-3px); box-shadow: 0 12px 24px rgba(27, 70, 134, 0.12); }
-    .book-cover { height: 224px; padding: 12px; color: #FFFFFF; display: flex; flex-direction: column; justify-content: space-between; }
+    .book-cover { height: 236px; padding: 12px; color: #FFFFFF; display: flex; flex-direction: column; justify-content: space-between; }
     .cover-top { display: flex; justify-content: flex-end; }
     .badge {
       font-size: 10px;
@@ -379,7 +379,8 @@
 
     @media (max-width: 1100px) { .books-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
     @media (max-width: 900px) {
-      .menu-inner { padding: 10px 14px; gap: 10px; }
+      .menu-inner, .cat-header, .main-wrap { padding-left: 16px; padding-right: 16px; }
+      .menu-inner { padding-top: 10px; padding-bottom: 10px; gap: 10px; }
       .brand-link { font-size: 17px; }
       .menu-toggle { display: inline-flex; align-items: center; justify-content: center; }
       .nav-links {
@@ -399,8 +400,8 @@
       .login-btn { width: 100%; text-align: center; padding: 9px 12px; }
 
       .cat-banner-wrap, .cat-banner, .cat-banner img { height: 260px; }
-      .books-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-      .book-cover { height: 170px; }
+      .books-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .book-cover { height: 185px; }
       .toolbar { justify-content: stretch; }
       .sort-group { width: 100%; justify-content: space-between; }
     }
