@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bến Nghé Books</title>
+  <style>
+    body { margin: 0; font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 16px 24px; background: #111827; border-bottom: 1px solid #1f2937; }
+    nav a, nav button { color: #e5e7eb; margin-left: 16px; text-decoration: none; background: none; border: 1px solid #374151; padding: 6px 12px; border-radius: 6px; cursor: pointer; }
+    .hero { padding: 48px 24px; text-align: center; background: linear-gradient(135deg, #134e4a, #0f172a); }
+    .section { max-width: 1000px; margin: 32px auto; padding: 0 20px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+    .card { background: #1e293b; padding: 16px; border-radius: 10px; }
+    .card button { margin-top: 10px; padding: 8px 12px; border: 0; border-radius: 6px; background: #14b8a6; color: #042f2e; font-weight: 600; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>Bến Nghé Books</strong>
+    <nav>
+      <a href="#catalog">Kho sách</a>
+      <a href="#news">Bản tin</a>
+      <button id="cart-btn" type="button">Giỏ hàng (<span id="cart-count">0</span>)</button>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <h1>Tủ sách online &amp; cửa hàng sách Bến Nghé Books</h1>
+    <p>Bản giao diện khởi tạo trên GitHub Pages — sẵn sàng nối Supabase.</p>
+  </section>
+
+  <section id="catalog" class="section">
+    <h2>Kệ sách nổi bật</h2>
+    <div id="book-list" class="grid"></div>
+  </section>
+
+  <section id="news" class="section">
+    <h2>Bản tin</h2>
+    <div class="card">Chào mừng bạn đến với Bến Nghé Books. Khu vực này sẽ tự tải từ Supabase ở bước sau.</div>
+  </section>
+
+  <script>
+    const books = [
+      { id: 1, title: "Lịch sử Sài Gòn - Gia Định", price: "120.000đ" },
+      { id: 2, title: "Nghệ thuật đọc sách sâu", price: "95.000đ" },
+      { id: 3, title: "Văn hóa đọc thời số", price: "110.000đ" }
+    ];
+    let cart = 0;
+    const list = document.getElementById("book-list");
+    books.forEach((b) => {
+      const el = document.createElement("div");
+      el.className = "card";
+      el.innerHTML = `<h3>${b.title}</h3><p>${b.price}</p><button type="button">Thêm vào giỏ</button>`;
+      el.querySelector("button").onclick = () => {
+        cart += 1;
+        document.getElementById("cart-count").textContent = cart;
+      };
+      list.appendChild(el);
+    });
+  </script>
+</body>
+</html>
