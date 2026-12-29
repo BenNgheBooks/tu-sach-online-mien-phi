@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bến Nghé Books</title>
+  <title>Nhóm sách — Bến Nghé Books</title>
   <style>
     :root {
       --navy: #1B4686;
@@ -24,7 +24,7 @@
       overflow-x: hidden;
     }
 
-    /* 1. Top Banner cố định 1920x80px */
+    /* 1. Top Banner 1920x80px */
     .top-banner-wrap {
       width: 100%;
       height: 80px;
@@ -57,7 +57,7 @@
     }
     .top-banner img.loaded + .top-banner-fallback { display: none; }
 
-    /* 2. Menu trang web (ẩn tab Admin trên UI độc giả) */
+    /* 2. Menu */
     .menu-bar {
       position: sticky;
       top: 0;
@@ -76,14 +76,11 @@
       gap: 14px;
       flex-wrap: wrap;
     }
-    .brand-btn {
-      background: transparent;
-      border: 0;
-      padding: 0;
+    .brand-link {
       color: var(--ivory);
+      text-decoration: none;
       font-size: 20px;
       font-weight: 700;
-      cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 10px;
@@ -106,23 +103,15 @@
       gap: 18px;
       flex-wrap: wrap;
     }
-    .nav-links a, .login-btn {
+    .nav-links a {
       color: var(--ivory);
       text-decoration: none;
       font-size: 14px;
       font-weight: 500;
-      background: transparent;
-      border: 0;
-      cursor: pointer;
       padding: 6px 2px;
       white-space: nowrap;
     }
-    .login-btn {
-      border: 1px solid rgba(250, 248, 245, 0.45);
-      border-radius: 8px;
-      padding: 6px 14px;
-    }
-    .nav-links a:hover, .login-btn:hover { color: #EBD399; border-color: #EBD399; }
+    .nav-links a:hover, .nav-links a.active { color: #EBD399; }
 
     .nav-search { position: relative; display: flex; align-items: center; }
     .nav-search input {
@@ -141,6 +130,7 @@
       top: calc(100% + 6px);
       right: 0;
       width: 320px;
+      max-width: calc(100vw - 32px);
       max-height: 320px;
       overflow-y: auto;
       background: #FFFFFF;
@@ -156,145 +146,115 @@
     .search-item:last-child { border-bottom: 0; }
     .search-item:hover { background: #FAF8F5; }
 
-    /* 3. Banner chính cố định 1920x512px (tối đa 5 banner, tự chuyển 5s + mũi tên trái/phải) */
-    .hero-banner-wrap {
+    /* Header nhóm sách + Banner 1920x441px */
+    .cat-header {
+      max-width: 1280px;
+      margin: 28px auto 14px;
+      padding: 0 24px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .breadcrumb { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    .breadcrumb a { color: var(--navy); text-decoration: none; font-weight: 600; }
+    .breadcrumb a:hover { text-decoration: underline; }
+    .cat-title { margin: 0; font-size: clamp(24px, 3vw, 34px); font-weight: 800; color: #111827; }
+    .cat-sub { margin: 6px 0 0; font-size: 14px; color: var(--muted); }
+    .cat-count { font-size: 13px; font-weight: 600; color: var(--navy); background: #FFFFFF; border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px; }
+
+    .cat-banner-wrap {
       width: 100%;
-      height: 512px;
+      height: 441px;
       background: var(--navy);
       display: flex;
       justify-content: center;
       overflow: hidden;
       position: relative;
     }
-    .hero-slider {
+    .cat-banner {
       width: 100%;
       max-width: 1920px;
-      height: 512px;
+      height: 441px;
       position: relative;
-      overflow: hidden;
-    }
-    .hero-slide {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 512px;
       display: flex;
       align-items: center;
       justify-content: center;
       background: linear-gradient(135deg, #133363 0%, #1B4686 60%, #275AA5 100%);
       color: var(--ivory);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.45s ease;
     }
-    .hero-slide.active { opacity: 1; pointer-events: auto; z-index: 1; }
-    .hero-slide img {
+    .cat-banner img {
       position: absolute;
       inset: 0;
       width: 100%;
-      height: 512px;
+      height: 441px;
       object-fit: cover;
       display: block;
     }
-    .hero-slide-overlay {
+    .cat-banner-overlay {
       position: relative;
       z-index: 2;
       width: 100%;
       height: 100%;
-      padding: 0 72px;
+      padding: 0 36px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
     }
-    .hero-slide.has-image .hero-slide-overlay { background: rgba(19, 51, 99, 0.45); }
-    .hero-slide h1 { margin: 0 0 12px; font-size: clamp(28px, 3.2vw, 44px); line-height: 1.2; max-width: 860px; }
-    .hero-slide p { margin: 0; font-size: clamp(15px, 1.4vw, 19px); color: #EFECE6; max-width: 780px; }
+    .cat-banner.has-image .cat-banner-overlay { background: rgba(19, 51, 99, 0.48); }
+    .cat-banner h2 { margin: 0 0 10px; font-size: clamp(22px, 2.8vw, 38px); line-height: 1.2; max-width: 820px; }
+    .cat-banner p { margin: 0; font-size: clamp(14px, 1.3vw, 18px); color: #EFECE6; max-width: 720px; }
 
-    .hero-arrow {
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      z-index: 5;
-      width: 46px;
-      height: 46px;
-      border-radius: 999px;
-      border: 1px solid rgba(250, 248, 245, 0.45);
-      background: rgba(19, 51, 99, 0.65);
-      color: var(--ivory);
-      font-size: 26px;
-      line-height: 1;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .hero-arrow:hover { background: rgba(19, 51, 99, 0.92); border-color: #EBD399; color: #EBD399; }
-    .hero-arrow.prev { left: 22px; }
-    .hero-arrow.next { right: 22px; }
-
-    .hero-dots {
-      position: absolute;
-      left: 50%;
-      bottom: 18px;
-      transform: translateX(-50%);
-      z-index: 5;
+    /* Thanh công cụ */
+    .main-wrap { max-width: 1280px; margin: 28px auto 60px; padding: 0 24px; }
+    .toolbar {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 24px;
       display: flex;
-      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
     }
-    .hero-dot {
-      width: 11px;
-      height: 11px;
+    .filter-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: var(--ivory);
+      color: #162238;
       border-radius: 999px;
-      border: 0;
-      padding: 0;
-      background: rgba(250, 248, 245, 0.45);
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 600;
       cursor: pointer;
     }
-    .hero-dot.active { width: 28px; background: var(--ivory); }
+    .pill-btn.active { background: var(--navy); color: var(--ivory); border-color: var(--navy); }
 
-    /* Nhóm sách */
-    .main-wrap { max-width: 1280px; margin: 36px auto 56px; padding: 0 24px; }
-    .shelf-section { margin-bottom: 44px; }
-    .shelf-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 14px; }
-    .shelf-title { margin: 0; font-size: 22px; font-weight: 800; color: #111827; }
-    .shelf-sub { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
-    .view-all { color: var(--navy); font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; }
-    .view-all:hover { text-decoration: underline; }
+    .sort-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .sort-group label { font-size: 13px; font-weight: 700; color: var(--navy); }
+    .sort-group select {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #162238;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      outline: none;
+    }
 
-    .carousel-wrap { position: relative; display: flex; align-items: center; }
+    /* Lưới sách */
     .books-grid {
-      width: 100%;
       display: grid;
       grid-template-columns: repeat(6, minmax(0, 1fr));
       gap: 16px;
     }
-
-    .nav-arrow {
-      position: absolute;
-      top: 102px;
-      z-index: 6;
-      width: 38px;
-      height: 38px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: #FFFFFF;
-      color: var(--navy);
-      font-size: 22px;
-      line-height: 1;
-      cursor: pointer;
-      box-shadow: 0 6px 18px rgba(17, 24, 39, 0.16);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .nav-arrow.prev { left: -16px; }
-    .nav-arrow.next { right: -16px; }
-    .nav-arrow.hidden { display: none; }
-    .nav-arrow:disabled { opacity: 0.28; cursor: not-allowed; box-shadow: none; }
-
-    /* Card sách */
     .book-card {
       background: var(--card-bg);
       border: 1px solid var(--border);
@@ -338,100 +298,46 @@
     }
     .rating { color: #D97706; font-weight: 700; }
 
-    .info-box { background: #FFFFFF; border: 1px solid var(--border); border-radius: 12px; padding: 20px; color: var(--muted); }
-
-    /* Popup ảnh thuần 500x500px */
-    .popup-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 100;
-      background: rgba(11, 24, 46, 0.72);
-      display: none;
+    /* Phân trang */
+    .pagination {
+      margin-top: 32px;
+      display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      gap: 8px;
+      flex-wrap: wrap;
     }
-    .popup-backdrop.open { display: flex; }
-    .popup-box {
-      position: relative;
-      width: 500px;
-      height: 500px;
-      max-width: 100%;
-      max-height: 90vw;
-      background: var(--ivory);
-      overflow: hidden;
-    }
-    .popup-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .popup-close {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      width: 34px;
-      height: 34px;
-      border-radius: 999px;
-      border: 0;
-      background: rgba(27, 70, 134, 0.92);
-      color: var(--ivory);
-      font-size: 20px;
-      cursor: pointer;
-    }
-
-    /* Modal Đăng nhập / Đăng ký */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 90;
-      background: rgba(11, 24, 46, 0.6);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal-card {
-      width: 100%;
-      max-width: 400px;
+    .page-btn {
+      min-width: 38px;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
       background: #FFFFFF;
-      border-radius: 12px;
-      padding: 24px;
-      border: 1px solid var(--border);
-    }
-    .modal-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
-    .modal-tab {
-      flex: 1;
-      padding: 9px;
-      border: 1px solid var(--border);
-      background: #FAF8F5;
-      border-radius: 8px;
-      font-weight: 600;
-      cursor: pointer;
       color: var(--navy);
+      font-weight: 700;
+      cursor: pointer;
     }
-    .modal-tab.active { background: var(--navy); color: var(--ivory); border-color: var(--navy); }
-    .modal-card input {
-      width: 100%;
-      padding: 10px 12px;
-      margin-bottom: 12px;
-      border: 1px solid #CBD5E1;
-      border-radius: 8px;
-      font-size: 14px;
+    .page-btn.active { background: var(--navy); color: var(--ivory); border-color: var(--navy); }
+    .page-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .empty-box {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--muted);
     }
-    .form-error { color: #B91C1C; font-size: 12px; margin: -4px 0 10px; min-height: 16px; }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
-    .btn-navy { background: var(--navy); color: var(--ivory); border: 0; border-radius: 8px; padding: 9px 14px; font-weight: 600; cursor: pointer; }
-    .btn-ghost { background: #F1F5F9; color: #334155; border: 0; border-radius: 8px; padding: 9px 14px; cursor: pointer; }
 
     @media (max-width: 1100px) { .books-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
     @media (max-width: 900px) {
-      .hero-banner-wrap, .hero-slider, .hero-slide, .hero-slide img { height: 320px; }
-      .hero-slide-overlay { padding: 0 56px; }
-      .hero-arrow { width: 38px; height: 38px; font-size: 22px; }
-      .hero-arrow.prev { left: 10px; }
-      .hero-arrow.next { right: 10px; }
-      .books-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .cat-banner-wrap, .cat-banner, .cat-banner img { height: 260px; }
+      .books-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .book-cover { height: 170px; }
+      .toolbar { flex-direction: column; align-items: stretch; }
+      .sort-group { justify-content: space-between; }
       .nav-search input { width: 170px; }
-      .nav-arrow.prev { left: 4px; }
-      .nav-arrow.next { right: 4px; }
     }
   </style>
 </head>
@@ -444,195 +350,95 @@
     </div>
   </div>
 
-  <!-- 2. Menu (không có tab Admin trên UI độc giả) -->
+  <!-- 2. Menu -->
   <header class="menu-bar">
     <div class="menu-inner">
-      <button type="button" class="brand-btn" id="logo-btn" aria-label="Bến Nghé Books">
+      <a class="brand-link" href="index.html">
         <span class="brand-mark">BN</span>
         <span>Bến Nghé Books</span>
-      </button>
-      <nav class="nav-links" aria-label="Điều hướng chính">
-        <a href="#shelf-doc-nhieu">Sách điện tử</a>
-        <a href="#summaries">Tóm tắt sách</a>
-        <a href="#news">Bản tin</a>
-        <a href="https://bennghebooks.com" target="_blank" rel="noopener">Bến Nghé Books</a>
+      </a>
+      <nav class="nav-links" aria-label="Điều hướng nhóm sách">
+        <a href="index.html">Trang chủ</a>
+        <a href="category.html?group=doc-nhieu" data-group="doc-nhieu">Được Đọc Nhiều</a>
+        <a href="category.html?group=de-xuat" data-group="de-xuat">Được Đề Xuất</a>
+        <a href="category.html?group=kinh-doanh" data-group="kinh-doanh">Kinh Doanh</a>
+        <a href="category.html?group=tai-chinh" data-group="tai-chinh">Tài Chính</a>
+        <a href="category.html?group=marketing" data-group="marketing">Marketing</a>
         <div class="nav-search">
-          <input type="search" id="menu-search" placeholder="Tìm sách, tác giả..." autocomplete="off" />
+          <input type="search" id="menu-search" placeholder="Tìm trong nhóm..." autocomplete="off" />
           <div class="search-dropdown" id="search-dropdown"></div>
         </div>
-        <button type="button" class="login-btn" id="login-btn">Đăng nhập</button>
       </nav>
     </div>
   </header>
 
-  <!-- 3. Banner chính 1920x512px (tối đa 5 banner) -->
-  <section class="hero-banner-wrap" id="hero-wrap" aria-label="Banner chính">
-    <div class="hero-slider" id="hero-slider"></div>
-    <button type="button" class="hero-arrow prev" id="hero-prev" aria-label="Banner trước">&lsaquo;</button>
-    <button type="button" class="hero-arrow next" id="hero-next" aria-label="Banner tiếp theo">&rsaquo;</button>
-    <div class="hero-dots" id="hero-dots" role="tablist" aria-label="Chọn banner"></div>
-  </section>
-
-  <!-- Các nhóm sách -->
-  <main class="main-wrap" id="shelves-root"></main>
-
-  <section class="main-wrap" id="summaries">
-    <div class="info-box">
-      <h2 style="margin:0 0 8px; color:var(--navy); font-size:20px;">Tóm tắt sách</h2>
-      <p style="margin:0;">Danh sách tóm tắt chuyên sâu sẽ đồng bộ từ bảng dữ liệu trên Supabase.</p>
+  <!-- Tên nhóm sách -->
+  <div class="cat-header">
+    <div>
+      <div class="breadcrumb"><a href="index.html">Trang chủ</a> / <span id="crumb-title">Nhóm sách</span></div>
+      <h1 class="cat-title" id="cat-title">Nhóm sách</h1>
+      <p class="cat-sub" id="cat-sub"></p>
     </div>
-  </section>
-
-  <section class="main-wrap" id="news">
-    <div class="info-box">
-      <h2 style="margin:0 0 8px; color:var(--navy); font-size:20px;">Bản tin</h2>
-      <p style="margin:0;">Thông báo phát hành, sự kiện đọc sách và ưu đãi mới nhất từ Bến Nghé Books.</p>
-    </div>
-  </section>
-
-  <!-- Popup ảnh thuần 500x500px -->
-  <div class="popup-backdrop" id="popup-backdrop" role="dialog" aria-modal="true" aria-label="Popup ảnh">
-    <div class="popup-box">
-      <button type="button" class="popup-close" id="popup-close" aria-label="Đóng">&times;</button>
-      <img src="assets/popup-500x500.png" alt="Bến Nghé Books" />
-    </div>
+    <div class="cat-count" id="cat-count">0 đầu sách</div>
   </div>
 
-  <!-- Modal Đăng nhập / Đăng ký -->
-  <div class="modal-backdrop" id="login-backdrop" role="dialog" aria-modal="true" aria-label="Tài khoản độc giả">
-    <div class="modal-card">
-      <div class="modal-tabs">
-        <button type="button" class="modal-tab active" id="tab-login">Đăng nhập</button>
-        <button type="button" class="modal-tab" id="tab-register">Đăng ký</button>
+  <!-- Banner nhóm sách 1920x441px -->
+  <section class="cat-banner-wrap" aria-label="Banner nhóm sách">
+    <div class="cat-banner" id="cat-banner">
+      <img id="cat-banner-img" src="" alt="" />
+      <div class="cat-banner-overlay">
+        <h2 id="cat-banner-title"></h2>
+        <p id="cat-banner-desc"></p>
       </div>
-
-      <form id="login-form">
-        <input type="email" id="login-email" placeholder="Email của bạn" required />
-        <input type="password" id="login-pass" placeholder="Mật khẩu" required />
-        <div class="modal-actions">
-          <button type="button" class="btn-ghost" id="login-cancel">Đóng</button>
-          <button type="submit" class="btn-navy">Đăng nhập</button>
-        </div>
-      </form>
-
-      <form id="register-form" style="display:none;">
-        <input type="text" id="reg-name" placeholder="Họ và tên" required />
-        <input type="email" id="reg-email" placeholder="Gmail (ví dụ: ten@gmail.com)" required />
-        <input type="password" id="reg-pass" placeholder="Mật khẩu (tối thiểu 6 ký tự)" minlength="6" required />
-        <div class="form-error" id="reg-error"></div>
-        <div class="modal-actions">
-          <button type="button" class="btn-ghost" id="reg-cancel">Đóng</button>
-          <button type="submit" class="btn-navy">Đăng ký</button>
-        </div>
-      </form>
     </div>
-  </div>
+  </section>
+
+  <!-- Thanh công cụ + Danh sách sách -->
+  <main class="main-wrap">
+    <div class="toolbar">
+      <div class="filter-pills" role="group" aria-label="Lọc theo nhãn">
+        <button type="button" class="pill-btn active" data-tag="ALL">Tất cả</button>
+        <button type="button" class="pill-btn" data-tag="MIỄN PHÍ">Miễn phí</button>
+        <button type="button" class="pill-btn" data-tag="MỚI">Mới</button>
+      </div>
+      <div class="sort-group">
+        <label for="sort-select">Sắp xếp theo:</label>
+        <select id="sort-select">
+          <option value="newest">Mới nhất</option>
+          <option value="oldest">Cũ nhất</option>
+          <option value="views_desc">Nhiều lượt đọc</option>
+          <option value="title_asc">Từ A–Z</option>
+          <option value="title_desc">Từ Z–A</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="books-grid" id="books-grid"></div>
+    <div class="pagination" id="pagination"></div>
+  </main>
 
   <script>
-    // Banner chính: tối đa 5 banner (sau này đọc từ bảng banners trên Supabase)
-    const MAX_HERO_BANNERS = 5;
-    const HERO_BANNERS = [
-      { image: "assets/hero-banner-1920x512.png", title: "Đọc sâu, lưu ghi chú & chọn sách hay", subtitle: "Sách điện tử, tóm tắt sách tuyển chọn và cộng đồng đọc Bến Nghé Books." },
-      { image: "assets/hero-banner-2-1920x512.png", title: "Tủ sách Kinh Doanh & Tài Chính", subtitle: "Cập nhật đầu sách mới mỗi tuần cùng hệ thống xếp hạng theo lượt đọc." },
-      { image: "assets/hero-banner-3-1920x512.png", title: "Tóm tắt sách tinh gọn cho người bận rộn", subtitle: "Nắm trọn khung tư duy cốt lõi trước khi chọn mua bản đầy đủ." },
-      { image: "assets/hero-banner-4-1920x512.png", title: "Văn Hóa & Lịch Sử Sài Gòn - Gia Định", subtitle: "Kho tư liệu biên khảo và ấn phẩm đặc biệt của Bến Nghé Books." },
-      { image: "assets/hero-banner-5-1920x512.png", title: "Cộng đồng đọc sách Bến Nghé Books", subtitle: "Lưu ghi chú cá nhân, theo dõi bản tin và khám phá đầu sách đề xuất." },
-      { image: "assets/hero-banner-6-1920x512.png", title: "Banner dư sẽ bị cắt", subtitle: "Không bao giờ vượt quá 5 banner." }
-    ].slice(0, MAX_HERO_BANNERS);
-
-    const heroSlider = document.getElementById("hero-slider");
-    const heroDots = document.getElementById("hero-dots");
-    const heroPrev = document.getElementById("hero-prev");
-    const heroNext = document.getElementById("hero-next");
-    const heroWrap = document.getElementById("hero-wrap");
-
-    let heroIndex = 0;
-    let heroTimer = null;
-
-    function renderHero() {
-      heroSlider.innerHTML = "";
-      heroDots.innerHTML = "";
-
-      HERO_BANNERS.forEach((b, i) => {
-        const slide = document.createElement("div");
-        slide.className = `hero-slide ${i === heroIndex ? "active" : ""}`;
-        slide.innerHTML = `
-          <img src="${b.image}" alt="${b.title}" />
-          <div class="hero-slide-overlay">
-            <h1>${b.title}</h1>
-            <p>${b.subtitle}</p>
-          </div>
-        `;
-        const img = slide.querySelector("img");
-        img.addEventListener("load", () => slide.classList.add("has-image"));
-        img.addEventListener("error", () => img.remove());
-        heroSlider.appendChild(slide);
-
-        const dot = document.createElement("button");
-        dot.type = "button";
-        dot.className = `hero-dot ${i === heroIndex ? "active" : ""}`;
-        dot.setAttribute("aria-label", `Banner ${i + 1}`);
-        dot.addEventListener("click", () => goToHero(i));
-        heroDots.appendChild(dot);
-      });
-
-      const showArrows = HERO_BANNERS.length > 1;
-      heroPrev.style.display = showArrows ? "inline-flex" : "none";
-      heroNext.style.display = showArrows ? "inline-flex" : "none";
-    }
-
-    function startHeroTimer() {
-      clearInterval(heroTimer);
-      if (HERO_BANNERS.length <= 1) return;
-      heroTimer = setInterval(() => {
-        heroIndex = (heroIndex + 1) % HERO_BANNERS.length;
-        syncHeroState();
-      }, 5000);
-    }
-
-    function syncHeroState() {
-      heroSlider.querySelectorAll(".hero-slide").forEach((el, i) => el.classList.toggle("active", i === heroIndex));
-      heroDots.querySelectorAll(".hero-dot").forEach((el, i) => el.classList.toggle("active", i === heroIndex));
-    }
-
-    function goToHero(index) {
-      heroIndex = (index + HERO_BANNERS.length) % HERO_BANNERS.length;
-      syncHeroState();
-      startHeroTimer();
-    }
-
-    renderHero();
-    startHeroTimer();
-
-    heroPrev.addEventListener("click", () => goToHero(heroIndex - 1));
-    heroNext.addEventListener("click", () => goToHero(heroIndex + 1));
-    heroWrap.addEventListener("mouseenter", () => clearInterval(heroTimer));
-    heroWrap.addEventListener("mouseleave", startHeroTimer);
-
-    // Kệ sách phân trang 6 cuốn/trang (cấu hình 15-20 cuốn/nhóm)
-    const PAGE_SIZE = 6;
-
     const SHELVES = [
-      { slug: "doc-nhieu", title: "Được Đọc Nhiều", subtitle: "Cố định trên đầu · Xếp hạng theo cấu hình Admin", sort: "views_desc", limit: 20, all: true },
-      { slug: "de-xuat", title: "Được Đề Xuất", subtitle: "Tuyển chọn bởi Ban biên tập Bến Nghé Books", category: "Đề Xuất", sort: "manual", limit: 18 },
-      { slug: "kinh-doanh", title: "Kinh Doanh", subtitle: "Vận hành, chiến lược và khởi nghiệp", category: "Kinh Doanh", sort: "title_asc", limit: 16 },
-      { slug: "tai-chinh", title: "Tài Chính", subtitle: "Quản trị dòng tiền, đầu tư và tích sản", category: "Tài Chính", sort: "views_desc", limit: 16 },
-      { slug: "marketing", title: "Marketing", subtitle: "Thương hiệu, tăng trưởng và hành vi khách hàng", category: "Marketing", sort: "views_desc", limit: 16 },
-      { slug: "van-hoa-lich-su", title: "Văn Hóa & Lịch Sử", subtitle: "Tư liệu, đô thị và ký ức đọc", category: "Văn Hóa & Lịch Sử", sort: "title_asc", limit: 15 },
-      { slug: "tieu-thuyet-van-hoc", title: "Tiểu Thuyết & Văn Học", subtitle: "Tác phẩm hư cấu, tản văn và truyện dài", category: "Tiểu Thuyết & Văn Học", sort: "views_desc", limit: 20 }
+      { slug: "doc-nhieu", title: "Được Đọc Nhiều", subtitle: "Xếp hạng theo lượt đọc và cấu hình Admin", banner: "assets/banner-doc-nhieu-1920x441.png", all: true },
+      { slug: "de-xuat", title: "Được Đề Xuất", subtitle: "Tuyển chọn bởi Ban biên tập Bến Nghé Books", banner: "assets/banner-de-xuat-1920x441.png", category: "Đề Xuất" },
+      { slug: "kinh-doanh", title: "Kinh Doanh", subtitle: "Vận hành, chiến lược và khởi nghiệp", banner: "assets/banner-kinh-doanh-1920x441.png", category: "Kinh Doanh" },
+      { slug: "tai-chinh", title: "Tài Chính", subtitle: "Quản trị dòng tiền, đầu tư và tích sản", banner: "assets/banner-tai-chinh-1920x441.png", category: "Tài Chính" },
+      { slug: "marketing", title: "Marketing", subtitle: "Thương hiệu, tăng trưởng và hành vi khách hàng", banner: "assets/banner-marketing-1920x441.png", category: "Marketing" },
+      { slug: "van-hoa-lich-su", title: "Văn Hóa & Lịch Sử", subtitle: "Tư liệu, đô thị và ký ức đọc", banner: "assets/banner-van-hoa-lich-su-1920x441.png", category: "Văn Hóa & Lịch Sử" },
+      { slug: "tieu-thuyet-van-hoc", title: "Tiểu Thuyết & Văn Học", subtitle: "Tác phẩm hư cấu, tản văn và truyện dài", banner: "assets/banner-tieu-thuyet-van-hoc-1920x441.png", category: "Tiểu Thuyết & Văn Học" }
     ];
 
     const BASE_BOOKS = [
-      { id: 1, title: "Đừng Chạy Theo Số Đông", author: "Kiên Trần", tag: "MIỄN PHÍ", rating: 4.5, views: 1542, color: "#154360", categories: ["Đề Xuất", "Kinh Doanh"] },
-      { id: 2, title: "Chiến Lược Marketing Thực Chiến", author: "Bến Nghé Studio", tag: "MIỄN PHÍ", rating: 4.5, views: 1320, color: "#1E5631", categories: ["Marketing"] },
-      { id: 3, title: "Quản Trị Tài Chính Cá Nhân", author: "Nguyễn Hoàng", tag: "MIỄN PHÍ", rating: 4.5, views: 1120, color: "#146C43", categories: ["Tài Chính"] },
-      { id: 4, title: "Chạy Trong Chánh Niệm", author: "Mackenzie L. Havey", tag: "MỚI", rating: 4.5, views: 980, color: "#1D4ED8", categories: ["Đề Xuất", "Tiểu Thuyết & Văn Học"] },
-      { id: 5, title: "Tư Duy Khởi Nghiệp Tinh Gọn", author: "Eric Ries (Tóm lược)", tag: "MIỄN PHÍ", rating: 4.5, views: 875, color: "#9A3412", categories: ["Kinh Doanh"] },
-      { id: 6, title: "Nghệ Thuật Kể Chuyện Thương Hiệu", author: "Minh Khôi", tag: "MỚI", rating: 4.5, views: 790, color: "#312E81", categories: ["Marketing", "Đề Xuất"] },
-      { id: 7, title: "Lịch Sử Sài Gòn - Gia Định", author: "Biên khảo Bến Nghé", tag: "MỚI", rating: 4.8, views: 1240, color: "#1B4686", categories: ["Văn Hóa & Lịch Sử", "Đề Xuất"] },
-      { id: 8, title: "Những Mùa Gió Chướng", author: "Trần Thanh", tag: "MIỄN PHÍ", rating: 4.6, views: 640, color: "#5B21B6", categories: ["Tiểu Thuyết & Văn Học"] },
-      { id: 9, title: "Đọc Báo Cáo Tài Chính Dễ Hiểu", author: "Lê Minh", tag: "MỚI", rating: 4.4, views: 590, color: "#0F766E", categories: ["Tài Chính"] },
-      { id: 10, title: "Văn Hóa Đọc Đô Thị", author: "Bến Nghé Books", tag: "MIỄN PHÍ", rating: 4.7, views: 710, color: "#334155", categories: ["Văn Hóa & Lịch Sử"] }
+      { id: 1, title: "Đừng Chạy Theo Số Đông", author: "Kiên Trần", tag: "MIỄN PHÍ", rating: 4.5, views: 1542, createdAt: "2026-12-20", color: "#154360", categories: ["Đề Xuất", "Kinh Doanh"] },
+      { id: 2, title: "Chiến Lược Marketing Thực Chiến", author: "Bến Nghé Studio", tag: "MIỄN PHÍ", rating: 4.5, views: 1320, createdAt: "2026-12-18", color: "#1E5631", categories: ["Marketing"] },
+      { id: 3, title: "Quản Trị Tài Chính Cá Nhân", author: "Nguyễn Hoàng", tag: "MIỄN PHÍ", rating: 4.5, views: 1120, createdAt: "2026-12-15", color: "#146C43", categories: ["Tài Chính"] },
+      { id: 4, title: "Chạy Trong Chánh Niệm", author: "Mackenzie L. Havey", tag: "MỚI", rating: 4.5, views: 980, createdAt: "2026-12-22", color: "#1D4ED8", categories: ["Đề Xuất", "Tiểu Thuyết & Văn Học"] },
+      { id: 5, title: "Tư Duy Khởi Nghiệp Tinh Gọn", author: "Eric Ries (Tóm lược)", tag: "MIỄN PHÍ", rating: 4.5, views: 875, createdAt: "2026-12-10", color: "#9A3412", categories: ["Kinh Doanh"] },
+      { id: 6, title: "Nghệ Thuật Kể Chuyện Thương Hiệu", author: "Minh Khôi", tag: "MỚI", rating: 4.5, views: 790, createdAt: "2026-12-24", color: "#312E81", categories: ["Marketing", "Đề Xuất"] },
+      { id: 7, title: "Lịch Sử Sài Gòn - Gia Định", author: "Biên khảo Bến Nghé", tag: "MỚI", rating: 4.8, views: 1240, createdAt: "2026-12-25", color: "#1B4686", categories: ["Văn Hóa & Lịch Sử", "Đề Xuất"] },
+      { id: 8, title: "Những Mùa Gió Chướng", author: "Trần Thanh", tag: "MIỄN PHÍ", rating: 4.6, views: 640, createdAt: "2026-12-05", color: "#5B21B6", categories: ["Tiểu Thuyết & Văn Học"] },
+      { id: 9, title: "Đọc Báo Cáo Tài Chính Dễ Hiểu", author: "Lê Minh", tag: "MỚI", rating: 4.4, views: 590, createdAt: "2026-12-12", color: "#0F766E", categories: ["Tài Chính"] },
+      { id: 10, title: "Văn Hóa Đọc Đô Thị", author: "Bến Nghé Books", tag: "MIỄN PHÍ", rating: 4.7, views: 710, createdAt: "2026-12-08", color: "#334155", categories: ["Văn Hóa & Lịch Sử"] }
     ];
 
     const COLORS = ["#154360", "#1E5631", "#146C43", "#1D4ED8", "#9A3412", "#312E81", "#1B4686", "#5B21B6", "#0F766E"];
@@ -641,6 +447,7 @@
     const BOOKS = [...BASE_BOOKS];
     for (let i = 11; i <= 20; i++) {
       const cat = CATS[i % CATS.length];
+      const day = String(Math.max(1, 28 - i)).padStart(2, "0");
       BOOKS.push({
         id: i,
         title: `Tuyển Tập ${cat} #${i}`,
@@ -648,189 +455,160 @@
         tag: i % 2 === 0 ? "MỚI" : "MIỄN PHÍ",
         rating: 4.5,
         views: 500 - i * 12,
+        createdAt: `2026-11-${day}`,
         color: COLORS[i % COLORS.length],
         categories: [cat]
       });
     }
 
-    const shelfState = Object.fromEntries(SHELVES.map((s) => [s.slug, { page: 0 }]));
+    const params = new URLSearchParams(window.location.search);
+    const groupSlug = params.get("group") || "doc-nhieu";
+    const shelf = SHELVES.find((s) => s.slug === groupSlug) || SHELVES[0];
 
-    function getShelfBooks(shelf) {
+    document.title = `${shelf.title} — Bến Nghé Books`;
+    document.getElementById("crumb-title").textContent = shelf.title;
+    document.getElementById("cat-title").textContent = shelf.title;
+    document.getElementById("cat-sub").textContent = shelf.subtitle;
+    document.getElementById("cat-banner-title").textContent = shelf.title;
+    document.getElementById("cat-banner-desc").textContent = shelf.subtitle;
+
+    const bannerEl = document.getElementById("cat-banner");
+    const bannerImg = document.getElementById("cat-banner-img");
+    bannerImg.alt = `Banner ${shelf.title}`;
+    bannerImg.src = shelf.banner;
+    bannerImg.addEventListener("load", () => bannerEl.classList.add("has-image"));
+    bannerImg.addEventListener("error", () => bannerImg.remove());
+
+    document.querySelectorAll(`.nav-links a[data-group="${shelf.slug}"]`).forEach((a) => a.classList.add("active"));
+
+    let activeTag = "ALL";
+    let activeSort = "newest";
+    let currentPage = 1;
+    const PER_PAGE = 12;
+
+    function getFilteredSortedBooks() {
       let list = shelf.all ? [...BOOKS] : BOOKS.filter((b) => b.categories.includes(shelf.category));
-      if (shelf.sort === "views_desc") list.sort((a, b) => b.views - a.views);
-      else if (shelf.sort === "title_asc") list.sort((a, b) => a.title.localeCompare(b.title, "vi"));
-      return list.slice(0, Math.min(20, Math.max(15, shelf.limit || 20)));
+      if (activeTag !== "ALL") list = list.filter((b) => b.tag === activeTag);
+
+      if (activeSort === "newest") list.sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id - a.id);
+      else if (activeSort === "oldest") list.sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id - b.id);
+      else if (activeSort === "views_desc") list.sort((a, b) => b.views - a.views);
+      else if (activeSort === "title_asc") list.sort((a, b) => a.title.localeCompare(b.title, "vi"));
+      else if (activeSort === "title_desc") list.sort((a, b) => b.title.localeCompare(a.title, "vi") * -1);
+
+      return list;
     }
 
-    function renderCard(book) {
-      const badgeCls = book.tag === "MIỄN PHÍ" ? "badge-free" : (book.tag === "MỚI" ? "badge-new" : "badge-paid");
-      const el = document.createElement("article");
-      el.className = "book-card";
-      el.innerHTML = `
-        <div class="book-cover" style="background: linear-gradient(160deg, ${book.color}, #0F172A);">
-          <div class="cover-top"><span class="badge ${badgeCls}">${book.tag}</span></div>
-          <div class="cover-center">
-            <div class="cover-brand">BẾN NGHÉ</div>
-            <div class="cover-line"></div>
-            <div class="cover-sub">${book.title}</div>
-          </div>
-          <div style="height:12px;"></div>
-        </div>
-        <div class="book-meta">
-          <h3 class="book-title">${book.title}</h3>
-          <p class="book-author">${book.author}</p>
-          <div class="book-stats">
-            <span class="rating">★ ${book.rating.toFixed(1)}</span>
-            <span>${book.views.toLocaleString("vi-VN")} lượt</span>
-          </div>
-        </div>
-      `;
-      el.addEventListener("click", () => {
-        book.views += 1;
-        renderShelves();
-      });
-      return el;
-    }
+    function renderGrid() {
+      const list = getFilteredSortedBooks();
+      document.getElementById("cat-count").textContent = `${list.length} đầu sách`;
 
-    function renderShelves() {
-      const root = document.getElementById("shelves-root");
-      root.innerHTML = "";
+      const totalPages = Math.max(1, Math.ceil(list.length / PER_PAGE));
+      if (currentPage > totalPages) currentPage = totalPages;
 
-      SHELVES.forEach((shelf) => {
-        const items = getShelfBooks(shelf);
-        const totalPages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
-        const st = shelfState[shelf.slug];
-        if (st.page >= totalPages) st.page = totalPages - 1;
+      const slice = list.slice((currentPage - 1) * PER_PAGE, currentPage * PER_PAGE);
+      const grid = document.getElementById("books-grid");
+      grid.innerHTML = "";
 
-        const pageItems = items.slice(st.page * PAGE_SIZE, st.page * PAGE_SIZE + PAGE_SIZE);
-        const hasPrev = st.page > 0;
-        const hasNext = st.page < totalPages - 1;
+      if (!slice.length) {
+        grid.innerHTML = `<div class="empty-box" style="grid-column:1/-1;">Chưa có đầu sách nào khớp với bộ lọc hiện tại.</div>`;
+        document.getElementById("pagination").innerHTML = "";
+        return;
+      }
 
-        const sec = document.createElement("section");
-        sec.className = "shelf-section";
-        sec.id = shelf.slug === "doc-nhieu" ? "shelf-doc-nhieu" : `shelf-${shelf.slug}`;
-        sec.innerHTML = `
-          <div class="shelf-head">
-            <div>
-              <h2 class="shelf-title">${shelf.title}</h2>
-              <p class="shelf-sub">${shelf.subtitle} · Trang ${st.page + 1}/${totalPages} (${items.length} cuốn)</p>
+      slice.forEach((book) => {
+        const badgeCls = book.tag === "MIỄN PHÍ" ? "badge-free" : (book.tag === "MỚI" ? "badge-new" : "badge-paid");
+        const card = document.createElement("article");
+        card.className = "book-card";
+        card.innerHTML = `
+          <div class="book-cover" style="background: linear-gradient(160deg, ${book.color}, #0F172A);">
+            <div class="cover-top"><span class="badge ${badgeCls}">${book.tag}</span></div>
+            <div class="cover-center">
+              <div class="cover-brand">BẾN NGHÉ</div>
+              <div class="cover-line"></div>
+              <div class="cover-sub">${book.title}</div>
             </div>
-            <a class="view-all" href="category.html?group=${encodeURIComponent(shelf.slug)}">Xem tất cả ›</a>
+            <div style="height:12px;"></div>
           </div>
-          <div class="carousel-wrap">
-            <button type="button" class="nav-arrow prev ${hasPrev ? "" : "hidden"}" aria-label="Trang trước">&lsaquo;</button>
-            <div class="books-grid"></div>
-            <button type="button" class="nav-arrow next" ${hasNext ? "" : "disabled"} aria-label="Trang tiếp theo">&rsaquo;</button>
+          <div class="book-meta">
+            <h3 class="book-title">${book.title}</h3>
+            <p class="book-author">${book.author}</p>
+            <div class="book-stats">
+              <span class="rating">★ ${book.rating.toFixed(1)}</span>
+              <span>${book.views.toLocaleString("vi-VN")} lượt</span>
+            </div>
           </div>
         `;
-
-        const grid = sec.querySelector(".books-grid");
-        pageItems.forEach((b) => grid.appendChild(renderCard(b)));
-
-        sec.querySelector(".nav-arrow.prev").addEventListener("click", () => {
-          if (st.page > 0) { st.page -= 1; renderShelves(); }
+        card.addEventListener("click", () => {
+          book.views += 1;
+          renderGrid();
         });
-        sec.querySelector(".nav-arrow.next").addEventListener("click", () => {
-          if (hasNext) { st.page += 1; renderShelves(); }
-        });
-
-        root.appendChild(sec);
+        grid.appendChild(card);
       });
-    }
 
-    renderShelves();
+      const pag = document.getElementById("pagination");
+      pag.innerHTML = "";
+      if (totalPages <= 1) return;
 
-    // Tìm kiếm mờ (bỏ dấu, thiếu/dư chữ, sai chính tả nhẹ)
-    const stripVN = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
-    function editDist(a, b) {
-      const dp = Array.from({ length: a.length + 1 }, (_, i) => [i]);
-      for (let j = 0; j <= b.length; j++) dp[0][j] = j;
-      for (let i = 1; i <= a.length; i++) {
-        for (let j = 1; j <= b.length; j++) {
-          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-        }
+      const prevBtn = document.createElement("button");
+      prevBtn.type = "button";
+      prevBtn.className = "page-btn";
+      prevBtn.textContent = "‹";
+      prevBtn.disabled = currentPage === 1;
+      prevBtn.addEventListener("click", () => { currentPage -= 1; renderGrid(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+      pag.appendChild(prevBtn);
+
+      for (let p = 1; p <= totalPages; p++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `page-btn ${p === currentPage ? "active" : ""}`;
+        btn.textContent = String(p);
+        btn.addEventListener("click", () => { currentPage = p; renderGrid(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+        pag.appendChild(btn);
       }
-      return dp[a.length][b.length];
-    }
-    function fuzzyMatch(book, rawQuery) {
-      const q = stripVN(rawQuery.trim());
-      if (!q) return false;
-      const hay = stripVN(`${book.title} ${book.author}`);
-      if (hay.includes(q)) return true;
-      const tokens = hay.split(/\s+/);
-      return q.split(/\s+/).every((word) => {
-        const tol = word.length >= 6 ? 2 : 1;
-        return hay.includes(word) || tokens.some((t) => Math.abs(t.length - word.length) <= tol && editDist(t, word) <= tol);
-      });
+
+      const nextBtn = document.createElement("button");
+      nextBtn.type = "button";
+      nextBtn.className = "page-btn";
+      nextBtn.textContent = "›";
+      nextBtn.disabled = currentPage === totalPages;
+      nextBtn.addEventListener("click", () => { currentPage += 1; renderGrid(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+      pag.appendChild(nextBtn);
     }
 
+    document.getElementById("sort-select").addEventListener("change", (e) => {
+      activeSort = e.target.value;
+      currentPage = 1;
+      renderGrid();
+    });
+
+    document.querySelectorAll(".pill-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".pill-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeTag = btn.dataset.tag;
+        currentPage = 1;
+        renderGrid();
+      });
+    });
+
+    // Tìm kiếm mờ trong nhóm
+    const stripVN = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
     const searchInput = document.getElementById("menu-search");
     const searchDropdown = document.getElementById("search-dropdown");
     searchInput.addEventListener("input", () => {
-      const q = searchInput.value;
-      if (!q.trim()) { searchDropdown.classList.remove("open"); return; }
-      const matches = BOOKS.filter((b) => fuzzyMatch(b, q)).slice(0, 8);
+      const q = stripVN(searchInput.value.trim());
+      if (!q) { searchDropdown.classList.remove("open"); return; }
+      const base = shelf.all ? BOOKS : BOOKS.filter((b) => b.categories.includes(shelf.category));
+      const matches = base.filter((b) => stripVN(`${b.title} ${b.author}`).includes(q)).slice(0, 8);
       searchDropdown.innerHTML = matches.length
         ? matches.map((b) => `<div class="search-item"><strong>${b.title}</strong><br><span style="color:#5C6B82">${b.author} · ★ ${b.rating.toFixed(1)}</span></div>`).join("")
-        : `<div class="search-item" style="color:#5C6B82">Không tìm thấy sách hoặc tác giả phù hợp.</div>`;
+        : `<div class="search-item" style="color:#5C6B82">Không tìm thấy sách phù hợp.</div>`;
       searchDropdown.classList.add("open");
     });
     document.addEventListener("click", (e) => { if (!e.target.closest(".nav-search")) searchDropdown.classList.remove("open"); });
 
-    // Popup 500x500
-    const popupBackdrop = document.getElementById("popup-backdrop");
-    const openPopup = () => popupBackdrop.classList.add("open");
-    const closePopup = () => popupBackdrop.classList.remove("open");
-    window.addEventListener("DOMContentLoaded", openPopup);
-    document.getElementById("logo-btn").addEventListener("click", openPopup);
-    document.getElementById("popup-close").addEventListener("click", closePopup);
-    popupBackdrop.addEventListener("click", (e) => { if (e.target === popupBackdrop) closePopup(); });
-
-    // Modal Đăng nhập / Đăng ký
-    const loginBackdrop = document.getElementById("login-backdrop");
-    const tabLogin = document.getElementById("tab-login");
-    const tabRegister = document.getElementById("tab-register");
-    const loginForm = document.getElementById("login-form");
-    const registerForm = document.getElementById("register-form");
-    const regError = document.getElementById("reg-error");
-
-    document.getElementById("login-btn").addEventListener("click", () => loginBackdrop.classList.add("open"));
-    document.getElementById("login-cancel").addEventListener("click", () => loginBackdrop.classList.remove("open"));
-    document.getElementById("reg-cancel").addEventListener("click", () => loginBackdrop.classList.remove("open"));
-    loginBackdrop.addEventListener("click", (e) => { if (e.target === loginBackdrop) loginBackdrop.classList.remove("open"); });
-
-    tabLogin.addEventListener("click", () => {
-      tabLogin.classList.add("active");
-      tabRegister.classList.remove("active");
-      loginForm.style.display = "block";
-      registerForm.style.display = "none";
-    });
-    tabRegister.addEventListener("click", () => {
-      tabRegister.classList.add("active");
-      tabLogin.classList.remove("active");
-      loginForm.style.display = "none";
-      registerForm.style.display = "block";
-    });
-
-    loginForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const email = document.getElementById("login-email").value.trim();
-      document.getElementById("login-btn").textContent = email.split("@")[0];
-      loginBackdrop.classList.remove("open");
-    });
-
-    registerForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const name = document.getElementById("reg-name").value.trim();
-      const email = document.getElementById("reg-email").value.trim().toLowerCase();
-      if (!/^[a-z0-9._%+-]+@gmail\.com$/.test(email)) {
-        regError.textContent = "Vui lòng nhập đúng định dạng @gmail.com.";
-        return;
-      }
-      regError.textContent = "Đã kiểm tra định dạng Gmail. Khi nối Supabase Auth, hệ thống sẽ gửi link xác nhận.";
-      document.getElementById("login-btn").textContent = name.split(" ").slice(-1)[0] || "Tài khoản";
-      setTimeout(() => loginBackdrop.classList.remove("open"), 900);
-    });
+    renderGrid();
   </script>
 </body>
 </html>
