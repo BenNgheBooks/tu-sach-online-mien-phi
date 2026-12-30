@@ -338,7 +338,7 @@
     }
     .rating { color: #D97706; font-weight: 700; }
 
-    /* Mục Tóm tắt sách (9 bài, khung vuông 1:1) & Bản tin (8 Tin tức nổi bật) */
+    /* Mục Tóm tắt sách (9 bài, khung vuông 1:1 ngang) & Bản tin (8 Tin tức nổi bật) */
     .home-section-card {
       background: #FFFFFF;
       border: 1px solid var(--border);
@@ -364,29 +364,34 @@
     .home-summary-item {
       border: 1px solid #EFECE6;
       border-radius: 10px;
-      overflow: hidden;
+      padding: 12px;
       background: #FAF8F5;
       cursor: pointer;
-      display: flex;
-      flex-direction: column;
+      display: grid;
+      grid-template-columns: 112px minmax(0, 1fr);
+      gap: 12px;
+      align-items: center;
       text-decoration: none;
       color: inherit;
       transition: border-color 0.15s ease, transform 0.15s ease;
     }
     .home-summary-item:hover { border-color: var(--navy); background: #FFFFFF; transform: translateY(-2px); }
     .home-summary-banner {
-      width: 100%;
+      width: 112px;
+      height: 112px;
       aspect-ratio: 1 / 1;
-      height: auto;
+      border-radius: 8px;
       background: linear-gradient(135deg, #133363, #1B4686);
       position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
-      color: rgba(250, 248, 245, 0.9);
-      font-size: 12px;
+      color: rgba(250, 248, 245, 0.92);
+      font-size: 11px;
       font-weight: 700;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.4px;
+      text-align: center;
+      padding: 6px;
       overflow: hidden;
     }
     .home-summary-banner img {
@@ -397,7 +402,7 @@
       object-fit: cover;
       display: block;
     }
-    .home-summary-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 5px; }
+    .home-summary-body { padding: 0; display: flex; flex-direction: column; gap: 4px; }
     .home-summary-title { margin: 0; font-size: 15px; font-weight: 700; color: #111827; line-height: 1.35; }
     .home-summary-meta { font-size: 12px; color: var(--muted); }
     .home-summary-desc { margin: 0; font-size: 13px; color: #334155; line-height: 1.48; }
@@ -540,6 +545,8 @@
       .nav-arrow.prev { left: 4px; }
       .nav-arrow.next { right: 4px; }
       .home-summaries-grid { grid-template-columns: 1fr; }
+      .home-summary-item { grid-template-columns: 88px minmax(0, 1fr); }
+      .home-summary-banner { width: 88px; height: 88px; }
       .home-news-grid { grid-template-columns: 1fr; }
     }
   </style>
@@ -946,7 +953,6 @@
     });
 
     // Tóm tắt sách (9 bài mới nhất + banner vuông) & Bản tin (8 Tin tức nổi bật)
-    // Bấm vào bài chuyển thẳng tới link bài viết, không qua popup hỏi lại.
     const SITE_NAME = "Bến Nghé Books";
     const NOW_MS = Date.now();
 
