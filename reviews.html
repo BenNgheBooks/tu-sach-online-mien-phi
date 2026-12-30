@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tóm tắt &amp; Review sách — Bến Nghé Books</title>
+  <style>
+    :root {
+      --navy: #1B4686;
+      --navy-dark: #133363;
+      --ivory: #FAF8F5;
+      --card-bg: #FFFFFF;
+      --border: #E6E1D8;
+      --muted: #5C6B82;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--ivory);
+      color: #162238;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* 1. Top Banner 1920x80px */
+    .top-banner-wrap {
+      width: 100%;
+      height: 80px;
+      background: var(--navy-dark);
+      display: flex;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .top-banner {
+      width: 100%;
+      max-width: 1920px;
+      height: 80px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ivory);
+      background: linear-gradient(90deg, #133363, #1B4686, #133363);
+    }
+    .top-banner img { width: 100%; height: 80px; object-fit: cover; display: block; }
+    .top-banner-fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 12px;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+    }
+    .top-banner img.loaded + .top-banner-fallback { display: none; }
+
+    /* 2. Menu */
+    .menu-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--navy);
+      color: var(--ivory);
+      border-bottom: 1px solid rgba(250, 248, 245, 0.14);
+    }
+    .menu-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 12px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand-link {
+      color: var(--ivory);
+      text-decoration: none;
+      font-size: 20px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: var(--ivory);
+      color: var(--navy);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .menu-toggle {
+      display: none;
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--ivory);
+      border: 1px solid rgba(250, 248, 245, 0.35);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .nav-links { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .nav-links a {
+      color: var(--ivory);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 6px 2px;
+      white-space: nowrap;
+    }
+    .nav-links a.active { color: #EBD399; }
+    .nav-links a:hover { color: #EBD399; }
+
+    /* Tiêu đề trang */
+    .page-header {
+      max-width: 1320px;
+      margin: 28px auto 14px;
+      padding: 0 32px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .breadcrumb { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    .breadcrumb a { color: var(--navy); text-decoration: none; font-weight: 600; }
+    .page-title { margin: 0; font-size: clamp(24px, 3vw, 34px); font-weight: 800; color: #111827; }
+    .page-sub { margin: 6px 0 0; font-size: 14px; color: var(--muted); }
+    .total-badge {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--navy);
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Banner 1920x441px ngay sau tên sách/tiêu đề */
+    .cat-banner-wrap {
+      width: 100%;
+      height: 441px;
+      background: var(--navy);
+      display: flex;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+    .cat-banner {
+      width: 100%;
+      max-width: 1920px;
+      height: 441px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #133363 0%, #1B4686 60%, #275AA5 100%);
+      color: var(--ivory);
+    }
+    .cat-banner img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 441px;
+      object-fit: cover;
+      display: block;
+    }
+    .cat-banner-overlay {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      padding: 0 36px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .cat-banner.has-image .cat-banner-overlay { background: rgba(19, 51, 99, 0.5); }
+    .cat-banner h2 { margin: 0 0 10px; font-size: clamp(22px, 2.8vw, 38px); line-height: 1.2; max-width: 820px; }
+    .cat-banner p { margin: 0; font-size: clamp(14px, 1.3vw, 18px); color: #EFECE6; max-width: 720px; }
+
+    /* Khu vực bài viết */
+    .main-wrap { max-width: 1320px; margin: 28px auto 64px; padding: 0 32px; }
+    .filter-panel {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .group-tabs, .tag-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .group-btn {
+      border: 1px solid var(--border);
+      background: var(--ivory);
+      color: #162238;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .group-btn.active { background: var(--navy); color: var(--ivory); border-color: var(--navy); }
+    .tag-btn {
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tag-btn.active { background: #EEF2FF; color: var(--navy); border-color: var(--navy); }
+
+    .posts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .post-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .post-card:hover { transform: translateY(-3px); box-shadow: 0 12px 24px rgba(27, 70, 134, 0.12); }
+    .post-thumb {
+      height: 190px;
+      background: linear-gradient(135deg, #133363, #1B4686);
+      position: relative;
+      overflow: hidden;
+    }
+    .post-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .post-mode {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(15, 23, 42, 0.72);
+      color: #EBD399;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .post-body { padding: 16px; display: flex; flex-direction: column; flex: 1; }
+    .post-title { margin: 0 0 8px; font-size: 17px; font-weight: 800; color: #111827; line-height: 1.35; }
+    .post-desc { margin: 0 0 14px; font-size: 14px; color: #334155; line-height: 1.5; }
+    .post-meta {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid #F1ECE4;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Modal đọc bài nội bộ */
+    .reader-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(11, 24, 46, 0.68);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .reader-backdrop.open { display: flex; }
+    .reader-card {
+      width: 100%;
+      max-width: 720px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #FFFFFF;
+      border-radius: 14px;
+      padding: 24px 28px;
+      border: 1px solid var(--border);
+    }
+    .reader-meta { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+    .reader-content { font-size: 15px; line-height: 1.7; color: #1E293B; white-space: pre-line; }
+    .reader-actions { margin-top: 22px; display: flex; justify-content: flex-end; }
+    .btn-navy { background: var(--navy); color: var(--ivory); border: 0; border-radius: 8px; padding: 9px 16px; font-weight: 600; cursor: pointer; }
+
+    @media (max-width: 1000px) { .posts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 900px) {
+      .menu-inner, .page-header, .main-wrap { padding-left: 16px; padding-right: 16px; }
+      .menu-toggle { display: inline-flex; }
+      .nav-links { display: none; width: 100%; flex-direction: column; align-items: stretch; }
+      .nav-links.open { display: flex; }
+      .cat-banner-wrap, .cat-banner, .cat-banner img { height: 260px; }
+      .posts-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-banner-wrap">
+    <div class="top-banner">
+      <img src="assets/top-banner-1920x80.png" alt="Top Banner Bến Nghé Books" onload="this.classList.add('loaded')" onerror="this.remove()" />
+      <div class="top-banner-fallback">Bến Nghé Books — Tủ sách tuyển chọn &amp; cộng đồng đọc</div>
+    </div>
+  </div>
+
+  <header class="menu-bar">
+    <div class="menu-inner">
+      <a class="brand-link" href="index.html">
+        <span class="brand-mark">BN</span>
+        <span>Bến Nghé Books</span>
+      </a>
+      <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-label="Mở menu">&#9776;</button>
+      <nav class="nav-links" id="nav-links">
+        <a href="ebooks.html">Sách điện tử</a>
+        <a href="reviews.html" class="active">Tóm tắt &amp; Review sách</a>
+        <a href="index.html#news">Bản tin</a>
+        <a href="https://bennghebooks.com" target="_blank" rel="noopener">Bến Nghé Books</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page-header">
+    <div>
+      <div class="breadcrumb"><a href="index.html">Trang chủ</a> / <span>Tóm tắt &amp; Review sách</span></div>
+      <h1 class="page-title">Tóm tắt &amp; Review sách</h1>
+      <p class="page-sub">Blog chuyên sâu theo nhóm &amp; tag ẩn — hỗ trợ bài dẫn traffic ngoài và bài viết gốc.</p>
+    </div>
+    <div class="total-badge" id="total-badge">0 bài viết</div>
+  </div>
+
+  <!-- Banner 1920x441px ngay sau tiêu đề -->
+  <section class="cat-banner-wrap" aria-label="Banner Tóm tắt & Review sách">
+    <div class="cat-banner" id="cat-banner">
+      <img id="cat-banner-img" src="assets/banner-reviews-1920x441.png" alt="Banner Tóm tắt & Review sách" />
+      <div class="cat-banner-overlay">
+        <h2 id="banner-title">Tóm tắt &amp; Review sách</h2>
+        <p id="banner-desc">Đọc góc nhìn chọn lọc, chân dung tác giả và phân tích thơ.</p>
+      </div>
+    </div>
+  </section>
+
+  <main class="main-wrap">
+    <section class="filter-panel" aria-label="Bộ lọc nhóm và tag ẩn">
+      <div class="group-tabs" id="group-tabs"></div>
+      <div class="tag-tabs" id="tag-tabs"></div>
+    </section>
+
+    <div class="posts-grid" id="posts-grid"></div>
+  </main>
+
+  <div class="reader-backdrop" id="reader-backdrop" role="dialog" aria-modal="true">
+    <div class="reader-card">
+      <h2 id="reader-title" style="margin:0 0 6px;"></h2>
+      <div class="reader-meta" id="reader-meta"></div>
+      <div class="reader-content" id="reader-content"></div>
+      <div class="reader-actions">
+        <button type="button" class="btn-navy" id="reader-close">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Cấu hình tên website/domain tập trung (đổi ở đây -> bài 'internal' tự đổi nguồn)
+    const SITE_CONFIG = {
+      name: "Bến Nghé Books",
+      domain: "bennghebooks.com"
+    };
+
+    const GROUPS = [
+      {
+        slug: "review-sach",
+        label: "Review sách",
+        bannerDesc: "Góc nhìn phân tích kinh tế, chính trị, tiểu thuyết, marketing, quân sự...",
+        tags: [
+          { slug: "all", label: "Tất cả" },
+          { slug: "kinh-te", label: "Kinh tế" },
+          { slug: "chinh-tri", label: "Chính trị" },
+          { slug: "tieu-thuyet", label: "Tiểu thuyết" },
+          { slug: "marketing", label: "Marketing" },
+          { slug: "quan-su", label: "Quân sự" }
+        ]
+      },
+      {
+        slug: "tac-gia",
+        label: "Tác giả",
+        bannerDesc: "Chân dung, tư tưởng và liên kết các đầu sách do tác giả viết.",
+        tags: [
+          { slug: "all", label: "Tất cả" },
+          { slug: "jared-diamond", label: "Jared Diamond" },
+          { slug: "nguyen-nhat-anh", label: "Nguyễn Nhật Ánh" }
+        ]
+      },
+      {
+        slug: "phan-tich-tho",
+        label: "Phân tích thơ",
+        bannerDesc: "Giải mã thi pháp, hình tượng và mạch cảm xúc qua từng thi phẩm.",
+        tags: [
+          { slug: "all", label: "Tất cả" },
+          { slug: "tho-moi", label: "Thơ mới" },
+          { slug: "tho-co-dien", label: "Thơ cổ điển" }
+        ]
+      }
+    ];
+
+    const POSTS = [
+      {
+        id: 1,
+        group: "review-sach",
+        hiddenTags: ["kinh-te", "jared-diamond"], // xuất hiện cả ở Review sách & lọc theo Jared Diamond
+        mode: "external",
+        title: "Súng, Vi Trùng và Thép: Địa lý định hình lịch sử?",
+        desc: "Bài dẫn sang chuyên mục phân tích dài kỳ để kéo traffic về bài gốc.",
+        cover: "assets/post-diamond.png",
+        externalUrl: "https://bennghebooks.com",
+        sourceOverride: "Bến Nghé Editorial",
+        syncedAt: "2026-12-26T10:30:00Z"
+      },
+      {
+        id: 2,
+        group: "tac-gia",
+        hiddenTags: ["jared-diamond"],
+        mode: "internal",
+        title: "Jared Diamond — Nhà khoa học liên ngành giữa lòng nhân học",
+        desc: "Hành trình kết nối sinh học tiến hóa, địa lý và lịch sử nhân loại.",
+        cover: "",
+        syncedAt: "2026-12-22T08:00:00Z",
+        content: "Jared Diamond nổi tiếng với cách đặt câu hỏi lớn về sự phát triển bất bình đẳng giữa các nền văn minh. Khi gắn tag ẩn 'jared-diamond' cho cả bài tác giả và bài review sách, độc giả có thể nối mạch đọc xuyên suốt."
+      },
+      {
+        id: 3,
+        group: "review-sach",
+        hiddenTags: ["quan-su"],
+        mode: "internal",
+        title: "Binh Pháp & Chiến Lược Trong Kỷ Nguyên Dữ Liệu",
+        desc: "Đối chiếu nguyên lý tập trung lực lượng và thông tin bất đối xứng.",
+        cover: "",
+        syncedAt: "2026-12-19T14:00:00Z",
+        content: "Bài viết gốc do Admin biên soạn trực tiếp trên website. Nguồn hiển thị tự động lấy từ SITE_CONFIG.name."
+      },
+      {
+        id: 4,
+        group: "phan-tich-tho",
+        hiddenTags: ["tho-moi"],
+        mode: "external",
+        title: "Nhịp điệu cô đơn trong Thơ Mới đầu thế kỷ XX",
+        desc: "Chuyển hướng tới bài phân tích chi tiết trên trang chuyên đề.",
+        cover: "",
+        externalUrl: "https://bennghebooks.com",
+        sourceOverride: "Tạp Chí Đọc",
+        syncedAt: "2026-12-15T16:45:00Z"
+      }
+    ];
+
+    let activeGroup = "review-sach";
+    let activeTag = "all";
+
+    const bannerEl = document.getElementById("cat-banner");
+    const bannerImg = document.getElementById("cat-banner-img");
+    bannerImg.addEventListener("load", () => bannerEl.classList.add("has-image"));
+    bannerImg.addEventListener("error", () => bannerImg.remove());
+
+    document.getElementById("menu-toggle").addEventListener("click", () => {
+      document.getElementById("nav-links").classList.toggle("open");
+    });
+
+    function resolveSourceName(post) {
+      return post.mode === "internal" ? SITE_CONFIG.name : (post.sourceOverride || SITE_CONFIG.domain);
+    }
+
+    function formatDate(iso) {
+      return new Date(iso).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" });
+    }
+
+    function renderFilters() {
+      const groupObj = GROUPS.find((g) => g.slug === activeGroup) || GROUPS[0];
+      document.getElementById("banner-title").textContent = `${groupObj.label} — ${SITE_CONFIG.name}`;
+      document.getElementById("banner-desc").textContent = groupObj.bannerDesc;
+
+      const groupWrap = document.getElementById("group-tabs");
+      groupWrap.innerHTML = "";
+      GROUPS.forEach((g) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `group-btn ${g.slug === activeGroup ? "active" : ""}`;
+        btn.textContent = g.label;
+        btn.addEventListener("click", () => {
+          activeGroup = g.slug;
+          activeTag = "all";
+          renderFilters();
+          renderPosts();
+        });
+        groupWrap.appendChild(btn);
+      });
+
+      const tagWrap = document.getElementById("tag-tabs");
+      tagWrap.innerHTML = "";
+      groupObj.tags.forEach((t) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `tag-btn ${t.slug === activeTag ? "active" : ""}`;
+        btn.textContent = t.label;
+        btn.addEventListener("click", () => {
+          activeTag = t.slug;
+          renderFilters();
+          renderPosts();
+        });
+        tagWrap.appendChild(btn);
+      });
+    }
+
+    const readerBackdrop = document.getElementById("reader-backdrop");
+    document.getElementById("reader-close").addEventListener("click", () => readerBackdrop.classList.remove("open"));
+    readerBackdrop.addEventListener("click", (e) => { if (e.target === readerBackdrop) readerBackdrop.classList.remove("open"); });
+
+    function renderPosts() {
+      const list = POSTS.filter((p) => {
+        const matchGroup = activeTag !== "all"
+          ? p.hiddenTags.includes(activeTag) // cho phép tag ẩn liên kết chéo (vd: Jared Diamond)
+          : p.group === activeGroup;
+        return matchGroup;
+      });
+
+      document.getElementById("total-badge").textContent = `${list.length} bài viết`;
+      const grid = document.getElementById("posts-grid");
+      grid.innerHTML = "";
+
+      list.forEach((post) => {
+        const card = document.createElement("article");
+        card.className = "post-card";
+        const modeLabel = post.mode === "external" ? "Link ngoài · Đồng bộ" : "Bài gốc";
+        card.innerHTML = `
+          <div class="post-thumb">
+            ${post.cover ? `<img src="${post.cover}" alt="${post.title}" onerror="this.remove()" />` : ""}
+            <span class="post-mode">${modeLabel}</span>
+          </div>
+          <div class="post-body">
+            <h3 class="post-title">${post.title}</h3>
+            <p class="post-desc">${post.desc}</p>
+            <div class="post-meta">
+              <span>Nguồn: ${resolveSourceName(post)}</span>
+              <span>${formatDate(post.syncedAt)}</span>
+            </div>
+          </div>
+        `;
+        card.addEventListener("click", () => {
+          if (post.mode === "external" && post.externalUrl) {
+            window.open(post.externalUrl, "_blank", "noopener");
+            return;
+          }
+          document.getElementById("reader-title").textContent = post.title;
+          document.getElementById("reader-meta").textContent = `Nguồn: ${resolveSourceName(post)} · Cập nhật: ${formatDate(post.syncedAt)}`;
+          document.getElementById("reader-content").textContent = post.content || post.desc;
+          readerBackdrop.classList.add("open");
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    renderFilters();
+    renderPosts();
+  </script>
+</body>
+</html>
