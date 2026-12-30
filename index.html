@@ -595,11 +595,11 @@
       .book-modal-cover { min-height: 180px; }
     }
 
-    /* Footer kiểu 5 cột (trái: brand + QR + store badges, phải: 4 nhóm liên kết) */
+    /* Footer kiểu 5 cột — tông xanh navy chủ đạo */
     .site-footer {
-      background: #0F1517;
-      color: #E5E7EB;
-      border-top: 3px solid var(--navy);
+      background: linear-gradient(180deg, var(--navy) 0%, var(--navy-dark) 100%);
+      color: var(--ivory);
+      border-top: 3px solid #EBD399;
       margin-top: 32px;
     }
     .footer-inner {
@@ -615,25 +615,25 @@
       font-size: 28px;
       font-weight: 900;
       letter-spacing: 0.5px;
-      color: #FFFFFF;
+      color: var(--ivory);
       line-height: 1.05;
       margin: 0 0 8px;
     }
-    .footer-brand-logo span { color: #5B9BFF; }
+    .footer-brand-logo span { color: #EBD399; }
     .footer-company {
       margin: 0 0 14px;
       font-size: 13px;
-      color: #CBD5E1;
+      color: rgba(250, 248, 245, 0.86);
     }
     .footer-contacts {
       display: flex;
       flex-wrap: wrap;
       gap: 14px 18px;
       font-size: 13px;
-      color: #E2E8F0;
+      color: var(--ivory);
       margin-bottom: 20px;
     }
-    .footer-contacts a { color: #E2E8F0; text-decoration: none; }
+    .footer-contacts a { color: var(--ivory); text-decoration: none; }
     .footer-contacts a:hover { color: #EBD399; text-decoration: underline; }
 
     .footer-app-row {
@@ -657,7 +657,7 @@
       position: absolute;
       width: 16px;
       height: 16px;
-      border-color: #3B82F6;
+      border-color: #EBD399;
       border-style: solid;
       pointer-events: none;
     }
@@ -675,11 +675,11 @@
       text-align: center;
       font-size: 11px;
       font-weight: 700;
-      color: #0F172A;
-      background: repeating-conic-gradient(#0F172A 0% 25%, #FFFFFF 0% 50%) 50% / 14px 14px;
+      color: var(--navy-dark);
+      background: repeating-conic-gradient(#133363 0% 25%, #FFFFFF 0% 50%) 50% / 14px 14px;
     }
     .footer-qr-placeholder span {
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       padding: 3px 6px;
       border-radius: 4px;
     }
@@ -691,21 +691,21 @@
       gap: 10px;
       padding: 8px 12px;
       border-radius: 7px;
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      background: #000000;
-      color: #FFFFFF;
+      border: 1px solid rgba(250, 248, 245, 0.35);
+      background: rgba(13, 35, 68, 0.72);
+      color: var(--ivory);
       text-decoration: none;
-      transition: border-color 0.15s ease;
+      transition: border-color 0.15s ease, background 0.15s ease;
     }
-    .store-badge:hover { border-color: #EBD399; }
-    .store-badge-sub { font-size: 9px; text-transform: uppercase; letter-spacing: 0.4px; color: #CBD5E1; line-height: 1.1; }
+    .store-badge:hover { border-color: #EBD399; background: rgba(13, 35, 68, 0.95); }
+    .store-badge-sub { font-size: 9px; text-transform: uppercase; letter-spacing: 0.4px; color: rgba(250, 248, 245, 0.78); line-height: 1.1; }
     .store-badge-name { font-size: 14px; font-weight: 700; line-height: 1.2; }
 
     .footer-col-title {
       margin: 0 0 14px;
       font-size: 14px;
       font-weight: 700;
-      color: #FFFFFF;
+      color: #EBD399;
     }
     .footer-links {
       list-style: none;
@@ -716,7 +716,7 @@
       gap: 10px;
     }
     .footer-links a, .footer-link-btn {
-      color: #9CA3AF;
+      color: rgba(250, 248, 245, 0.86);
       text-decoration: none;
       font-size: 13px;
       line-height: 1.45;
@@ -726,19 +726,19 @@
       cursor: pointer;
       text-align: left;
     }
-    .footer-links a:hover, .footer-link-btn:hover { color: #FFFFFF; }
+    .footer-links a:hover, .footer-link-btn:hover { color: #EBD399; text-decoration: underline; }
 
     .footer-bottom {
       max-width: 1320px;
       margin: 0 auto;
       padding: 16px 32px 26px;
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      border-top: 1px solid rgba(250, 248, 245, 0.18);
       display: flex;
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
       font-size: 12px;
-      color: #6B7280;
+      color: rgba(250, 248, 245, 0.72);
     }
 
     @media (max-width: 1120px) {
