@@ -332,6 +332,46 @@
       color: var(--muted);
     }
 
+    /* Modal Chi tiết sách */
+    .detail-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(11, 24, 46, 0.62);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .detail-backdrop.open { display: flex; }
+    .detail-card {
+      width: 100%;
+      max-width: 720px;
+      background: #FFFFFF;
+      border-radius: 14px;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+      border: 1px solid var(--border);
+    }
+    .detail-cover {
+      padding: 16px;
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 320px;
+    }
+    .detail-body { padding: 22px; display: flex; flex-direction: column; }
+    .detail-title { margin: 0 0 4px; font-size: 22px; font-weight: 800; color: #111827; }
+    .detail-author { margin: 0 0 10px; font-size: 14px; color: var(--muted); }
+    .detail-stats { display: flex; gap: 14px; font-size: 13px; margin-bottom: 12px; color: var(--muted); }
+    .detail-desc { margin: 0 0 14px; font-size: 14px; line-height: 1.55; color: #334155; }
+    .detail-tags-label { font-size: 11px; font-weight: 700; color: var(--navy); margin-bottom: 6px; text-transform: uppercase; }
+    .detail-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+    .detail-tag { font-size: 12px; padding: 4px 10px; border-radius: 999px; background: #EFF6FF; color: var(--navy); font-weight: 600; }
+    .detail-actions { margin-top: auto; display: flex; justify-content: flex-end; gap: 10px; }
+
     /* Modal Đăng nhập / Đăng ký */
     .modal-backdrop {
       position: fixed;
@@ -374,7 +414,7 @@
     }
     .form-error { color: #B91C1C; font-size: 12px; margin: -4px 0 10px; min-height: 16px; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
-    .btn-navy { background: var(--navy); color: var(--ivory); border: 0; border-radius: 8px; padding: 9px 14px; font-weight: 600; cursor: pointer; }
+    .btn-navy { background: var(--navy); color: var(--ivory); border: 0; border-radius: 8px; padding: 9px 14px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
     .btn-ghost { background: #F1F5F9; color: #334155; border: 0; border-radius: 8px; padding: 9px 14px; cursor: pointer; }
 
     @media (max-width: 1100px) { .books-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -404,6 +444,10 @@
       .book-cover { height: 185px; }
       .toolbar { justify-content: stretch; }
       .sort-group { width: 100%; justify-content: space-between; }
+    }
+    @media (max-width: 680px) {
+      .detail-card { grid-template-columns: 1fr; }
+      .detail-cover { min-height: 190px; }
     }
   </style>
 </head>
@@ -479,6 +523,36 @@
     <div id="scroll-sentinel" style="height:1px;"></div>
   </main>
 
+  <!-- Modal Chi tiết sách -->
+  <div class="detail-backdrop" id="detail-backdrop" role="dialog" aria-modal="true" aria-label="Chi tiết sách">
+    <div class="detail-card">
+      <div class="detail-cover" id="detail-cover">
+        <div class="cover-top"><span class="badge" id="detail-badge"></span></div>
+        <div class="cover-center">
+          <div class="cover-brand">BẾN NGHÉ</div>
+          <div class="cover-line"></div>
+          <div class="cover-sub" id="detail-cover-title"></div>
+        </div>
+        <div style="height:12px;"></div>
+      </div>
+      <div class="detail-body">
+        <h2 class="detail-title" id="detail-title"></h2>
+        <p class="detail-author" id="detail-author"></p>
+        <div class="detail-stats">
+          <span class="rating" id="detail-rating"></span>
+          <span id="detail-views"></span>
+        </div>
+        <p class="detail-desc" id="detail-desc"></p>
+        <div class="detail-tags-label">Thể loại (tag)</div>
+        <div class="detail-tags" id="detail-tags"></div>
+        <div class="detail-actions">
+          <button type="button" class="btn-ghost" id="detail-close">Đóng</button>
+          <a class="btn-navy" id="detail-read-btn" href="book.html?id=1">Đọc ngay</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal Đăng nhập / Đăng ký -->
   <div class="modal-backdrop" id="login-backdrop" role="dialog" aria-modal="true" aria-label="Tài khoản độc giả">
     <div class="modal-card">
@@ -521,16 +595,16 @@
     ];
 
     const BASE_BOOKS = [
-      { id: 1, title: "Đừng Chạy Theo Số Đông", author: "Kiên Trần", tag: "MIỄN PHÍ", rating: 4.5, views: 1542, createdAt: "2026-12-20T09:00:00Z", color: "#154360", categories: ["Đề Xuất", "Kinh Doanh"] },
-      { id: 2, title: "Chiến Lược Marketing Thực Chiến", author: "Bến Nghé Studio", tag: "MIỄN PHÍ", rating: 4.5, views: 1320, createdAt: "2026-12-18T09:00:00Z", color: "#1E5631", categories: ["Marketing"] },
-      { id: 3, title: "Quản Trị Tài Chính Cá Nhân", author: "Nguyễn Hoàng", tag: "MIỄN PHÍ", rating: 4.5, views: 1120, createdAt: "2026-12-15T09:00:00Z", color: "#146C43", categories: ["Tài Chính"] },
-      { id: 4, title: "Chạy Trong Chánh Niệm", author: "Mackenzie L. Havey", tag: "MỚI", rating: 4.5, views: 980, createdAt: "2026-12-22T09:00:00Z", color: "#1D4ED8", categories: ["Đề Xuất", "Tiểu Thuyết & Văn Học"] },
-      { id: 5, title: "Tư Duy Khởi Nghiệp Tinh Gọn", author: "Eric Ries (Tóm lược)", tag: "MIỄN PHÍ", rating: 4.5, views: 875, createdAt: "2026-12-10T09:00:00Z", color: "#9A3412", categories: ["Kinh Doanh"] },
-      { id: 6, title: "Nghệ Thuật Kể Chuyện Thương Hiệu", author: "Minh Khôi", tag: "MỚI", rating: 4.5, views: 790, createdAt: "2026-12-24T09:00:00Z", color: "#312E81", categories: ["Marketing", "Đề Xuất"] },
-      { id: 7, title: "Lịch Sử Sài Gòn - Gia Định", author: "Biên khảo Bến Nghé", tag: "MỚI", rating: 4.8, views: 1240, createdAt: "2026-12-25T09:00:00Z", color: "#1B4686", categories: ["Văn Hóa & Lịch Sử", "Đề Xuất"] },
-      { id: 8, title: "Những Mùa Gió Chướng", author: "Trần Thanh", tag: "MIỄN PHÍ", rating: 4.6, views: 640, createdAt: "2026-12-05T09:00:00Z", color: "#5B21B6", categories: ["Tiểu Thuyết & Văn Học"] },
-      { id: 9, title: "Đọc Báo Cáo Tài Chính Dễ Hiểu", author: "Lê Minh", tag: "MỚI", rating: 4.4, views: 590, createdAt: "2026-12-12T09:00:00Z", color: "#0F766E", categories: ["Tài Chính"] },
-      { id: 10, title: "Văn Hóa Đọc Đô Thị", author: "Bến Nghé Books", tag: "MIỄN PHÍ", rating: 4.7, views: 710, createdAt: "2026-12-08T09:00:00Z", color: "#334155", categories: ["Văn Hóa & Lịch Sử"] }
+      { id: 1, title: "Đừng Chạy Theo Số Đông", author: "Kiên Trần", tag: "MIỄN PHÍ", rating: 4.5, views: 1542, createdAt: "2026-12-20T09:00:00Z", color: "#154360", categories: ["Đề Xuất", "Kinh Doanh"], summary: "Góc nhìn thực tế về tự chủ quyết định, quản trị kỳ vọng và xây dựng lợi thế riêng." },
+      { id: 2, title: "Chiến Lược Marketing Thực Chiến", author: "Bến Nghé Studio", tag: "MIỄN PHÍ", rating: 4.5, views: 1320, createdAt: "2026-12-18T09:00:00Z", color: "#1E5631", categories: ["Marketing"], summary: "Tổng hợp khung chiến lược tăng trưởng, định vị thương hiệu và đo lường hiệu quả." },
+      { id: 3, title: "Quản Trị Tài Chính Cá Nhân", author: "Nguyễn Hoàng", tag: "MIỄN PHÍ", rating: 4.5, views: 1120, createdAt: "2026-12-15T09:00:00Z", color: "#146C43", categories: ["Tài Chính"], summary: "Hướng dẫn lập ngân sách, đọc dòng tiền cá nhân và xây dựng quỹ dự phòng bền vững." },
+      { id: 4, title: "Chạy Trong Chánh Niệm", author: "Mackenzie L. Havey", tag: "MỚI", rating: 4.5, views: 980, createdAt: "2026-12-22T09:00:00Z", color: "#1D4ED8", categories: ["Đề Xuất", "Tiểu Thuyết & Văn Học"], summary: "Kết nối nhịp chạy bộ với sự tĩnh tại, kỷ luật và khả năng phục hồi tinh thần." },
+      { id: 5, title: "Tư Duy Khởi Nghiệp Tinh Gọn", author: "Eric Ries (Tóm lược)", tag: "MIỄN PHÍ", rating: 4.5, views: 875, createdAt: "2026-12-10T09:00:00Z", color: "#9A3412", categories: ["Kinh Doanh"], summary: "Kiểm chứng giả thuyết thị trường nhanh gọn để giảm lãng phí nguồn lực." },
+      { id: 6, title: "Nghệ Thuật Kể Chuyện Thương Hiệu", author: "Minh Khôi", tag: "MỚI", rating: 4.5, views: 790, createdAt: "2026-12-24T09:00:00Z", color: "#312E81", categories: ["Marketing", "Đề Xuất"], summary: "Xây dựng thông điệp nhất quán giúp sản phẩm chạm đúng cảm xúc người đọc." },
+      { id: 7, title: "Lịch Sử Sài Gòn - Gia Định", author: "Biên khảo Bến Nghé", tag: "MỚI", rating: 4.8, views: 1240, createdAt: "2026-12-25T09:00:00Z", color: "#1B4686", categories: ["Văn Hóa & Lịch Sử", "Đề Xuất"], summary: "Hành trình hình thành, giao thương và bản sắc đô thị phương Nam qua tư liệu." },
+      { id: 8, title: "Những Mùa Gió Chướng", author: "Trần Thanh", tag: "MIỄN PHÍ", rating: 4.6, views: 640, createdAt: "2026-12-05T09:00:00Z", color: "#5B21B6", categories: ["Tiểu Thuyết & Văn Học"], summary: "Tản văn và truyện ngắn giàu chất liệu miền Tây, chậm rãi và sâu lắng." },
+      { id: 9, title: "Đọc Báo Cáo Tài Chính Dễ Hiểu", author: "Lê Minh", tag: "MỚI", rating: 4.4, views: 590, createdAt: "2026-12-12T09:00:00Z", color: "#0F766E", categories: ["Tài Chính"], summary: "Cách nhận diện sức khỏe doanh nghiệp qua bảng cân đối, kết quả kinh doanh và lưu chuyển tiền." },
+      { id: 10, title: "Văn Hóa Đọc Đô Thị", author: "Bến Nghé Books", tag: "MIỄN PHÍ", rating: 4.7, views: 710, createdAt: "2026-12-08T09:00:00Z", color: "#334155", categories: ["Văn Hóa & Lịch Sử"], summary: "Ghi nhận không gian đọc, hiệu sách độc lập và thói quen tiếp nhận tri thức hiện đại." }
     ];
 
     const COLORS = ["#154360", "#1E5631", "#146C43", "#1D4ED8", "#9A3412", "#312E81", "#1B4686", "#5B21B6", "#0F766E"];
@@ -549,7 +623,8 @@
         views: 500 - i * 12,
         createdAt: `2026-11-${day}T09:00:00Z`,
         color: COLORS[i % COLORS.length],
-        categories: [cat]
+        categories: [cat],
+        summary: `Tuyển tập bài đọc và ghi chú chọn lọc thuộc nhóm ${cat} của Bến Nghé Books.`
       });
     }
 
@@ -598,6 +673,32 @@
       return arr;
     }
 
+    const detailBackdrop = document.getElementById("detail-backdrop");
+    function openDetailModal(book, cardEl) {
+      book.views += 1;
+      if (cardEl) {
+        const vt = cardEl.querySelector(".views-text");
+        if (vt) vt.textContent = `${book.views.toLocaleString("vi-VN")} lượt`;
+      }
+      const badgeCls = book.tag === "MIỄN PHÍ" ? "badge-free" : (book.tag === "MỚI" ? "badge-new" : "badge-paid");
+      const badgeEl = document.getElementById("detail-badge");
+      badgeEl.className = `badge ${badgeCls}`;
+      badgeEl.textContent = book.tag;
+
+      document.getElementById("detail-cover").style.background = `linear-gradient(160deg, ${book.color}, #0F172A)`;
+      document.getElementById("detail-cover-title").textContent = book.title;
+      document.getElementById("detail-title").textContent = book.title;
+      document.getElementById("detail-author").textContent = book.author;
+      document.getElementById("detail-rating").textContent = `★ ${book.rating.toFixed(1)}`;
+      document.getElementById("detail-views").textContent = `${book.views.toLocaleString("vi-VN")} lượt đọc`;
+      document.getElementById("detail-desc").textContent = book.summary || "Tuyển tập sách chọn lọc từ Bến Nghé Books.";
+      document.getElementById("detail-tags").innerHTML = (book.categories || []).map((t) => `<span class="detail-tag">${t}</span>`).join("");
+      document.getElementById("detail-read-btn").href = `book.html?id=${encodeURIComponent(book.id)}`;
+      detailBackdrop.classList.add("open");
+    }
+    document.getElementById("detail-close").addEventListener("click", () => detailBackdrop.classList.remove("open"));
+    detailBackdrop.addEventListener("click", (e) => { if (e.target === detailBackdrop) detailBackdrop.classList.remove("open"); });
+
     function createBookCard(book) {
       const badgeCls = book.tag === "MIỄN PHÍ" ? "badge-free" : (book.tag === "MỚI" ? "badge-new" : "badge-paid");
       const card = document.createElement("article");
@@ -621,9 +722,7 @@
           </div>
         </div>
       `;
-      card.addEventListener("click", () => {
-        window.location.href = `book.html?id=${encodeURIComponent(book.id)}`;
-      });
+      card.addEventListener("click", () => openDetailModal(book, card));
       return card;
     }
 
@@ -697,8 +796,15 @@
       if (!q.trim()) { searchDropdown.classList.remove("open"); return; }
       const matches = BOOKS.filter((b) => fuzzyMatch(b, q)).slice(0, 8);
       searchDropdown.innerHTML = matches.length
-        ? matches.map((b) => `<a class="search-item" style="display:block;text-decoration:none;color:inherit;" href="book.html?id=${encodeURIComponent(b.id)}"><strong>${b.title}</strong><br><span style="color:#5C6B82">${b.author} · ★ ${b.rating.toFixed(1)}</span></a>`).join("")
+        ? matches.map((b) => `<div class="search-item" data-book-id="${b.id}"><strong>${b.title}</strong><br><span style="color:#5C6B82">${b.author} · ★ ${b.rating.toFixed(1)}</span></div>`).join("")
         : `<div class="search-item" style="color:#5C6B82">Không tìm thấy sách hoặc tác giả phù hợp.</div>`;
+      searchDropdown.querySelectorAll("[data-book-id]").forEach((el) => {
+        el.addEventListener("click", () => {
+          const book = BOOKS.find((b) => b.id === Number(el.dataset.bookId));
+          searchDropdown.classList.remove("open");
+          if (book) openDetailModal(book);
+        });
+      });
       searchDropdown.classList.add("open");
     });
     document.addEventListener("click", (e) => { if (!e.target.closest(".nav-search")) searchDropdown.classList.remove("open"); });
