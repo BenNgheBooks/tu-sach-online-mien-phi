@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chi tiết sách — Bến Nghé Books</title>
+  <style>
+    :root {
+      --navy: #1B4686;
+      --navy-dark: #133363;
+      --ivory: #FAF8F5;
+      --gold: #EBD399;
+      --card: #FFFFFF;
+      --border: #E6E1D8;
+      --muted: #5C6B82;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--ivory); color: #162238; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+
+    /* Menu gọn đồng bộ */
+    .menu-bar { position: sticky; top: 0; z-index: 40; background: var(--navy); color: var(--ivory); }
+    .menu-inner { max-width: 1320px; margin: 0 auto; padding: 12px 32px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .menu-inner a, .menu-btn { color: var(--ivory); text-decoration: none; font-size: 14px; font-weight: 600; background: transparent; border: 1px solid rgba(250,248,245,0.35); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+    .menu-links { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+    /* Hero nền sách phóng to & làm mờ */
+    .book-hero { position: relative; overflow: hidden; background: var(--navy-dark); color: var(--ivory); }
+    .book-hero-bg {
+      position: absolute; inset: -24px;
+      background-size: cover; background-position: center;
+      filter: blur(26px) saturate(1.15);
+      transform: scale(1.14);
+      opacity: 0.48;
+    }
+    .book-hero-overlay { position: relative; z-index: 2; background: linear-gradient(180deg, rgba(19,51,99,0.55), rgba(19,51,99,0.88)); }
+    .book-hero-inner { max-width: 1320px; margin: 0 auto; padding: 36px 32px; display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 28px; align-items: start; }
+    .cover-box {
+      width: 100%; aspect-ratio: 3 / 4; border-radius: 12px; overflow: hidden;
+      border: 2px solid rgba(235,211,153,0.55); box-shadow: 0 20px 40px rgba(0,0,0,0.35);
+      background: linear-gradient(160deg, var(--navy), #0F172A); display: flex; align-items: center; justify-content: center; text-align: center; padding: 14px;
+    }
+    .cover-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .book-title { margin: 0 0 6px; font-size: clamp(24px, 3vw, 36px); font-weight: 800; }
+    .book-author { margin: 0 0 12px; color: var(--gold); font-size: 15px; font-weight: 600; }
+    .stats-row { display: flex; flex-wrap: wrap; gap: 14px; font-size: 14px; margin-bottom: 14px; }
+    .tags-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .tag-pill { background: rgba(250,248,245,0.14); border: 1px solid rgba(250,248,245,0.28); padding: 4px 10px; border-radius: 999px; font-size: 12px; }
+    .book-desc { margin: 0 0 20px; max-width: 780px; line-height: 1.65; color: rgba(250,248,245,0.92); }
+    .cta-row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn-gold { background: var(--gold); color: var(--navy-dark); border: 0; border-radius: 10px; padding: 11px 18px; font-weight: 800; cursor: pointer; }
+    .btn-outline { background: rgba(255,255,255,0.1); color: var(--ivory); border: 1px solid rgba(250,248,245,0.45); border-radius: 10px; padding: 11px 18px; font-weight: 700; cursor: pointer; }
+    .btn-outline.active { background: #FFFFFF; color: var(--navy-dark); border-color: #FFFFFF; }
+
+    /* Nội dung chính */
+    .wrap { max-width: 1320px; margin: 28px auto; padding: 0 32px; }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 22px; margin-bottom: 28px; }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 2px solid var(--navy); }
+    .panel-title { margin: 0; font-size: 20px; font-weight: 800; color: var(--navy); }
+
+    /* Đọc sách */
+    .reader-toolbar { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tool-btn { border: 1px solid var(--border); background: var(--ivory); color: var(--navy-dark); border-radius: 8px; padding: 6px 10px; font-weight: 700; cursor: pointer; }
+    .reader-frame { width: 100%; height: 560px; border: 1px solid var(--border); border-radius: 10px; background: #F8FAFC; }
+    .reader-text { max-width: 780px; margin: 0 auto; font-size: 17px; line-height: 1.8; color: #1E293B; }
+
+    /* 2 cột: Đánh giá & Q&A */
+    .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-bottom: 32px; }
+    .form-box { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+    .form-box select, .form-box textarea { width: 100%; padding: 10px 12px; border: 1px solid #CBD5E1; border-radius: 8px; font-family: inherit; }
+    .btn-navy { background: var(--navy); color: var(--ivory); border: 0; border-radius: 8px; padding: 9px 14px; font-weight: 700; cursor: pointer; align-self: flex-start; }
+    .item-card { border: 1px solid #EFECE6; background: var(--ivory); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+    .item-meta { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .qa-answer { margin-top: 8px; padding: 10px 12px; border-left: 3px solid var(--navy); background: #FFFFFF; border-radius: 6px; font-size: 13px; }
+    .qa-pending { color: var(--muted); font-size: 12px; font-style: italic; margin-top: 6px; }
+
+    /* 2 kệ gợi ý */
+    .shelf-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
+    .mini-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; text-decoration: none; color: inherit; display: flex; flex-direction: column; }
+    .mini-cover { height: 150px; background: linear-gradient(160deg, var(--navy), #0F172A); color: #FFF; display: flex; align-items: center; justify-content: center; padding: 10px; text-align: center; font-size: 12px; font-weight: 700; }
+    .mini-body { padding: 10px; font-size: 13px; font-weight: 700; }
+
+    @media (max-width: 960px) {
+      .book-hero-inner, .two-col { grid-template-columns: 1fr; }
+      .shelf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <header class="menu-bar">
+    <div class="menu-inner">
+      <a href="index.html">← Bến Nghé Books</a>
+      <div class="menu-links">
+        <a href="ebooks.html">Sách điện tử</a>
+        <a href="reviews.html">Tóm tắt sách</a>
+        <a href="news.html">Bản tin</a>
+        <button type="button" class="menu-btn" id="notif-btn">Thông báo (0)</button>
+        <button type="button" class="menu-btn" id="auth-btn">Đăng nhập</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="book-hero">
+    <div class="book-hero-bg" id="hero-bg"></div>
+    <div class="book-hero-overlay">
+      <div class="book-hero-inner">
+        <div class="cover-box" id="cover-box">BẾN NGHÉ</div>
+        <div>
+          <h1 class="book-title" id="book-title">Đang tải...</h1>
+          <div class="book-author" id="book-author"></div>
+          <div class="stats-row" id="book-stats"></div>
+          <div class="tags-row" id="book-tags"></div>
+          <p class="book-desc" id="book-desc"></p>
+          <div class="cta-row">
+            <button type="button" class="btn-gold" id="btn-jump-read">Đọc sách</button>
+            <button type="button" class="btn-outline" id="btn-favorite">♡ Yêu thích</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="wrap">
+    <section class="panel" id="read-section">
+      <div class="panel-head">
+        <h2 class="panel-title">Đọc sách</h2>
+        <div class="reader-toolbar">
+          <button type="button" class="tool-btn" id="font-minus">A-</button>
+          <button type="button" class="tool-btn" id="font-plus">A+</button>
+          <a class="tool-btn" id="open-raw-pdf" href="#" target="_blank" rel="noopener" style="text-decoration:none;">Mở tab mới</a>
+        </div>
+      </div>
+      <div id="reader-container"></div>
+    </section>
+
+    <div class="two-col">
+      <section class="panel" style="margin-bottom:0;">
+        <div class="panel-head"><h2 class="panel-title">Đánh giá &amp; bình luận</h2></div>
+        <form class="form-box" id="review-form">
+          <select id="review-stars">
+            <option value="5">★★★★★ (5 sao)</option>
+            <option value="4">★★★★☆ (4 sao)</option>
+            <option value="3">★★★☆☆ (3 sao)</option>
+            <option value="2">★★☆☆☆ (2 sao)</option>
+            <option value="1">★☆☆☆☆ (1 sao)</option>
+          </select>
+          <textarea id="review-comment" rows="3" placeholder="Chia sẻ cảm nhận của bạn về cuốn sách..." required></textarea>
+          <button type="submit" class="btn-navy">Gửi đánh giá</button>
+        </form>
+        <div id="reviews-list"></div>
+      </section>
+
+      <section class="panel" style="margin-bottom:0;">
+        <div class="panel-head"><h2 class="panel-title">Hỏi đáp (Q&amp;A công khai)</h2></div>
+        <form class="form-box" id="qa-form">
+          <textarea id="qa-question" rows="3" placeholder="Đặt câu hỏi cho Ban biên tập (câu trả lời sẽ hiển thị công khai và gửi thông báo cho bạn)..." required></textarea>
+          <button type="submit" class="btn-navy">Gửi câu hỏi</button>
+        </form>
+        <div id="qa-list"></div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <div class="panel-head"><h2 class="panel-title">Được đọc nhiều</h2></div>
+      <div class="shelf-grid" id="shelf-popular"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2 class="panel-title">Được đề xuất</h2></div>
+      <div class="shelf-grid" id="shelf-recommended"></div>
+    </section>
+  </main>
+
+  <div id="footer-root"></div>
+  <script src="footer.js"></script>
+
+  <script>
+    const BOOKS = [
+      { id: 1, title: "Đừng Chạy Theo Số Đông", author: "Kiên Trần", rating: 4.5, ratingsCount: 128, views: 1542, categories: ["Đề Xuất", "Kinh Doanh"], cover: "assets/covers/1.png", pdfUrl: "", summary: "Góc nhìn thực tế về tự chủ quyết định, quản trị kỳ vọng và xây dựng lợi thế riêng.", content: "Chương 1: Vì sao số đông hiếm khi đúng ở thời điểm chuyển giao...\n\nKhi thị trường ồn ào nhất, người giữ được nhịp đọc và nhịp quan sát thường nhìn thấy rủi ro sớm hơn." },
+      { id: 2, title: "Chiến Lược Marketing Thực Chiến", author: "Bến Nghé Studio", rating: 4.6, ratingsCount: 94, views: 1320, categories: ["Marketing", "Kinh Doanh"], cover: "assets/covers/2.png", pdfUrl: "", summary: "Tổng hợp khung chiến lược tăng trưởng, định vị thương hiệu và đo lường hiệu quả.", content: "Chương 1: Định vị bắt đầu từ bài toán của khách hàng...\n\nKhông có kênh nào thay thế được sản phẩm giải quyết đúng nỗi đau." }
+    ];
+
+    const params = new URLSearchParams(location.search);
+    const bookId = Number(params.get("id") || params.get("book") || 1);
+    const book = BOOKS.find((b) => b.id === bookId) || BOOKS[0];
+
+    // Trạng thái giả lập (khi nối Supabase sẽ thay bằng session + bảng thật)
+    const stateKey = (k) => `bn_${k}_${book.id}`;
+    let user = JSON.parse(localStorage.getItem("bn_demo_user") || "null");
+    let favorites = JSON.parse(localStorage.getItem("bn_favorites") || "[]");
+    let reviews = JSON.parse(localStorage.getItem(stateKey("reviews")) || "[]");
+    let qas = JSON.parse(localStorage.getItem(stateKey("qa")) || '[{"id":1,"userId":"admin-demo","asker":"Độc giả","question":"Bản này có cập nhật chương mới không?","answer":"Có, Ban biên tập cập nhật định kỳ theo từng quý.","isNewForUser":false}]');
+    let fontSize = 17;
+
+    function syncHeader() {
+      document.getElementById("auth-btn").textContent = user ? user.name : "Đăng nhập";
+      const unread = user ? qas.filter((q) => q.userId === user.id && q.answer && q.isNewForUser).length : 0;
+      document.getElementById("notif-btn").textContent = `Thông báo (${unread})`;
+    }
+
+    function requireLogin(actionText) {
+      if (user) return true;
+      const name = prompt(`Bạn cần đăng nhập để ${actionText}. Nhập tên (hoặc Gmail demo):`);
+      if (!name) return false;
+      user = { id: "user_" + name.trim().toLowerCase(), name: name.trim() };
+      localStorage.setItem("bn_demo_user", JSON.stringify(user));
+      syncHeader();
+      renderFavBtn();
+      return true;
+    }
+
+    function renderFavBtn() {
+      const btn = document.getElementById("btn-favorite");
+      const saved = user && favorites.includes(book.id);
+      btn.textContent = saved ? "♥ Đã yêu thích" : "♡ Yêu thích";
+      btn.classList.toggle("active", Boolean(saved));
+    }
+
+    function renderHero() {
+      document.title = `${book.title} — Bến Nghé Books`;
+      document.getElementById("book-title").textContent = book.title;
+      document.getElementById("book-author").textContent = `Tác giả: ${book.author}`;
+      document.getElementById("book-stats").innerHTML = `
+        <span>★ ${book.rating.toFixed(1)} (${book.ratingsCount + reviews.length} đánh giá)</span>
+        <span>${(book.views + 1).toLocaleString("vi-VN")} lượt đọc</span>
+      `;
+      document.getElementById("book-tags").innerHTML = book.categories.map((c) => `<span class="tag-pill">${c}</span>`).join("");
+      document.getElementById("book-desc").textContent = book.summary;
+
+      const bg = document.getElementById("hero-bg");
+      const coverBox = document.getElementById("cover-box");
+      if (book.cover) {
+        bg.style.backgroundImage = `url("${book.cover}")`;
+        const img = new Image();
+        img.src = book.cover;
+        img.alt = book.title;
+        img.onload = () => { coverBox.innerHTML = ""; coverBox.appendChild(img); };
+      }
+      renderFavBtn();
+    }
+
+    function renderReader() {
+      const container = document.getElementById("reader-container");
+      const openRaw = document.getElementById("open-raw-pdf");
+      if (book.pdfUrl) {
+        openRaw.href = book.pdfUrl;
+        container.innerHTML = `<iframe class="reader-frame" src="${book.pdfUrl}" title="${book.title}"></iframe>`;
+      } else {
+        openRaw.removeAttribute("href");
+        container.innerHTML = `<div class="reader-text" id="reader-text" style="font-size:${fontSize}px;">${book.content.split("\n\n").map((p) => `<p>${p}</p>`).join("")}</div>`;
+      }
+    }
+
+    function renderReviews() {
+      const el = document.getElementById("reviews-list");
+      el.innerHTML = reviews.length
+        ? reviews.map((r) => `<div class="item-card"><div class="item-meta"><strong>${r.asker}</strong> · ${"★".repeat(r.stars)}</div><div>${r.comment}</div></div>`).join("")
+        : `<p style="color:var(--muted);font-size:13px;">Chưa có đánh giá mới cho cuốn sách này.</p>`;
+    }
+
+    function renderQA() {
+      const el = document.getElementById("qa-list");
+      el.innerHTML = qas.map((q) => `
+        <div class="item-card">
+          <div class="item-meta"><strong>${q.asker}</strong> đã hỏi</div>
+          <div>${q.question}</div>
+          ${q.answer ? `<div class="qa-answer"><strong>Admin trả lời:</strong> ${q.answer}</div>` : `<div class="qa-pending">Đang chờ Admin phản hồi...</div>`}
+        </div>
+      `).join("");
+    }
+
+    function renderShelves() {
+      const draw = (id, list) => {
+        document.getElementById(id).innerHTML = list.map((b) => `
+          <a class="mini-card" href="book.html?id=${b.id}">
+            <div class="mini-cover">${b.title}</div>
+            <div class="mini-body">${b.title}</div>
+          </a>
+        `).join("");
+      };
+      draw("shelf-popular", [...BOOKS].sort((a, b) => b.views - a.views));
+      draw("shelf-recommended", BOOKS.filter((b) => b.categories.includes("Đề Xuất")));
+    }
+
+    document.getElementById("btn-jump-read").addEventListener("click", () => {
+      document.getElementById("read-section").scrollIntoView({ behavior: "smooth" });
+    });
+
+    document.getElementById("btn-favorite").addEventListener("click", () => {
+      if (!requireLogin("thêm sách vào mục yêu thích")) return;
+      if (favorites.includes(book.id)) favorites = favorites.filter((id) => id !== book.id);
+      else favorites.push(book.id);
+      localStorage.setItem("bn_favorites", JSON.stringify(favorites));
+      renderFavBtn();
+    });
+
+    document.getElementById("review-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!requireLogin("đánh giá sách")) return;
+      const stars = Number(document.getElementById("review-stars").value);
+      const comment = document.getElementById("review-comment").value.trim();
+      if (!comment) return;
+      reviews.unshift({ asker: user.name, stars, comment });
+      localStorage.setItem(stateKey("reviews"), JSON.stringify(reviews));
+      e.target.reset();
+      renderReviews();
+      renderHero();
+    });
+
+    document.getElementById("qa-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!requireLogin("gửi câu hỏi Q&A")) return;
+      const question = document.getElementById("qa-question").value.trim();
+      if (!question) return;
+      qas.unshift({ id: Date.now(), userId: user.id, asker: user.name, question, answer: "", isNewForUser: false });
+      localStorage.setItem(stateKey("qa"), JSON.stringify(qas));
+      e.target.reset();
+      renderQA();
+      syncHeader();
+    });
+
+    document.getElementById("notif-btn").addEventListener("click", () => {
+      if (!user) return alert("Đăng nhập để xem thông báo câu trả lời Q&A.");
+      const mine = qas.filter((q) => q.userId === user.id && q.answer);
+      qas.forEach((q) => { if (q.userId === user.id) q.isNewForUser = false; });
+      localStorage.setItem(stateKey("qa"), JSON.stringify(qas));
+      syncHeader();
+      alert(mine.length ? mine.map((m) => `Admin đã trả lời: "${m.answer}"`).join("\n\n") : "Chưa có câu trả lời mới.");
+    });
+
+    document.getElementById("auth-btn").addEventListener("click", () => {
+      if (user) {
+        if (confirm("Đăng xuất tài khoản hiện tại?")) {
+          user = null;
+          localStorage.removeItem("bn_demo_user");
+          syncHeader();
+          renderFavBtn();
+        }
+      } else {
+        requireLogin("đăng nhập");
+      }
+    });
+
+    document.getElementById("font-minus").addEventListener("click", () => {
+      fontSize = Math.max(14, fontSize - 1);
+      const t = document.getElementById("reader-text");
+      if (t) t.style.fontSize = `${fontSize}px`;
+    });
+    document.getElementById("font-plus").addEventListener("click", () => {
+      fontSize = Math.min(24, fontSize + 1);
+      const t = document.getElementById("reader-text");
+      if (t) t.style.fontSize = `${fontSize}px`;
+    });
+
+    syncHeader();
+    renderHero();
+    renderReader();
+    renderReviews();
+    renderQA();
+    renderShelves();
+  </script>
+</body>
+</html>
