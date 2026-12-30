@@ -445,6 +445,47 @@
     .home-news-title { margin: 2px 0 4px; font-size: 14px; font-weight: 700; color: #111827; line-height: 1.32; }
     .home-news-meta { font-size: 12px; color: var(--muted); }
 
+    /* Popup chi tiết sách (đồng bộ với ebooks.html) */
+    .book-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(11, 24, 46, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .book-modal-backdrop.open { display: flex; }
+    .book-modal {
+      width: 100%;
+      max-width: 740px;
+      background: #FFFFFF;
+      border-radius: 14px;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.3);
+    }
+    .book-modal-cover {
+      padding: 16px;
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .book-modal-body { padding: 22px 24px; display: flex; flex-direction: column; gap: 10px; }
+    .book-modal-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .book-tag-pill {
+      background: #EEF2FF;
+      color: var(--navy);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .book-modal-actions { margin-top: auto; display: flex; justify-content: flex-end; gap: 10px; padding-top: 12px; }
+
     /* Popup ảnh thuần 500x500px */
     .popup-backdrop {
       position: fixed;
@@ -549,6 +590,10 @@
       .home-summary-banner { width: 88px; height: 88px; }
       .home-news-grid { grid-template-columns: 1fr; }
     }
+    @media (max-width: 640px) {
+      .book-modal { grid-template-columns: 1fr; }
+      .book-modal-cover { min-height: 180px; }
+    }
   </style>
 </head>
 <body>
@@ -613,6 +658,36 @@
       <div class="home-news-grid" id="home-news-list"></div>
     </div>
   </section>
+
+  <!-- Popup chi tiết sách -->
+  <div class="book-modal-backdrop" id="book-modal-backdrop" role="dialog" aria-modal="true" aria-label="Chi tiết sách">
+    <div class="book-modal">
+      <div class="book-modal-cover" id="bm-cover">
+        <div style="display:flex;justify-content:flex-end;"><span class="badge" id="bm-tag"></span></div>
+        <div class="cover-center">
+          <div class="cover-brand">BẾN NGHÉ</div>
+          <div class="cover-line"></div>
+          <div class="cover-sub" id="bm-cover-title"></div>
+        </div>
+        <div style="height:10px;"></div>
+      </div>
+      <div class="book-modal-body">
+        <h2 style="margin:0;font-size:22px;" id="bm-title"></h2>
+        <div style="color:var(--muted);font-size:14px;" id="bm-author"></div>
+        <div style="font-size:13px;display:flex;gap:14px;align-items:center;">
+          <span class="rating" id="bm-rating"></span>
+          <span style="color:var(--muted);" id="bm-views"></span>
+        </div>
+        <p style="margin:4px 0;font-size:14px;line-height:1.55;color:#334155;" id="bm-desc"></p>
+        <div style="font-size:11px;font-weight:700;letter-spacing:0.5px;color:var(--navy);">THỂ LOẠI (TAG)</div>
+        <div class="book-modal-tags" id="bm-tags"></div>
+        <div class="book-modal-actions">
+          <button type="button" class="btn-ghost" id="bm-close">Đóng</button>
+          <a class="btn-navy" id="bm-read" href="ebooks.html">Đọc ngay</a>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Popup ảnh thuần 500x500px -->
   <div class="popup-backdrop" id="popup-backdrop" role="dialog" aria-modal="true" aria-label="Popup ảnh">
@@ -775,6 +850,32 @@
 
     const shelfState = Object.fromEntries(SHELVES.map((s) => [s.slug, { page: 0 }]));
 
+    const bmBackdrop = document.getElementById("book-modal-backdrop");
+    function openBookModal(book) {
+      book.views += 1;
+      renderShelves();
+
+      const tagEl = document.getElementById("bm-tag");
+      tagEl.textContent = book.tag;
+      tagEl.className = `badge ${book.tag === "MIỄN PHÍ" ? "badge-free" : (book.tag === "MỚI" ? "badge-new" : "badge-paid")}`;
+
+      document.getElementById("bm-cover").style.background = `linear-gradient(160deg, ${book.color}, #0F172A)`;
+      document.getElementById("bm-cover-title").textContent = book.title;
+      document.getElementById("bm-title").textContent = book.title;
+      document.getElementById("bm-author").textContent = book.author;
+      document.getElementById("bm-rating").textContent = `★ ${book.rating.toFixed(1)}`;
+      document.getElementById("bm-views").textContent = `${book.views.toLocaleString("vi-VN")} lượt đọc`;
+      document.getElementById("bm-desc").textContent =
+        book.summary || `Tuyển tập và tóm tắt chuyên đề "${book.title}" thuộc tủ sách Bến Nghé Books.`;
+      document.getElementById("bm-tags").innerHTML = (book.categories || [])
+        .map((c) => `<span class="book-tag-pill">${c}</span>`).join("");
+      document.getElementById("bm-read").href = book.readUrl || `ebooks.html?book=${book.id}`;
+
+      bmBackdrop.classList.add("open");
+    }
+    document.getElementById("bm-close").addEventListener("click", () => bmBackdrop.classList.remove("open"));
+    bmBackdrop.addEventListener("click", (e) => { if (e.target === bmBackdrop) bmBackdrop.classList.remove("open"); });
+
     function getShelfBooks(shelf) {
       let list = shelf.all ? [...BOOKS] : BOOKS.filter((b) => b.categories.includes(shelf.category));
       if (shelf.sort === "views_desc") list.sort((a, b) => b.views - a.views);
@@ -805,10 +906,7 @@
           </div>
         </div>
       `;
-      el.addEventListener("click", () => {
-        book.views += 1;
-        renderShelves();
-      });
+      el.addEventListener("click", () => openBookModal(book));
       return el;
     }
 
@@ -895,13 +993,9 @@
         : `<div class="search-item" style="color:#5C6B82">Không tìm thấy sách hoặc tác giả phù hợp.</div>`;
       searchDropdown.querySelectorAll(".search-item[data-book-id]").forEach((el) => {
         el.addEventListener("click", () => {
-          const id = Number(el.dataset.bookId);
-          const target = BOOKS.find((b) => b.id === id);
-          if (target) {
-            target.views += 1;
-            renderShelves();
-          }
+          const target = BOOKS.find((b) => b.id === Number(el.dataset.bookId));
           searchDropdown.classList.remove("open");
+          if (target) openBookModal(target);
         });
       });
       searchDropdown.classList.add("open");
@@ -969,7 +1063,6 @@
     });
 
     // Tóm tắt sách (9 bài mới nhất + banner vuông nhỏ) & Bản tin (8 Tin tức nổi bật)
-    // Đã chuẩn hóa id/slug để sẵn sàng nối database sau này.
     const SITE_NAME = "Bến Nghé Books";
     const NOW_MS = Date.now();
 
