@@ -235,7 +235,7 @@
     .section-title { margin: 0; font-size: 20px; font-weight: 800; color: #111827; }
     .section-note { font-size: 12.5px; color: var(--muted); }
 
-    /* 1. Tin tức nổi bật (3 cột giống ảnh 1) */
+    /* 1. Tin tức nổi bật (3 cột) */
     .featured-grid {
       display: grid;
       grid-template-columns: 270px minmax(0, 1fr) 260px;
@@ -294,7 +294,7 @@
     }
     .featured-right-card h4 { margin: 0; font-size: 14px; line-height: 1.35; color: #111827; }
 
-    /* 2. Sách mới phát hành (tối đa 10 cuốn, trượt ngang giống ảnh 2) */
+    /* 2. Sách mới phát hành (tối đa 10 cuốn) */
     .upcoming-track {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -348,7 +348,7 @@
     }
     .btn-pill.active { background: var(--navy); color: var(--ivory); border-color: var(--navy); }
 
-    /* 3. Bố cục 2 cột bài viết tin tức + banner dọc 240x480 (tối đa 6) */
+    /* 3. Bố cục 2 cột Tin tức + banner dọc 240x480 (tối đa 6) */
     .content-layout {
       display: grid;
       grid-template-columns: minmax(0, 1fr) 240px;
@@ -478,6 +478,50 @@
     }
     .btn-navy { background: var(--navy); color: var(--ivory); border: 0; border-radius: 8px; padding: 9px 16px; font-weight: 600; cursor: pointer; }
 
+    /* Modal Đăng nhập / Đăng ký */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(11, 24, 46, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 24px;
+      border: 1px solid var(--border);
+    }
+    .modal-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .modal-tab {
+      flex: 1;
+      padding: 9px;
+      border: 1px solid var(--border);
+      background: #FAF8F5;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--navy);
+    }
+    .modal-tab.active { background: var(--navy); color: var(--ivory); border-color: var(--navy); }
+    .modal-card input {
+      width: 100%;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    .form-error { color: #B91C1C; font-size: 12px; margin: -4px 0 10px; min-height: 16px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+    .btn-ghost { background: #F1F5F9; color: #334155; border: 0; border-radius: 8px; padding: 9px 14px; cursor: pointer; }
+
     @media (max-width: 1050px) {
       .featured-grid { grid-template-columns: 1fr; }
       .upcoming-track { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -564,10 +608,10 @@
       <div class="upcoming-actions" id="upcoming-actions"></div>
     </section>
 
-    <!-- 3. Danh sách bài viết tin tức + banner dọc 240x480 (tối đa 6) -->
-    <section class="section-block" aria-label="Tin tức mới ">
+    <!-- 3. Tin tức + banner dọc 240x480 (tối đa 6) -->
+    <section class="section-block" aria-label="Tin tức">
       <div class="section-head">
-        <h2 class="section-title">Tin tức mới nhất</h2>
+        <h2 class="section-title">Tin tức</h2>
         <span class="section-note" id="feed-note">Mới nhất lên đầu · 25 bài/trang</span>
       </div>
       <div class="content-layout">
@@ -596,6 +640,34 @@
     </div>
   </div>
 
+  <!-- Modal Đăng nhập / Đăng ký -->
+  <div class="modal-backdrop" id="login-backdrop" role="dialog" aria-modal="true" aria-label="Tài khoản độc giả">
+    <div class="modal-card">
+      <div class="modal-tabs">
+        <button type="button" class="modal-tab active" id="tab-login">Đăng nhập</button>
+        <button type="button" class="modal-tab" id="tab-register">Đăng ký</button>
+      </div>
+      <form id="login-form">
+        <input type="email" id="login-email" placeholder="Email của bạn" required />
+        <input type="password" id="login-pass" placeholder="Mật khẩu" required />
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost" id="login-cancel">Đóng</button>
+          <button type="submit" class="btn-navy">Đăng nhập</button>
+        </div>
+      </form>
+      <form id="register-form" style="display:none;">
+        <input type="text" id="reg-name" placeholder="Họ và tên" required />
+        <input type="email" id="reg-email" placeholder="Gmail (ví dụ: ten@gmail.com)" required />
+        <input type="password" id="reg-pass" placeholder="Mật khẩu (tối thiểu 6 ký tự)" minlength="6" required />
+        <div class="form-error" id="reg-error"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost" id="reg-cancel">Đóng</button>
+          <button type="submit" class="btn-navy">Đăng ký</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
     const SITE_CONFIG = { name: "Bến Nghé Books", domain: "bennghebooks.com" };
     const NOW_MS = Date.now();
@@ -610,12 +682,11 @@
       { image: "assets/footer-banner-2-800x276.png", url: "ebooks.html", alt: "Banner ngang 2" }
     ].slice(0, 2);
 
-    // Dữ liệu mẫu: có tin thường, tin sắp phát hành (upcoming: true), bài dẫn link ngoài (mode: "external")
     const NEWS_POSTS = Array.from({ length: 46 }, (_, idx) => {
       const id = idx + 1;
       const hoursAgo = id * 3;
       const syncedAt = new Date(NOW_MS - hoursAgo * 3600 * 1000).toISOString();
-      const isUpcoming = id >= 9 && id <= 21; // 13 cuốn -> 10 cuốn đầu vào Sách mới phát hành, 3 cuốn rơi xuống feed
+      const isUpcoming = id >= 9 && id <= 21;
       return {
         id,
         title: isUpcoming
@@ -644,11 +715,8 @@
       return `${d.toLocaleDateString("vi-VN")} ${d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", hour12: false })}`;
     }
 
-    // 1. Tin tức nổi bật (8 bài điểm cao nhất)
     const featuredPosts = [...NEWS_POSTS].sort((a, b) => calcScore(b) - calcScore(a)).slice(0, 8);
-    // 2. Sách mới phát hành (10 cuốn mới nhất có upcoming === true)
     const upcomingPosts = NEWS_POSTS.filter((p) => p.upcoming).sort((a, b) => new Date(b.syncedAt) - new Date(a.syncedAt)).slice(0, 10);
-    // 3. Loại trừ khỏi feed để không trùng lặp
     const excludedIds = new Set([...featuredPosts, ...upcomingPosts].map((p) => p.id));
     const feedPosts = NEWS_POSTS.filter((p) => !excludedIds.has(p.id)).sort((a, b) => new Date(b.syncedAt) - new Date(a.syncedAt));
 
@@ -685,7 +753,7 @@
         <div class="featured-center" data-id="${center.id}">
           <img class="featured-hero-img" src="${center.cover || "assets/news-hero.png"}" alt="${center.title}" onerror="this.style.background='#133363'" />
           <h3>${center.title}</h3>
-          <p class="featured-sub-bullet">• ${pDesc(center)}</p>
+          <p class="featured-sub-bullet">• ${center.desc}</p>
         </div>
         <div class="featured-right-list">
           ${right.map((p) => `
@@ -703,7 +771,6 @@
         });
       });
     }
-    function pDesc(p) { return p.desc; }
 
     let upcomingPage = 0;
     function renderUpcoming() {
@@ -793,6 +860,77 @@
     menuToggle.addEventListener("click", () => {
       const open = navLinks.classList.toggle("open");
       menuToggle.setAttribute("aria-expanded", String(open));
+    });
+
+    // Tìm kiếm mờ trên menu
+    const stripVN = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
+    const searchInput = document.getElementById("menu-search");
+    const searchDropdown = document.getElementById("search-dropdown");
+    searchInput.addEventListener("input", () => {
+      const q = stripVN(searchInput.value.trim());
+      if (!q) { searchDropdown.classList.remove("open"); return; }
+      const matches = NEWS_POSTS.filter((p) => stripVN(`${p.title} ${p.desc} ${p.source}`).includes(q)).slice(0, 8);
+      searchDropdown.innerHTML = matches.length
+        ? matches.map((p) => `<div class="search-item" data-id="${p.id}"><strong>${p.title}</strong><br><span style="color:#5C6B82">${p.source} · ${formatDateTime(p.syncedAt)}</span></div>`).join("")
+        : `<div class="search-item" style="color:#5C6B82">Không tìm thấy bài viết phù hợp.</div>`;
+      searchDropdown.querySelectorAll(".search-item[data-id]").forEach((el) => {
+        el.addEventListener("click", () => {
+          const found = NEWS_POSTS.find((x) => x.id === Number(el.dataset.id));
+          if (found) { openPost(found); searchDropdown.classList.remove("open"); }
+        });
+      });
+      searchDropdown.classList.add("open");
+    });
+    document.addEventListener("click", (e) => { if (!e.target.closest(".nav-search")) searchDropdown.classList.remove("open"); });
+
+    // Modal Đăng nhập / Đăng ký
+    const loginBackdrop = document.getElementById("login-backdrop");
+    const tabLogin = document.getElementById("tab-login");
+    const tabRegister = document.getElementById("tab-register");
+    const loginForm = document.getElementById("login-form");
+    const registerForm = document.getElementById("register-form");
+    const regError = document.getElementById("reg-error");
+
+    document.getElementById("login-btn").addEventListener("click", () => {
+      navLinks.classList.remove("open");
+      menuToggle.setAttribute("aria-expanded", "false");
+      loginBackdrop.classList.add("open");
+    });
+    document.getElementById("login-cancel").addEventListener("click", () => loginBackdrop.classList.remove("open"));
+    document.getElementById("reg-cancel").addEventListener("click", () => loginBackdrop.classList.remove("open"));
+    loginBackdrop.addEventListener("click", (e) => { if (e.target === loginBackdrop) loginBackdrop.classList.remove("open"); });
+
+    tabLogin.addEventListener("click", () => {
+      tabLogin.classList.add("active");
+      tabRegister.classList.remove("active");
+      loginForm.style.display = "block";
+      registerForm.style.display = "none";
+    });
+    tabRegister.addEventListener("click", () => {
+      tabRegister.classList.add("active");
+      tabLogin.classList.remove("active");
+      loginForm.style.display = "none";
+      registerForm.style.display = "block";
+    });
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = document.getElementById("login-email").value.trim();
+      document.getElementById("login-btn").textContent = email.split("@")[0];
+      loginBackdrop.classList.remove("open");
+    });
+
+    registerForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("reg-name").value.trim();
+      const email = document.getElementById("reg-email").value.trim().toLowerCase();
+      if (!/^[a-z0-9._%+-]+@gmail\.com$/.test(email)) {
+        regError.textContent = "Vui lòng nhập đúng định dạng @gmail.com.";
+        return;
+      }
+      regError.textContent = "Đã kiểm tra định dạng Gmail. Khi nối Supabase Auth, hệ thống sẽ gửi link xác nhận.";
+      document.getElementById("login-btn").textContent = name.split(" ").slice(-1)[0] || "Tài khoản";
+      setTimeout(() => loginBackdrop.classList.remove("open"), 900);
     });
 
     const bannerImg = document.getElementById("cat-banner-img");
