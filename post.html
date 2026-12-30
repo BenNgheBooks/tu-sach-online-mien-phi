@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bài viết — Bến Nghé Books</title>
+  <style>
+    body { margin: 0; font-family: system-ui, sans-serif; background: #FAF8F5; color: #162238; }
+    .top { background: #1B4686; color: #FAF8F5; padding: 14px 24px; }
+    .top a { color: #FAF8F5; text-decoration: none; font-weight: 600; }
+    .wrap { max-width: 820px; margin: 32px auto; padding: 0 20px; }
+    .card { background: #FFF; border: 1px solid #E6E1D8; border-radius: 12px; padding: 28px; }
+    .meta { color: #5C6B82; font-size: 13px; margin-bottom: 16px; }
+    h1 { margin: 0 0 10px; font-size: 28px; line-height: 1.25; }
+    .body { line-height: 1.7; font-size: 16px; color: #1F2937; }
+    .back { display: inline-block; margin-top: 24px; color: #1B4686; font-weight: 600; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header class="top"><a href="index.html">← Bến Nghé Books</a></header>
+  <main class="wrap">
+    <article class="card" id="post-box">
+      <div class="meta" id="post-meta">Đang tải...</div>
+      <h1 id="post-title"></h1>
+      <div class="body" id="post-body"></div>
+      <a class="back" id="back-link" href="index.html">Quay lại danh sách</a>
+    </article>
+  </main>
+  <script>
+    // Sau này thay object này bằng fetch/Supabase query theo (type, slug)
+    const POSTS = {
+      "review:dong-tien-trong-doanh-nghiep-nho": {
+        title: "Dòng Tiền Trong Doanh Nghiệp Nhỏ",
+        meta: "Tóm tắt sách · Bến Nghé Books",
+        body: "Nguyên tắc quản trị vốn lưu động và dự phòng thanh khoản. (Nội dung chi tiết sẽ lấy từ database.)"
+      },
+      "news:ra-mat-tu-sach-cuoi-nam-2026": {
+        title: "Ra mắt tủ sách chuyên đề cuối năm 2026",
+        meta: "Bản tin · Bến Nghé Books",
+        body: "Chi tiết sự kiện ra mắt tủ sách chuyên đề cuối năm 2026. (Nội dung chi tiết sẽ lấy từ database.)"
+      }
+    };
+    const params = new URLSearchParams(location.search);
+    const type = params.get("type") === "review" ? "review" : "news";
+    const slug = params.get("post") || "";
+    const post = POSTS[`${type}:${slug}`];
+    const backHref = type === "review" ? "reviews.html" : "news.html";
+    document.getElementById("back-link").href = backHref;
+    document.getElementById("back-link").textContent = type === "review" ? "← Về trang Tóm tắt sách" : "← Về trang Bản tin";
+
+    if (post) {
+      document.title = `${post.title} — Bến Nghé Books`;
+      document.getElementById("post-meta").textContent = post.meta;
+      document.getElementById("post-title").textContent = post.title;
+      document.getElementById("post-body").textContent = post.body;
+    } else {
+      document.getElementById("post-meta").textContent = "Chưa có dữ liệu bài viết này";
+      document.getElementById("post-title").textContent = "Không tìm thấy bài viết";
+      document.getElementById("post-body").textContent = "Hãy kiểm tra lại mã bài hoặc bấm quay lại danh sách.";
+    }
+  </script>
+</body>
+</html>
