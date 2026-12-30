@@ -338,7 +338,7 @@
     }
     .rating { color: #D97706; font-weight: 700; }
 
-    /* Mục Tóm tắt sách (9 bài, có banner sách) & Bản tin (tất cả Tin tức nổi bật) */
+    /* Mục Tóm tắt sách (9 bài, khung vuông 1:1) & Bản tin (8 Tin tức nổi bật) */
     .home-section-card {
       background: #FFFFFF;
       border: 1px solid var(--border);
@@ -369,12 +369,15 @@
       cursor: pointer;
       display: flex;
       flex-direction: column;
+      text-decoration: none;
+      color: inherit;
       transition: border-color 0.15s ease, transform 0.15s ease;
     }
     .home-summary-item:hover { border-color: var(--navy); background: #FFFFFF; transform: translateY(-2px); }
     .home-summary-banner {
       width: 100%;
-      height: 132px;
+      aspect-ratio: 1 / 1;
+      height: auto;
       background: linear-gradient(135deg, #133363, #1B4686);
       position: relative;
       display: flex;
@@ -414,6 +417,8 @@
       border-radius: 10px;
       background: #FAF8F5;
       cursor: pointer;
+      text-decoration: none;
+      color: inherit;
       transition: border-color 0.15s ease, background 0.15s ease;
     }
     .home-news-item:hover { border-color: var(--navy); background: #FFFFFF; }
@@ -470,32 +475,6 @@
       font-size: 20px;
       cursor: pointer;
     }
-
-    /* Modal đọc bài viết nội bộ */
-    .reader-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 95;
-      background: rgba(11, 24, 46, 0.68);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    .reader-backdrop.open { display: flex; }
-    .reader-card {
-      width: 100%;
-      max-width: 720px;
-      max-height: 88vh;
-      overflow-y: auto;
-      background: #FFFFFF;
-      border-radius: 14px;
-      padding: 24px 28px;
-      border: 1px solid var(--border);
-    }
-    .reader-meta { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
-    .reader-content { font-size: 15px; line-height: 1.7; color: #1E293B; white-space: pre-line; }
-    .reader-actions { margin-top: 22px; display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
 
     /* Modal Đăng nhập / Đăng ký */
     .modal-backdrop {
@@ -606,7 +585,7 @@
   <!-- Các nhóm sách -->
   <main class="main-wrap" id="shelves-root"></main>
 
-  <!-- Tóm tắt sách (9 bài mới nhất + banner sách) -->
+  <!-- Tóm tắt sách (9 bài mới nhất + banner vuông) -->
   <section class="main-wrap" id="summaries">
     <div class="home-section-card">
       <div class="home-section-head">
@@ -617,7 +596,7 @@
     </div>
   </section>
 
-  <!-- Bản tin (tất cả Tin tức nổi bật) -->
+  <!-- Bản tin (8 Tin tức nổi bật) -->
   <section class="main-wrap" id="news">
     <div class="home-section-card">
       <div class="home-section-head">
@@ -633,19 +612,6 @@
     <div class="popup-box">
       <button type="button" class="popup-close" id="popup-close" aria-label="Đóng">&times;</button>
       <img src="assets/popup-500x500.png" alt="Bến Nghé Books" />
-    </div>
-  </div>
-
-  <!-- Modal đọc bài viết nội bộ -->
-  <div class="reader-backdrop" id="reader-backdrop" role="dialog" aria-modal="true" aria-label="Chi tiết bài viết">
-    <div class="reader-card">
-      <h2 id="reader-title" style="margin:0 0 6px;"></h2>
-      <div class="reader-meta" id="reader-meta"></div>
-      <div class="reader-content" id="reader-content"></div>
-      <div class="reader-actions">
-        <a class="btn-navy" id="reader-link" href="#" target="_blank" rel="noopener">Mở trang bài viết</a>
-        <button type="button" class="btn-ghost" id="reader-close">Đóng</button>
-      </div>
     </div>
   </div>
 
@@ -933,24 +899,6 @@
     document.getElementById("popup-close").addEventListener("click", closePopup);
     popupBackdrop.addEventListener("click", (e) => { if (e.target === popupBackdrop) closePopup(); });
 
-    // Modal đọc bài viết
-    const readerBackdrop = document.getElementById("reader-backdrop");
-    const readerLink = document.getElementById("reader-link");
-    document.getElementById("reader-close").addEventListener("click", () => readerBackdrop.classList.remove("open"));
-    readerBackdrop.addEventListener("click", (e) => { if (e.target === readerBackdrop) readerBackdrop.classList.remove("open"); });
-
-    function openArticle(item) {
-      if (item.mode === "external" && item.externalUrl) {
-        window.open(item.externalUrl, "_blank", "noopener");
-        return;
-      }
-      document.getElementById("reader-title").textContent = item.title;
-      document.getElementById("reader-meta").textContent = `${item.source} · ${fmtVN(item.syncedAt)}`;
-      document.getElementById("reader-content").textContent = item.content || item.desc;
-      readerLink.href = item.articleUrl || "reviews.html";
-      readerBackdrop.classList.add("open");
-    }
-
     // Modal Đăng nhập / Đăng ký
     const loginBackdrop = document.getElementById("login-backdrop");
     const tabLogin = document.getElementById("tab-login");
@@ -997,31 +945,32 @@
       setTimeout(() => loginBackdrop.classList.remove("open"), 900);
     });
 
-    // Tóm tắt sách (9 bài mới nhất + banner sách) & Bản tin (tất cả 8 Tin tức nổi bật)
+    // Tóm tắt sách (9 bài mới nhất + banner vuông) & Bản tin (8 Tin tức nổi bật)
+    // Bấm vào bài chuyển thẳng tới link bài viết, không qua popup hỏi lại.
     const SITE_NAME = "Bến Nghé Books";
     const NOW_MS = Date.now();
 
     const HOME_REVIEWS = [
-      { title: "Súng, Vi Trùng và Thép: Địa lý định hình lịch sử?", desc: "Bàn về cách môi trường địa lý chi phối tốc độ phát triển xã hội.", banner: "assets/review-banner-1.png", source: "Bến Nghé Editorial", syncedAt: "2026-12-30T09:00:00Z", mode: "external", externalUrl: "https://bennghebooks.com", articleUrl: "https://bennghebooks.com" },
-      { title: "Dòng Tiền Trong Doanh Nghiệp Nhỏ", desc: "Nguyên tắc quản trị vốn lưu động và dự phòng thanh khoản.", banner: "assets/review-banner-2.png", source: SITE_NAME, syncedAt: "2026-12-29T20:15:00Z", mode: "internal", articleUrl: "reviews.html?post=2", content: "Tóm tắt chi tiết cuốn Dòng Tiền Trong Doanh Nghiệp Nhỏ." },
-      { title: "Quyền Lực Mềm & Ngoại Giao Văn Hóa", desc: "Góc nhìn về cách các quốc gia xây dựng ảnh hưởng dài hạn.", banner: "assets/review-banner-3.png", source: "Bến Nghé Blog", syncedAt: "2026-12-29T17:05:00Z", mode: "internal", articleUrl: "reviews.html?post=3", content: "Tóm tắt chi tiết cuốn Quyền Lực Mềm & Ngoại Giao Văn Hóa." },
-      { title: "Định Vị Thương Hiệu Trong Thời Đại Nhiễu Loạn", desc: "Giữ thông điệp cốt lõi rõ ràng trước nhiều luồng quảng cáo.", banner: "assets/review-banner-4.png", source: SITE_NAME, syncedAt: "2026-12-29T14:40:00Z", mode: "internal", articleUrl: "reviews.html?post=4", content: "Tóm tắt chi tiết cuốn Định Vị Thương Hiệu." },
-      { title: "Binh Pháp & Chiến Lược Dữ Liệu", desc: "Đối chiếu nguyên lý tập trung lực lượng và thông tin bất đối xứng.", banner: "assets/review-banner-5.png", source: "Tạp Chí Đọc", syncedAt: "2026-12-29T11:20:00Z", mode: "internal", articleUrl: "reviews.html?post=5", content: "Tóm tắt chi tiết cuốn Binh Pháp & Chiến Lược Dữ Liệu." },
-      { title: "Những Chuyến Tàu Đêm Không Ga Cuối", desc: "Cảm nhận về nhịp kể tiết chế và chiều sâu tâm lý nhân vật.", banner: "assets/review-banner-6.png", source: SITE_NAME, syncedAt: "2026-12-29T08:10:00Z", mode: "internal", articleUrl: "reviews.html?post=6", content: "Tóm tắt chi tiết tiểu thuyết Những Chuyến Tàu Đêm." },
-      { title: "Lạm Phát, Lãi Suất & Chu Kỳ Tín Dụng", desc: "Cách chính sách tiền tệ tác động đến giá sách và tiêu dùng.", banner: "assets/review-banner-7.png", source: SITE_NAME, syncedAt: "2026-12-28T19:50:00Z", mode: "internal", articleUrl: "reviews.html?post=7", content: "Tóm tắt chi tiết cuốn Lạm Phát, Lãi Suất & Chu Kỳ Tín Dụng." },
-      { title: "Tâm Lý Học Giá & Hành Vi Mua Sắm", desc: "Những hiệu ứng nhận thức thường gặp trong thương mại điện tử.", banner: "assets/review-banner-8.png", source: "Bến Nghé Blog", syncedAt: "2026-12-28T16:30:00Z", mode: "internal", articleUrl: "reviews.html?post=8", content: "Tóm tắt chi tiết cuốn Tâm Lý Học Giá." },
-      { title: "Thể Chế & Niềm Tin Xã Hội", desc: "Vai trò của luật chơi minh bạch trong phát triển đô thị bền vững.", banner: "assets/review-banner-9.png", source: SITE_NAME, syncedAt: "2026-12-28T13:15:00Z", mode: "internal", articleUrl: "reviews.html?post=9", content: "Tóm tắt chi tiết cuốn Thể Chế & Niềm Tin Xã Hội." }
+      { title: "Súng, Vi Trùng và Thép: Địa lý định hình lịch sử?", desc: "Bàn về cách môi trường địa lý chi phối tốc độ phát triển xã hội.", banner: "assets/review-banner-1.png", source: "Bến Nghé Editorial", syncedAt: "2026-12-30T09:00:00Z", externalUrl: "https://bennghebooks.com", articleUrl: "https://bennghebooks.com" },
+      { title: "Dòng Tiền Trong Doanh Nghiệp Nhỏ", desc: "Nguyên tắc quản trị vốn lưu động và dự phòng thanh khoản.", banner: "assets/review-banner-2.png", source: SITE_NAME, syncedAt: "2026-12-29T20:15:00Z", articleUrl: "reviews.html?post=2" },
+      { title: "Quyền Lực Mềm & Ngoại Giao Văn Hóa", desc: "Góc nhìn về cách các quốc gia xây dựng ảnh hưởng dài hạn.", banner: "assets/review-banner-3.png", source: "Bến Nghé Blog", syncedAt: "2026-12-29T17:05:00Z", articleUrl: "reviews.html?post=3" },
+      { title: "Định Vị Thương Hiệu Trong Thời Đại Nhiễu Loạn", desc: "Giữ thông điệp cốt lõi rõ ràng trước nhiều luồng quảng cáo.", banner: "assets/review-banner-4.png", source: SITE_NAME, syncedAt: "2026-12-29T14:40:00Z", articleUrl: "reviews.html?post=4" },
+      { title: "Binh Pháp & Chiến Lược Dữ Liệu", desc: "Đối chiếu nguyên lý tập trung lực lượng và thông tin bất đối xứng.", banner: "assets/review-banner-5.png", source: "Tạp Chí Đọc", syncedAt: "2026-12-29T11:20:00Z", articleUrl: "reviews.html?post=5" },
+      { title: "Những Chuyến Tàu Đêm Không Ga Cuối", desc: "Cảm nhận về nhịp kể tiết chế và chiều sâu tâm lý nhân vật.", banner: "assets/review-banner-6.png", source: SITE_NAME, syncedAt: "2026-12-29T08:10:00Z", articleUrl: "reviews.html?post=6" },
+      { title: "Lạm Phát, Lãi Suất & Chu Kỳ Tín Dụng", desc: "Cách chính sách tiền tệ tác động đến giá sách và tiêu dùng.", banner: "assets/review-banner-7.png", source: SITE_NAME, syncedAt: "2026-12-28T19:50:00Z", articleUrl: "reviews.html?post=7" },
+      { title: "Tâm Lý Học Giá & Hành Vi Mua Sắm", desc: "Những hiệu ứng nhận thức thường gặp trong thương mại điện tử.", banner: "assets/review-banner-8.png", source: "Bến Nghé Blog", syncedAt: "2026-12-28T16:30:00Z", articleUrl: "reviews.html?post=8" },
+      { title: "Thể Chế & Niềm Tin Xã Hội", desc: "Vai trò của luật chơi minh bạch trong phát triển đô thị bền vững.", banner: "assets/review-banner-9.png", source: SITE_NAME, syncedAt: "2026-12-28T13:15:00Z", articleUrl: "reviews.html?post=9" }
     ];
 
     const HOME_NEWS = [
-      { id: 1, title: "Ra mắt tủ sách chuyên đề cuối năm 2026", cover: "", source: SITE_NAME, views: 1850, comments: 95, syncedAt: new Date(NOW_MS - 4 * 3600000).toISOString(), mode: "internal", articleUrl: "news.html?post=1", content: "Chi tiết sự kiện ra mắt tủ sách chuyên đề cuối năm 2026." },
-      { id: 2, title: "Lịch phát hành 10 đầu sách mới tháng 1", cover: "", source: SITE_NAME, views: 1420, comments: 64, syncedAt: new Date(NOW_MS - 8 * 3600000).toISOString(), mode: "internal", articleUrl: "news.html?post=2", content: "Danh sách 10 đầu sách mới phát hành tháng 1." },
-      { id: 3, title: "Toạ đàm đọc sách cùng ban biên tập Bến Nghé", cover: "", source: SITE_NAME, views: 1190, comments: 52, syncedAt: new Date(NOW_MS - 14 * 3600000).toISOString(), mode: "internal", articleUrl: "news.html?post=3", content: "Thông tin đăng ký tham dự buổi toạ đàm." },
-      { id: 4, title: "Tổng hợp ấn phẩm tái bản được tìm đọc nhiều", cover: "", source: "Bến Nghé Editorial", views: 960, comments: 38, syncedAt: new Date(NOW_MS - 20 * 3600000).toISOString(), mode: "internal", articleUrl: "news.html?post=4", content: "Các ấn phẩm tái bản được bạn đọc quan tâm nhất." },
-      { id: 5, title: "Góc nhìn mới về xuất bản sách điện tử 2027", cover: "", source: SITE_NAME, views: 880, comments: 32, syncedAt: new Date(NOW_MS - 22 * 3600000).toISOString(), mode: "internal", articleUrl: "news.html?post=5", content: "Xu hướng đọc sách điện tử và lưu ghi chú." },
-      { id: 6, title: "Chương trình ưu đãi bộ sách kinh tế & quản trị", cover: "", source: SITE_NAME, views: 820, comments: 29, syncedAt: new Date(NOW_MS - 25 * 3600000).toISOString(), mode: "external", externalUrl: "https://bennghebooks.com", articleUrl: "https://bennghebooks.com" },
-      { id: 7, title: "Hành trình sưu tầm tư liệu Sài Gòn - Gia Định", cover: "", source: "Bến Nghé Editorial", views: 760, comments: 24, syncedAt: new Date(NOW_MS - 28 * 3600000).toISOString(), mode: "internal", articleUrl: "news.html?post=7", content: "Câu chuyện biên tập bộ tư liệu lịch sử đô thị." },
-      { id: 8, title: "Cập nhật hệ thống xếp hạng tin tức nổi bật", cover: "", source: SITE_NAME, views: 710, comments: 21, syncedAt: new Date(NOW_MS - 30 * 3600000).toISOString(), mode: "internal", articleUrl: "news.html?post=8", content: "Hướng dẫn cách tính điểm nổi bật theo tương tác và độ mới." }
+      { id: 1, title: "Ra mắt tủ sách chuyên đề cuối năm 2026", cover: "", source: SITE_NAME, views: 1850, comments: 95, syncedAt: new Date(NOW_MS - 4 * 3600000).toISOString(), articleUrl: "news.html?post=1" },
+      { id: 2, title: "Lịch phát hành 10 đầu sách mới tháng 1", cover: "", source: SITE_NAME, views: 1420, comments: 64, syncedAt: new Date(NOW_MS - 8 * 3600000).toISOString(), articleUrl: "news.html?post=2" },
+      { id: 3, title: "Toạ đàm đọc sách cùng ban biên tập Bến Nghé", cover: "", source: SITE_NAME, views: 1190, comments: 52, syncedAt: new Date(NOW_MS - 14 * 3600000).toISOString(), articleUrl: "news.html?post=3" },
+      { id: 4, title: "Tổng hợp ấn phẩm tái bản được tìm đọc nhiều", cover: "", source: "Bến Nghé Editorial", views: 960, comments: 38, syncedAt: new Date(NOW_MS - 20 * 3600000).toISOString(), articleUrl: "news.html?post=4" },
+      { id: 5, title: "Góc nhìn mới về xuất bản sách điện tử 2027", cover: "", source: SITE_NAME, views: 880, comments: 32, syncedAt: new Date(NOW_MS - 22 * 3600000).toISOString(), articleUrl: "news.html?post=5" },
+      { id: 6, title: "Chương trình ưu đãi bộ sách kinh tế & quản trị", cover: "", source: SITE_NAME, views: 820, comments: 29, syncedAt: new Date(NOW_MS - 25 * 3600000).toISOString(), externalUrl: "https://bennghebooks.com", articleUrl: "https://bennghebooks.com" },
+      { id: 7, title: "Hành trình sưu tầm tư liệu Sài Gòn - Gia Định", cover: "", source: "Bến Nghé Editorial", views: 760, comments: 24, syncedAt: new Date(NOW_MS - 28 * 3600000).toISOString(), articleUrl: "news.html?post=7" },
+      { id: 8, title: "Cập nhật hệ thống xếp hạng tin tức nổi bật", cover: "", source: SITE_NAME, views: 710, comments: 21, syncedAt: new Date(NOW_MS - 30 * 3600000).toISOString(), articleUrl: "news.html?post=8" }
     ];
 
     function fmtVN(iso) {
@@ -1033,22 +982,23 @@
       const wrap = document.getElementById("home-summaries-list");
       if (!wrap) return;
       const latest = [...HOME_REVIEWS].sort((a, b) => new Date(b.syncedAt) - new Date(a.syncedAt)).slice(0, 9);
-      wrap.innerHTML = latest.map((item) => `
-        <article class="home-summary-item">
-          <div class="home-summary-banner">
-            <span>BANNER SÁCH</span>
-            ${item.banner ? `<img src="${item.banner}" alt="${item.title}" onerror="this.remove()" />` : ""}
-          </div>
-          <div class="home-summary-body">
-            <h3 class="home-summary-title">${item.title}</h3>
-            <div class="home-summary-meta">${item.source} · ${fmtVN(item.syncedAt)}</div>
-            <p class="home-summary-desc">${item.desc}</p>
-          </div>
-        </article>
-      `).join("");
-      wrap.querySelectorAll(".home-summary-item").forEach((el, idx) => {
-        el.addEventListener("click", () => openArticle(latest[idx]));
-      });
+      wrap.innerHTML = latest.map((item) => {
+        const href = item.externalUrl || item.articleUrl || "reviews.html";
+        const ext = item.externalUrl ? ' target="_blank" rel="noopener"' : "";
+        return `
+          <a class="home-summary-item" href="${href}"${ext}>
+            <div class="home-summary-banner">
+              <span>BANNER SÁCH</span>
+              ${item.banner ? `<img src="${item.banner}" alt="${item.title}" onerror="this.remove()" />` : ""}
+            </div>
+            <div class="home-summary-body">
+              <h3 class="home-summary-title">${item.title}</h3>
+              <div class="home-summary-meta">${item.source} · ${fmtVN(item.syncedAt)}</div>
+              <p class="home-summary-desc">${item.desc}</p>
+            </div>
+          </a>
+        `;
+      }).join("");
     }
 
     function renderHomeNews() {
@@ -1064,21 +1014,22 @@
         })
         .slice(0, 8);
 
-      wrap.innerHTML = ranked.map((item, i) => `
-        <article class="home-news-item">
-          <div class="home-news-thumb">
-            ${item.cover ? `<img src="${item.cover}" alt="${item.title}" />` : "BẾN NGHÉ"}
-          </div>
-          <div>
-            <div class="home-news-rank">Tin nổi bật #${i + 1}</div>
-            <h3 class="home-news-title">${item.title}</h3>
-            <div class="home-news-meta">${fmtVN(item.syncedAt)}</div>
-          </div>
-        </article>
-      `).join("");
-      wrap.querySelectorAll(".home-news-item").forEach((el, idx) => {
-        el.addEventListener("click", () => openArticle(ranked[idx]));
-      });
+      wrap.innerHTML = ranked.map((item, i) => {
+        const href = item.externalUrl || item.articleUrl || "news.html";
+        const ext = item.externalUrl ? ' target="_blank" rel="noopener"' : "";
+        return `
+          <a class="home-news-item" href="${href}"${ext}>
+            <div class="home-news-thumb">
+              ${item.cover ? `<img src="${item.cover}" alt="${item.title}" />` : "BẾN NGHÉ"}
+            </div>
+            <div>
+              <div class="home-news-rank">Tin nổi bật #${i + 1}</div>
+              <h3 class="home-news-title">${item.title}</h3>
+              <div class="home-news-meta">${fmtVN(item.syncedAt)}</div>
+            </div>
+          </a>
+        `;
+      }).join("");
     }
 
     renderHomeSummaries();
