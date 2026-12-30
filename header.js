@@ -105,7 +105,7 @@
       padding: 6px 10px; font-size: 18px; line-height: 1; cursor: pointer; flex-shrink: 0;
     }
 
-    /* Drawer thẳng đứng cho mobile & cửa sổ hẹp */
+    /* Drawer thẳng đứng chỉ gồm các link điều hướng */
     .mobile-drawer {
       display: none;
       flex-direction: column;
@@ -115,8 +115,7 @@
       background: #163A70;
     }
     .mobile-drawer.open { display: flex; }
-    .mobile-drawer a,
-    .mobile-drawer .drawer-btn {
+    .mobile-drawer a {
       display: block;
       width: 100%;
       text-align: left;
@@ -126,26 +125,9 @@
       font-weight: 500;
       padding: 10px 8px;
       border-radius: 8px;
-      background: transparent;
-      border: 0;
-      cursor: pointer;
       box-sizing: border-box;
     }
-    .mobile-drawer a:hover,
-    .mobile-drawer .drawer-btn:hover { background: rgba(255, 255, 255, 0.1); color: #EBD399; }
-    .mobile-drawer .drawer-search {
-      width: 100%;
-      padding: 9px 12px;
-      border-radius: 8px;
-      border: 1px solid rgba(250, 248, 245, 0.35);
-      background: rgba(255, 255, 255, 0.14);
-      color: #FAF8F5;
-      font-size: 14px;
-      outline: none;
-      box-sizing: border-box;
-      margin: 2px 0;
-    }
-    .mobile-drawer .drawer-search::placeholder { color: rgba(250, 248, 245, 0.72); }
+    .mobile-drawer a:hover { background: rgba(255, 255, 255, 0.1); color: #EBD399; }
 
     @media (max-width: 1024px) {
       .desktop-nav { display: none; }
@@ -198,8 +180,6 @@
         <a href="reviews.html">Tóm tắt sách</a>
         <a href="news.html">Bản tin</a>
         <a href="https://bennghebooks.com" target="_blank" rel="noopener">Bến Nghé Books</a>
-        <input type="search" class="drawer-search" id="drawer-search" placeholder="Tìm kiếm..." autocomplete="off" />
-        <button type="button" class="drawer-btn" id="drawer-login-btn">Đăng nhập</button>
       </nav>
     </header>
   `;
@@ -212,13 +192,11 @@
   });
 
   const loginBackdrop = document.getElementById("login-backdrop");
-  const openLogin = () => {
+  document.getElementById("login-btn")?.addEventListener("click", () => {
     drawer.classList.remove("open");
     toggle.setAttribute("aria-expanded", "false");
     if (loginBackdrop) loginBackdrop.classList.add("open");
-  };
-  document.getElementById("login-btn")?.addEventListener("click", openLogin);
-  document.getElementById("drawer-login-btn")?.addEventListener("click", openLogin);
+  });
 
   const logoBtn = document.getElementById("logo-btn");
   const popupBackdrop = document.getElementById("popup-backdrop");
@@ -230,13 +208,12 @@
   }
 
   const searchInput = document.getElementById("menu-search");
-  const drawerSearch = document.getElementById("drawer-search");
   const searchDropdown = document.getElementById("search-dropdown");
   const stripVN = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
 
-  function runSearch(query) {
+  searchInput?.addEventListener("input", () => {
     const books = window.BOOKS || [];
-    const q = query.trim();
+    const q = searchInput.value.trim();
     if (!q || !books.length) { searchDropdown.classList.remove("open"); return; }
     const qNorm = stripVN(q);
     const matches = books.filter((b) => stripVN(`${b.title} ${b.author}`).includes(qNorm)).slice(0, 8);
@@ -256,16 +233,10 @@
       });
     });
     searchDropdown.classList.add("open");
-  }
-
-  searchInput?.addEventListener("input", () => runSearch(searchInput.value));
-  drawerSearch?.addEventListener("input", () => {
-    searchInput.value = drawerSearch.value;
-    runSearch(drawerSearch.value);
   });
 
   document.addEventListener("click", (e) => {
-    if (!e.target.closest(".nav-search") && !e.target.closest("#drawer-search")) {
+    if (!e.target.closest(".nav-search")) {
       searchDropdown.classList.remove("open");
     }
   });
