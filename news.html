@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bản tin — Bến Nghé Books</title>
+  <style>
+    :root {
+      --navy: #1B4686;
+      --navy-dark: #133363;
+      --ivory: #FAF8F5;
+      --card-bg: #FFFFFF;
+      --border: #E6E1D8;
+      --muted: #5C6B82;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--ivory);
+      color: #162238;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* 1. Top Banner 1920x80px */
+    .top-banner-wrap {
+      width: 100%;
+      height: 80px;
+      background: var(--navy-dark);
+      display: flex;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .top-banner {
+      width: 100%;
+      max-width: 1920px;
+      height: 80px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ivory);
+      background: linear-gradient(90deg, #133363, #1B4686, #133363);
+    }
+    .top-banner img { width: 100%; height: 80px; object-fit: cover; display: block; }
+    .top-banner-fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 12px;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+    }
+    .top-banner img.loaded + .top-banner-fallback { display: none; }
+
+    /* 2. Menu đồng bộ */
+    .menu-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--navy);
+      color: var(--ivory);
+      border-bottom: 1px solid rgba(250, 248, 245, 0.14);
+    }
+    .menu-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 12px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand-link {
+      color: var(--ivory);
+      text-decoration: none;
+      font-size: 20px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: var(--ivory);
+      color: var(--navy);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .menu-toggle {
+      display: none;
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--ivory);
+      border: 1px solid rgba(250, 248, 245, 0.35);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .nav-links a, .login-btn {
+      color: var(--ivory);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      padding: 6px 2px;
+      white-space: nowrap;
+    }
+    .nav-links a.active { color: #EBD399; }
+    .login-btn {
+      border: 1px solid rgba(250, 248, 245, 0.45);
+      border-radius: 8px;
+      padding: 6px 14px;
+    }
+    .nav-links a:hover, .login-btn:hover { color: #EBD399; border-color: #EBD399; }
+
+    .nav-search { position: relative; display: flex; align-items: center; }
+    .nav-search input {
+      width: 225px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(250, 248, 245, 0.35);
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--ivory);
+      font-size: 13px;
+      outline: none;
+    }
+    .nav-search input::placeholder { color: rgba(250, 248, 245, 0.72); }
+    .search-dropdown {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      width: 320px;
+      max-width: calc(100vw - 32px);
+      max-height: 320px;
+      overflow-y: auto;
+      background: #FFFFFF;
+      color: #162238;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.22);
+      display: none;
+      z-index: 60;
+    }
+    .search-dropdown.open { display: block; }
+    .search-item { padding: 10px 12px; border-bottom: 1px solid #F1ECE4; cursor: pointer; font-size: 13px; }
+    .search-item:last-child { border-bottom: 0; }
+    .search-item:hover { background: #FAF8F5; }
+
+    /* Tiêu đề & Banner 1920x441 */
+    .page-header {
+      max-width: 1320px;
+      margin: 28px auto 14px;
+      padding: 0 32px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .breadcrumb { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    .breadcrumb a { color: var(--navy); text-decoration: none; font-weight: 600; }
+    .page-title { margin: 0; font-size: clamp(24px, 3vw, 34px); font-weight: 800; color: #111827; }
+    .page-sub { margin: 6px 0 0; font-size: 14px; color: var(--muted); }
+
+    .cat-banner-wrap {
+      width: 100%;
+      height: 441px;
+      background: var(--navy);
+      display: flex;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+    .cat-banner {
+      width: 100%;
+      max-width: 1920px;
+      height: 441px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #133363 0%, #1B4686 60%, #275AA5 100%);
+      color: var(--ivory);
+    }
+    .cat-banner img { position: absolute; inset: 0; width: 100%; height: 441px; object-fit: cover; display: block; }
+    .cat-banner-overlay {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      padding: 0 36px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .cat-banner.has-image .cat-banner-overlay { background: rgba(19, 51, 99, 0.5); }
+    .cat-banner h2 { margin: 0 0 8px; font-size: clamp(22px, 2.8vw, 36px); }
+    .cat-banner p { margin: 0; font-size: clamp(14px, 1.3vw, 18px); color: #EFECE6; }
+
+    .main-wrap { max-width: 1320px; margin: 28px auto 64px; padding: 0 32px; }
+    .section-block { margin-bottom: 40px; }
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--navy);
+    }
+    .section-title { margin: 0; font-size: 20px; font-weight: 800; color: #111827; }
+    .section-note { font-size: 12.5px; color: var(--muted); }
+
+    /* 1. Tin tức nổi bật (3 cột giống ảnh 1) */
+    .featured-grid {
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr) 260px;
+      gap: 18px;
+      align-items: start;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .featured-side-list { display: flex; flex-direction: column; gap: 12px; }
+    .featured-mini {
+      display: grid;
+      grid-template-columns: 86px minmax(0, 1fr);
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #F1ECE4;
+      cursor: pointer;
+    }
+    .featured-mini:last-child { border-bottom: 0; padding-bottom: 0; }
+    .featured-mini img {
+      width: 86px;
+      height: 60px;
+      object-fit: cover;
+      border-radius: 6px;
+      background: #1B4686;
+      display: block;
+    }
+    .featured-mini h4 { margin: 0 0 4px; font-size: 13px; line-height: 1.32; color: #111827; }
+    .featured-mini span { font-size: 11px; color: var(--muted); }
+
+    .featured-center { cursor: pointer; }
+    .featured-hero-img {
+      width: 100%;
+      height: 310px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: #1B4686;
+      display: block;
+      margin-bottom: 12px;
+    }
+    .featured-center h3 { margin: 0 0 8px; font-size: 24px; line-height: 1.28; color: #111827; }
+    .featured-sub-bullet { margin: 0; font-size: 13.5px; color: var(--navy); font-weight: 600; }
+
+    .featured-right-list { display: flex; flex-direction: column; gap: 14px; }
+    .featured-right-card { cursor: pointer; padding-bottom: 12px; border-bottom: 1px solid #F1ECE4; }
+    .featured-right-card:last-child { border-bottom: 0; padding-bottom: 0; }
+    .featured-right-card img {
+      width: 100%;
+      height: 135px;
+      object-fit: cover;
+      border-radius: 6px;
+      background: #1B4686;
+      display: block;
+      margin-bottom: 8px;
+    }
+    .featured-right-card h4 { margin: 0; font-size: 14px; line-height: 1.35; color: #111827; }
+
+    /* 2. Sách mới phát hành (tối đa 10 cuốn, trượt ngang giống ảnh 2) */
+    .upcoming-track {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .upcoming-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+    }
+    .upcoming-thumb {
+      height: 138px;
+      background: linear-gradient(135deg, #133363, #1B4686);
+      position: relative;
+      overflow: hidden;
+    }
+    .upcoming-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .upcoming-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: #EBD399;
+      color: #133363;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+    .upcoming-body { padding: 10px 12px; }
+    .upcoming-title { margin: 0 0 4px; font-size: 13.5px; font-weight: 700; line-height: 1.32; color: #111827; }
+    .upcoming-time { font-size: 11px; color: var(--muted); }
+    .upcoming-actions {
+      margin-top: 10px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .btn-pill {
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--navy);
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-pill.active { background: var(--navy); color: var(--ivory); border-color: var(--navy); }
+
+    /* 3. Bố cục 2 cột bài viết tin tức + banner dọc 240x480 (tối đa 6) */
+    .content-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 240px;
+      gap: 28px;
+      align-items: start;
+    }
+    .posts-list { display: flex; flex-direction: column; }
+    .article-row {
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+      gap: 18px;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .article-row:first-child { padding-top: 4px; }
+    .article-thumb {
+      width: 220px;
+      height: 140px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #133363, #1B4686);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255,255,255,0.85);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .article-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+    .article-title { margin: 0 0 6px; font-size: 19px; font-weight: 800; color: #111827; line-height: 1.32; }
+    .article-meta { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); margin-bottom: 8px; }
+    .article-source { font-weight: 700; color: var(--navy); }
+    .article-desc { margin: 0; font-size: 14px; line-height: 1.55; color: #334155; }
+
+    .sidebar-banners { width: 240px; display: flex; flex-direction: column; gap: 18px; }
+    .side-banner-slot {
+      display: block;
+      width: 240px;
+      height: 480px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #EFECE6;
+      position: relative;
+    }
+    .side-banner-slot img { width: 240px; height: 480px; object-fit: cover; display: block; }
+    .side-banner-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .side-banner-slot img.loaded + .side-banner-placeholder { display: none; }
+
+    .pagination { margin-top: 28px; display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+    .page-btn {
+      min-width: 38px;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: #162238;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .page-btn.active { background: var(--navy); color: var(--ivory); border-color: var(--navy); }
+    .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* 2 banner ngang 800x276 cuối trang */
+    .footer-banners-section { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--border); }
+    .footer-banners-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .footer-banner-link {
+      display: block;
+      width: 100%;
+      aspect-ratio: 800 / 276;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      position: relative;
+      text-decoration: none;
+    }
+    .footer-banner-link img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .footer-banner-fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ivory);
+      background: linear-gradient(135deg, #133363, #1B4686);
+    }
+    .footer-banner-link img.loaded + .footer-banner-fallback { display: none; }
+
+    /* Modal đọc bài */
+    .reader-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(11, 24, 46, 0.68);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .reader-backdrop.open { display: flex; }
+    .reader-card {
+      width: 100%;
+      max-width: 720px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #FFFFFF;
+      border-radius: 14px;
+      padding: 24px 28px;
+      border: 1px solid var(--border);
+    }
+    .btn-navy { background: var(--navy); color: var(--ivory); border: 0; border-radius: 8px; padding: 9px 16px; font-weight: 600; cursor: pointer; }
+
+    @media (max-width: 1050px) {
+      .featured-grid { grid-template-columns: 1fr; }
+      .upcoming-track { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .content-layout { grid-template-columns: 1fr; }
+      .sidebar-banners { width: 100%; flex-direction: row; flex-wrap: wrap; justify-content: center; }
+    }
+    @media (max-width: 900px) {
+      .menu-inner, .page-header, .main-wrap { padding-left: 16px; padding-right: 16px; }
+      .menu-toggle { display: inline-flex; }
+      .nav-links { display: none; width: 100%; flex-direction: column; align-items: stretch; }
+      .nav-links.open { display: flex; }
+      .nav-search, .nav-search input, .login-btn { width: 100%; }
+      .cat-banner-wrap, .cat-banner, .cat-banner img { height: 260px; }
+      .article-row { grid-template-columns: 126px minmax(0, 1fr); gap: 12px; }
+      .article-thumb { width: 126px; height: 92px; }
+      .footer-banners-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-banner-wrap">
+    <div class="top-banner">
+      <img src="assets/top-banner-1920x80.png" alt="Top Banner Bến Nghé Books" onload="this.classList.add('loaded')" onerror="this.remove()" />
+      <div class="top-banner-fallback">Bến Nghé Books — Tủ sách tuyển chọn &amp; cộng đồng đọc</div>
+    </div>
+  </div>
+
+  <header class="menu-bar">
+    <div class="menu-inner">
+      <a class="brand-link" href="index.html">
+        <span class="brand-mark">BN</span>
+        <span>Bến Nghé Books</span>
+      </a>
+      <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-label="Mở menu">&#9776;</button>
+      <nav class="nav-links" id="nav-links">
+        <a href="ebooks.html">Sách điện tử</a>
+        <a href="reviews.html">Tóm tắt sách</a>
+        <a href="news.html" class="active">Bản tin</a>
+        <a href="https://bennghebooks.com" target="_blank" rel="noopener">Bến Nghé Books</a>
+        <div class="nav-search">
+          <input type="search" id="menu-search" placeholder="Tìm bài viết..." autocomplete="off" />
+          <div class="search-dropdown" id="search-dropdown"></div>
+        </div>
+        <button type="button" class="login-btn" id="login-btn">Đăng nhập</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page-header">
+    <div>
+      <div class="breadcrumb"><a href="index.html">Trang chủ</a> / <span>Bản tin</span></div>
+      <h1 class="page-title">Bản tin Bến Nghé Books</h1>
+      <p class="page-sub">Tin tức nổi bật theo điểm kết hợp, 10 sách mới phát hành và dòng tin cập nhật.</p>
+    </div>
+  </div>
+
+  <section class="cat-banner-wrap">
+    <div class="cat-banner" id="cat-banner">
+      <img id="cat-banner-img" src="assets/banner-news-1920x441.png" alt="Banner Bản tin" />
+      <div class="cat-banner-overlay">
+        <h2>Bản tin &amp; Xuất bản</h2>
+        <p>Điểm tin ngành sách, sự kiện ra mắt và lịch phát hành mới nhất.</p>
+      </div>
+    </div>
+  </section>
+
+  <main class="main-wrap">
+    <!-- 1. Tin tức nổi bật -->
+    <section class="section-block" aria-label="Tin tức nổi bật">
+      <div class="section-head">
+        <h2 class="section-title">Tin tức nổi bật</h2>
+        <span class="section-note">Xếp hạng: (Xem×1) + (Bình luận×5) − (Giờ×2)</span>
+      </div>
+      <div class="featured-grid" id="featured-grid"></div>
+    </section>
+
+    <!-- 2. Sách mới phát hành (tối đa 10 cuốn) -->
+    <section class="section-block" aria-label="Sách mới phát hành">
+      <div class="section-head">
+        <h2 class="section-title">Sách mới phát hành</h2>
+        <span class="section-note" id="upcoming-note">Hiển thị tối đa 10 cuốn gần nhất</span>
+      </div>
+      <div class="upcoming-track" id="upcoming-track"></div>
+      <div class="upcoming-actions" id="upcoming-actions"></div>
+    </section>
+
+    <!-- 3. Danh sách bài viết tin tức + banner dọc 240x480 (tối đa 6) -->
+    <section class="section-block" aria-label="Bài viết tin tức">
+      <div class="section-head">
+        <h2 class="section-title">Bài viết tin tức</h2>
+        <span class="section-note" id="feed-note">Mới nhất lên đầu · 25 bài/trang</span>
+      </div>
+      <div class="content-layout">
+        <div>
+          <div class="posts-list" id="posts-list"></div>
+          <nav class="pagination" id="pagination" aria-label="Phân trang bản tin"></nav>
+        </div>
+        <aside class="sidebar-banners" id="sidebar-banners" aria-label="Banner dọc"></aside>
+      </div>
+    </section>
+
+    <!-- 4. 2 banner ngang 800x276 cuối trang -->
+    <section class="footer-banners-section" aria-label="Banner ngang cuối trang">
+      <div class="footer-banners-grid" id="footer-banners"></div>
+    </section>
+  </main>
+
+  <div class="reader-backdrop" id="reader-backdrop" role="dialog" aria-modal="true">
+    <div class="reader-card">
+      <h2 id="reader-title" style="margin:0 0 6px;"></h2>
+      <div id="reader-meta" style="font-size:13px; color:var(--muted); margin-bottom:14px;"></div>
+      <div id="reader-content" style="font-size:15px; line-height:1.7; white-space:pre-line;"></div>
+      <div style="margin-top:20px; text-align:right;">
+        <button type="button" class="btn-navy" id="reader-close">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SITE_CONFIG = { name: "Bến Nghé Books", domain: "bennghebooks.com" };
+    const NOW_MS = Date.now();
+
+    const SIDE_BANNERS = [
+      { image: "assets/side-banner-1-240x480.png", url: "https://bennghebooks.com", alt: "Banner dọc 1" },
+      { image: "assets/side-banner-2-240x480.png", url: "ebooks.html", alt: "Banner dọc 2" }
+    ].slice(0, 6);
+
+    const FOOTER_BANNERS = [
+      { image: "assets/footer-banner-1-800x276.png", url: "https://bennghebooks.com", alt: "Banner ngang 1" },
+      { image: "assets/footer-banner-2-800x276.png", url: "ebooks.html", alt: "Banner ngang 2" }
+    ].slice(0, 2);
+
+    // Dữ liệu mẫu: có tin thường, tin sắp phát hành (upcoming: true), bài dẫn link ngoài (mode: "external")
+    const NEWS_POSTS = Array.from({ length: 46 }, (_, idx) => {
+      const id = idx + 1;
+      const hoursAgo = id * 3;
+      const syncedAt = new Date(NOW_MS - hoursAgo * 3600 * 1000).toISOString();
+      const isUpcoming = id >= 9 && id <= 21; // 13 cuốn -> 10 cuốn đầu vào Sách mới phát hành, 3 cuốn rơi xuống feed
+      return {
+        id,
+        title: isUpcoming
+          ? `Sắp phát hành #${id}: Ấn Phẩm Chuyên Đề Bến Nghé`
+          : `Bản tin #${id}: Điểm Nổi Bật Ngành Sách & Xuất Bản`,
+        desc: "Tóm tắt nhanh thông tin phát hành, sự kiện đọc sách và nhận định từ ban biên tập.",
+        cover: "",
+        source: id % 4 === 0 ? "Bến Nghé Editorial" : SITE_CONFIG.name,
+        mode: id % 5 === 0 ? "external" : "internal",
+        externalUrl: "https://bennghebooks.com",
+        upcoming: isUpcoming,
+        views: 1200 - id * 22 + (id <= 8 ? 600 : 0),
+        comments: id <= 8 ? 90 - id * 6 : 12,
+        syncedAt,
+        content: `Nội dung chi tiết của bài #${id}. Khi nối backend, lượt xem và bình luận sẽ cập nhật tự động.`
+      };
+    });
+
+    function calcScore(post) {
+      const hours = Math.max(0, (NOW_MS - new Date(post.syncedAt).getTime()) / 3600000);
+      return (post.views * 1) + (post.comments * 5) - (hours * 2);
+    }
+
+    function formatDateTime(iso) {
+      const d = new Date(iso);
+      return `${d.toLocaleDateString("vi-VN")} ${d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", hour12: false })}`;
+    }
+
+    // 1. Tin tức nổi bật (8 bài điểm cao nhất)
+    const featuredPosts = [...NEWS_POSTS].sort((a, b) => calcScore(b) - calcScore(a)).slice(0, 8);
+    // 2. Sách mới phát hành (10 cuốn mới nhất có upcoming === true)
+    const upcomingPosts = NEWS_POSTS.filter((p) => p.upcoming).sort((a, b) => new Date(b.syncedAt) - new Date(a.syncedAt)).slice(0, 10);
+    // 3. Loại trừ khỏi feed để không trùng lặp
+    const excludedIds = new Set([...featuredPosts, ...upcomingPosts].map((p) => p.id));
+    const feedPosts = NEWS_POSTS.filter((p) => !excludedIds.has(p.id)).sort((a, b) => new Date(b.syncedAt) - new Date(a.syncedAt));
+
+    const readerBackdrop = document.getElementById("reader-backdrop");
+    document.getElementById("reader-close").addEventListener("click", () => readerBackdrop.classList.remove("open"));
+    readerBackdrop.addEventListener("click", (e) => { if (e.target === readerBackdrop) readerBackdrop.classList.remove("open"); });
+
+    function openPost(post) {
+      if (post.mode === "external" && post.externalUrl) {
+        window.open(post.externalUrl, "_blank", "noopener");
+        return;
+      }
+      document.getElementById("reader-title").textContent = post.title;
+      document.getElementById("reader-meta").textContent = `Nguồn: ${post.source} · ${formatDateTime(post.syncedAt)}`;
+      document.getElementById("reader-content").textContent = post.content;
+      readerBackdrop.classList.add("open");
+    }
+
+    function renderFeatured() {
+      const grid = document.getElementById("featured-grid");
+      const left = featuredPosts.slice(0, 5);
+      const center = featuredPosts[5] || featuredPosts[0];
+      const right = featuredPosts.slice(6, 8);
+
+      grid.innerHTML = `
+        <div class="featured-side-list">
+          ${left.map((p) => `
+            <div class="featured-mini" data-id="${p.id}">
+              <img src="${p.cover || "assets/news-thumb.png"}" alt="${p.title}" onerror="this.style.background='#1B4686'" />
+              <div><h4>${p.title}</h4><span>${formatDateTime(p.syncedAt)}</span></div>
+            </div>
+          `).join("")}
+        </div>
+        <div class="featured-center" data-id="${center.id}">
+          <img class="featured-hero-img" src="${center.cover || "assets/news-hero.png"}" alt="${center.title}" onerror="this.style.background='#133363'" />
+          <h3>${center.title}</h3>
+          <p class="featured-sub-bullet">• ${pDesc(center)}</p>
+        </div>
+        <div class="featured-right-list">
+          ${right.map((p) => `
+            <div class="featured-right-card" data-id="${p.id}">
+              <img src="${p.cover || "assets/news-right.png"}" alt="${p.title}" onerror="this.style.background='#1B4686'" />
+              <h4>${p.title}</h4>
+            </div>
+          `).join("")}
+        </div>
+      `;
+      grid.querySelectorAll("[data-id]").forEach((el) => {
+        el.addEventListener("click", () => {
+          const item = NEWS_POSTS.find((x) => x.id === Number(el.dataset.id));
+          if (item) openPost(item);
+        });
+      });
+    }
+    function pDesc(p) { return p.desc; }
+
+    let upcomingPage = 0;
+    function renderUpcoming() {
+      const track = document.getElementById("upcoming-track");
+      const actions = document.getElementById("upcoming-actions");
+      const slice = upcomingPosts.slice(upcomingPage * 5, upcomingPage * 5 + 5);
+      document.getElementById("upcoming-note").textContent = `Đang hiện ${upcomingPosts.length}/10 cuốn gần nhất (cuốn #11+ tự chuyển xuống tin bên dưới)`;
+      track.innerHTML = slice.map((p) => `
+        <article class="upcoming-card" data-id="${p.id}">
+          <div class="upcoming-thumb">
+            ${p.cover ? `<img src="${p.cover}" alt="${p.title}" />` : ""}
+            <span class="upcoming-badge">SẮP PHÁT HÀNH</span>
+          </div>
+          <div class="upcoming-body">
+            <h3 class="upcoming-title">${p.title}</h3>
+            <div class="upcoming-time">${formatDateTime(p.syncedAt)}</div>
+          </div>
+        </article>
+      `).join("");
+      track.querySelectorAll("[data-id]").forEach((el) => {
+        el.addEventListener("click", () => {
+          const item = NEWS_POSTS.find((x) => x.id === Number(el.dataset.id));
+          if (item) openPost(item);
+        });
+      });
+      actions.innerHTML = [0, 1].map((pg) => `<button type="button" class="btn-pill ${pg === upcomingPage ? "active" : ""}" data-pg="${pg}">Trang ${pg + 1}</button>`).join("");
+      actions.querySelectorAll("button").forEach((btn) => btn.addEventListener("click", () => { upcomingPage = Number(btn.dataset.pg); renderUpcoming(); }));
+    }
+
+    const PAGE_SIZE = 25;
+    let feedPage = 1;
+    function renderFeed() {
+      const totalPages = Math.max(1, Math.ceil(feedPosts.length / PAGE_SIZE));
+      if (feedPage > totalPages) feedPage = totalPages;
+      const slice = feedPosts.slice((feedPage - 1) * PAGE_SIZE, feedPage * PAGE_SIZE);
+      const list = document.getElementById("posts-list");
+      list.innerHTML = "";
+      slice.forEach((p) => {
+        const row = document.createElement("article");
+        row.className = "article-row";
+        row.innerHTML = `
+          <div class="article-thumb"><span>BẾN NGHÉ</span>${p.cover ? `<img src="${p.cover}" alt="${p.title}" />` : ""}</div>
+          <div>
+            <h3 class="article-title">${p.title}</h3>
+            <div class="article-meta"><span class="article-source">${p.source}</span><span>${formatDateTime(p.syncedAt)}</span></div>
+            <p class="article-desc">${p.desc}</p>
+          </div>
+        `;
+        row.addEventListener("click", () => openPost(p));
+        list.appendChild(row);
+      });
+
+      const nav = document.getElementById("pagination");
+      nav.innerHTML = "";
+      if (totalPages > 1) {
+        for (let i = 1; i <= totalPages; i++) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = `page-btn ${i === feedPage ? "active" : ""}`;
+          b.textContent = String(i);
+          b.addEventListener("click", () => { feedPage = i; renderFeed(); window.scrollTo({ top: 700, behavior: "smooth" }); });
+          nav.appendChild(b);
+        }
+      }
+    }
+
+    function renderBanners() {
+      const side = document.getElementById("sidebar-banners");
+      side.innerHTML = SIDE_BANNERS.map((b, i) => `
+        <a class="side-banner-slot" href="${b.url}" ${/^https?:\/\//.test(b.url) ? 'target="_blank" rel="noopener"' : ""}>
+          <img src="${b.image}" alt="${b.alt}" onload="this.classList.add('loaded')" onerror="this.remove()" />
+          <div class="side-banner-placeholder">Banner dọc 240×480px #${i + 1}</div>
+        </a>
+      `).join("");
+
+      const foot = document.getElementById("footer-banners");
+      foot.innerHTML = FOOTER_BANNERS.map((b, i) => `
+        <a class="footer-banner-link" href="${b.url}" ${/^https?:\/\//.test(b.url) ? 'target="_blank" rel="noopener"' : ""}>
+          <img src="${b.image}" alt="${b.alt}" onload="this.classList.add('loaded')" onerror="this.remove()" />
+          <div class="footer-banner-fallback">Banner ngang 800×276px #${i + 1}</div>
+        </a>
+      `).join("");
+    }
+
+    const menuToggle = document.getElementById("menu-toggle");
+    const navLinks = document.getElementById("nav-links");
+    menuToggle.addEventListener("click", () => {
+      const open = navLinks.classList.toggle("open");
+      menuToggle.setAttribute("aria-expanded", String(open));
+    });
+
+    const bannerImg = document.getElementById("cat-banner-img");
+    bannerImg.addEventListener("load", () => document.getElementById("cat-banner").classList.add("has-image"));
+    bannerImg.addEventListener("error", () => bannerImg.remove());
+
+    renderFeatured();
+    renderUpcoming();
+    renderFeed();
+    renderBanners();
+  </script>
+</body>
+</html>
