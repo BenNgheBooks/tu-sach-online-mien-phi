@@ -594,6 +594,22 @@
       .book-modal { grid-template-columns: 1fr; }
       .book-modal-cover { min-height: 180px; }
     }
+
+    .detail-backdrop { position: fixed; inset: 0; z-index: 80; background: rgba(11, 24, 46, 0.62); display: none; align-items: center; justify-content: center; padding: 16px; }
+    .detail-backdrop.open { display: flex; }
+    .detail-card { width: 100%; max-width: 720px; background: #FFFFFF; border-radius: 14px; overflow: hidden; display: grid; grid-template-columns: 240px minmax(0, 1fr); border: 1px solid #E6E1D8; }
+    .detail-cover { padding: 16px; color: #FFFFFF; display: flex; flex-direction: column; justify-content: space-between; min-height: 320px; }
+    .detail-body { padding: 22px; display: flex; flex-direction: column; }
+    .detail-title { margin: 0 0 4px; font-size: 22px; font-weight: 800; color: #111827; }
+    .detail-author { margin: 0 0 10px; font-size: 14px; color: #5C6B82; }
+    .detail-stats { display: flex; gap: 14px; font-size: 13px; margin-bottom: 12px; color: #5C6B82; }
+    .detail-desc { margin: 0 0 14px; font-size: 14px; line-height: 1.55; color: #334155; }
+    .detail-tags-label { font-size: 11px; font-weight: 700; color: #1B4686; margin-bottom: 6px; text-transform: uppercase; }
+    .detail-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+    .detail-tag { font-size: 12px; padding: 4px 10px; border-radius: 999px; background: #EFF6FF; color: #1B4686; font-weight: 600; }
+    .detail-actions { margin-top: auto; display: flex; justify-content: flex-end; gap: 10px; }
+    .detail-actions .btn-navy { text-decoration: none; display: inline-flex; align-items: center; }
+    @media (max-width: 680px) { .detail-card { grid-template-columns: 1fr; } .detail-cover { min-height: 190px; } }
   </style>
 </head>
 <body>
@@ -1172,5 +1188,89 @@
     }
   });
   </script>
+
+  <div class="detail-backdrop" id="detail-backdrop" role="dialog" aria-modal="true" aria-label="Chi tiết sách">
+    <div class="detail-card">
+      <div class="detail-cover" id="detail-cover">
+        <div class="cover-top"><span class="badge" id="detail-badge"></span></div>
+        <div class="cover-center">
+          <div class="cover-brand">BẾN NGHÉ</div>
+          <div class="cover-line"></div>
+          <div class="cover-sub" id="detail-cover-title"></div>
+        </div>
+        <div style="height:12px;"></div>
+      </div>
+      <div class="detail-body">
+        <h2 class="detail-title" id="detail-title"></h2>
+        <p class="detail-author" id="detail-author"></p>
+        <div class="detail-stats">
+          <span class="rating" id="detail-rating"></span>
+          <span id="detail-views"></span>
+        </div>
+        <p class="detail-desc" id="detail-desc"></p>
+        <div class="detail-tags-label">Thể loại (tag)</div>
+        <div class="detail-tags" id="detail-tags"></div>
+        <div class="detail-actions">
+          <button type="button" class="btn-ghost" id="detail-close">Đóng</button>
+          <a class="btn-navy" id="detail-read-btn" href="book.html?id=1">Đọc ngay</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    const backdrop = document.getElementById("detail-backdrop");
+    if (!backdrop) return;
+
+    function findBookById(id) {
+      const list = window.BOOKS || window.BASE_BOOKS || [];
+      return list.find((b) => String(b.id) === String(id)) || null;
+    }
+
+    function openBookPopup(book) {
+      if (!book) return;
+      const tag = book.tag || "MIỄN PHÍ";
+      const badgeCls = tag === "MIỄN PHÍ" ? "badge-free" : (tag === "MỚI" ? "badge-new" : "badge-paid");
+      const badgeEl = document.getElementById("detail-badge");
+      badgeEl.className = "badge " + badgeCls;
+      badgeEl.textContent = tag;
+
+      document.getElementById("detail-cover").style.background =
+        `linear-gradient(160deg, ${book.color || "#1B4686"}, #0F172A)`;
+      document.getElementById("detail-cover-title").textContent = book.title || "";
+      document.getElementById("detail-title").textContent = book.title || "";
+      document.getElementById("detail-author").textContent = book.author || "";
+      document.getElementById("detail-rating").textContent = `★ ${Number(book.rating || 4.5).toFixed(1)}`;
+      document.getElementById("detail-views").textContent = `${Number(book.views || 0).toLocaleString("vi-VN")} lượt đọc`;
+      document.getElementById("detail-desc").textContent =
+        book.summary || "Tuyển tập sách chọn lọc từ Bến Nghé Books.";
+      const tags = Array.isArray(book.categories) ? book.categories : [];
+      document.getElementById("detail-tags").innerHTML =
+        tags.map((t) => `<span class="detail-tag">${t}</span>`).join("");
+      document.getElementById("detail-read-btn").href = `book.html?id=${encodeURIComponent(book.id)}`;
+      backdrop.classList.add("open");
+    }
+
+    document.addEventListener("click", function (e) {
+      const card = e.target.closest("[data-book-id], [data-id], .book-card");
+      if (!card) return;
+      const id = card.getAttribute("data-book-id") || card.getAttribute("data-id");
+      let book = id ? findBookById(id) : null;
+      if (!book) {
+        const title = (card.querySelector(".book-title")?.textContent || "").trim();
+        const list = window.BOOKS || window.BASE_BOOKS || [];
+        book = list.find((b) => b.title === title);
+      }
+      if (book) {
+        e.preventDefault();
+        openBookPopup(book);
+      }
+    });
+
+    document.getElementById("detail-close").addEventListener("click", () => backdrop.classList.remove("open"));
+    backdrop.addEventListener("click", (e) => { if (e.target === backdrop) backdrop.classList.remove("open"); });
+  })();
+</script>
 </body>
 </html>
