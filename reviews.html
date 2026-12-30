@@ -58,7 +58,7 @@
     }
     .top-banner img.loaded + .top-banner-fallback { display: none; }
 
-    /* 2. Menu */
+    /* 2. Menu đồng bộ */
     .menu-bar {
       position: sticky;
       top: 0;
@@ -110,17 +110,63 @@
       line-height: 1;
       cursor: pointer;
     }
-    .nav-links { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
-    .nav-links a {
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .nav-links a, .login-btn {
       color: var(--ivory);
       text-decoration: none;
       font-size: 14px;
       font-weight: 500;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
       padding: 6px 2px;
       white-space: nowrap;
     }
     .nav-links a.active { color: #EBD399; }
-    .nav-links a:hover { color: #EBD399; }
+    .login-btn {
+      border: 1px solid rgba(250, 248, 245, 0.45);
+      border-radius: 8px;
+      padding: 6px 14px;
+    }
+    .nav-links a:hover, .login-btn:hover { color: #EBD399; border-color: #EBD399; }
+
+    .nav-search { position: relative; display: flex; align-items: center; }
+    .nav-search input {
+      width: 225px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(250, 248, 245, 0.35);
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--ivory);
+      font-size: 13px;
+      outline: none;
+    }
+    .nav-search input::placeholder { color: rgba(250, 248, 245, 0.72); }
+    .search-dropdown {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      width: 320px;
+      max-width: calc(100vw - 32px);
+      max-height: 320px;
+      overflow-y: auto;
+      background: #FFFFFF;
+      color: #162238;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.22);
+      display: none;
+      z-index: 60;
+    }
+    .search-dropdown.open { display: block; }
+    .search-item { padding: 10px 12px; border-bottom: 1px solid #F1ECE4; cursor: pointer; font-size: 13px; }
+    .search-item:last-child { border-bottom: 0; }
+    .search-item:hover { background: #FAF8F5; }
 
     /* Tiêu đề trang */
     .page-header {
@@ -135,6 +181,7 @@
     }
     .breadcrumb { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
     .breadcrumb a { color: var(--navy); text-decoration: none; font-weight: 600; }
+    .breadcrumb a:hover { text-decoration: underline; }
     .page-title { margin: 0; font-size: clamp(24px, 3vw, 34px); font-weight: 800; color: #111827; }
     .page-sub { margin: 6px 0 0; font-size: 14px; color: var(--muted); }
     .total-badge {
@@ -148,7 +195,7 @@
       white-space: nowrap;
     }
 
-    /* Banner 1920x441px ngay sau tên sách/tiêu đề */
+    /* Banner 1920x441px ngay sau tiêu đề */
     .cat-banner-wrap {
       width: 100%;
       height: 441px;
@@ -205,6 +252,13 @@
       flex-direction: column;
       gap: 12px;
     }
+    .filter-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
     .group-tabs, .tag-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
     .group-btn {
       border: 1px solid var(--border);
@@ -228,6 +282,17 @@
       cursor: pointer;
     }
     .tag-btn.active { background: #EEF2FF; color: var(--navy); border-color: var(--navy); }
+    .sort-select {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #162238;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      outline: none;
+    }
 
     .posts-grid {
       display: grid;
@@ -246,17 +311,33 @@
     }
     .post-card:hover { transform: translateY(-3px); box-shadow: 0 12px 24px rgba(27, 70, 134, 0.12); }
     .post-thumb {
-      height: 190px;
+      height: 196px;
       background: linear-gradient(135deg, #133363, #1B4686);
       position: relative;
       overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1px;
     }
-    .post-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .post-thumb img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
     .post-mode {
+      position: relative;
+      z-index: 2;
       position: absolute;
       top: 10px;
       right: 10px;
-      background: rgba(15, 23, 42, 0.72);
+      background: rgba(15, 23, 42, 0.75);
       color: #EBD399;
       font-size: 11px;
       font-weight: 700;
@@ -274,6 +355,15 @@
       justify-content: space-between;
       gap: 8px;
       font-size: 12px;
+      color: var(--muted);
+    }
+    .empty-box {
+      grid-column: 1 / -1;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 36px 20px;
+      text-align: center;
       color: var(--muted);
     }
 
@@ -302,20 +392,81 @@
     .reader-meta { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
     .reader-content { font-size: 15px; line-height: 1.7; color: #1E293B; white-space: pre-line; }
     .reader-actions { margin-top: 22px; display: flex; justify-content: flex-end; }
+
+    /* Modal Đăng nhập / Đăng ký */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(11, 24, 46, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 24px;
+      border: 1px solid var(--border);
+    }
+    .modal-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .modal-tab {
+      flex: 1;
+      padding: 9px;
+      border: 1px solid var(--border);
+      background: #FAF8F5;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--navy);
+    }
+    .modal-tab.active { background: var(--navy); color: var(--ivory); border-color: var(--navy); }
+    .modal-card input {
+      width: 100%;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    .form-error { color: #B91C1C; font-size: 12px; margin: -4px 0 10px; min-height: 16px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
     .btn-navy { background: var(--navy); color: var(--ivory); border: 0; border-radius: 8px; padding: 9px 16px; font-weight: 600; cursor: pointer; }
+    .btn-ghost { background: #F1F5F9; color: #334155; border: 0; border-radius: 8px; padding: 9px 14px; cursor: pointer; }
 
     @media (max-width: 1000px) { .posts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 900px) {
       .menu-inner, .page-header, .main-wrap { padding-left: 16px; padding-right: 16px; }
-      .menu-toggle { display: inline-flex; }
-      .nav-links { display: none; width: 100%; flex-direction: column; align-items: stretch; }
+      .menu-inner { padding-top: 10px; padding-bottom: 10px; gap: 10px; }
+      .brand-link { font-size: 17px; }
+      .menu-toggle { display: inline-flex; align-items: center; justify-content: center; }
+      .nav-links {
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+        padding-top: 8px;
+        border-top: 1px solid rgba(250, 248, 245, 0.16);
+      }
       .nav-links.open { display: flex; }
+      .nav-links a { padding: 8px 4px; font-size: 15px; }
+      .nav-search { width: 100%; margin: 4px 0; }
+      .nav-search input { width: 100%; font-size: 14px; padding: 9px 12px; }
+      .search-dropdown { left: 0; right: 0; width: 100%; max-width: 100%; }
+      .login-btn { width: 100%; text-align: center; padding: 9px 12px; }
+
       .cat-banner-wrap, .cat-banner, .cat-banner img { height: 260px; }
       .posts-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
+  <!-- 1. Top Banner 1920x80px -->
   <div class="top-banner-wrap">
     <div class="top-banner">
       <img src="assets/top-banner-1920x80.png" alt="Top Banner Bến Nghé Books" onload="this.classList.add('loaded')" onerror="this.remove()" />
@@ -323,27 +474,34 @@
     </div>
   </div>
 
+  <!-- 2. Menu đồng bộ -->
   <header class="menu-bar">
     <div class="menu-inner">
-      <a class="brand-link" href="index.html">
+      <a class="brand-link" href="index.html" aria-label="Trang chủ Bến Nghé Books">
         <span class="brand-mark">BN</span>
         <span>Bến Nghé Books</span>
       </a>
-      <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-label="Mở menu">&#9776;</button>
-      <nav class="nav-links" id="nav-links">
+      <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Mở menu">&#9776;</button>
+      <nav class="nav-links" id="nav-links" aria-label="Điều hướng chính">
+        <a href="https://bennghebooks.com" target="_blank" rel="noopener">Trang chủ Bến Nghé Books</a>
         <a href="ebooks.html">Sách điện tử</a>
         <a href="reviews.html" class="active">Tóm tắt &amp; Review sách</a>
         <a href="index.html#news">Bản tin</a>
-        <a href="https://bennghebooks.com" target="_blank" rel="noopener">Bến Nghé Books</a>
+        <div class="nav-search">
+          <input type="search" id="menu-search" placeholder="Tìm bài viết..." autocomplete="off" />
+          <div class="search-dropdown" id="search-dropdown"></div>
+        </div>
+        <button type="button" class="login-btn" id="login-btn">Đăng nhập</button>
       </nav>
     </div>
   </header>
 
+  <!-- Tiêu đề trang -->
   <div class="page-header">
     <div>
       <div class="breadcrumb"><a href="index.html">Trang chủ</a> / <span>Tóm tắt &amp; Review sách</span></div>
       <h1 class="page-title">Tóm tắt &amp; Review sách</h1>
-      <p class="page-sub">Blog chuyên sâu theo nhóm &amp; tag ẩn — hỗ trợ bài dẫn traffic ngoài và bài viết gốc.</p>
+      <p class="page-sub">Blog chuyên sâu theo nhóm &amp; tag ẩn — hỗ trợ bài dẫn link ngoài đồng bộ thời gian và bài viết gốc.</p>
     </div>
     <div class="total-badge" id="total-badge">0 bài viết</div>
   </div>
@@ -359,16 +517,25 @@
     </div>
   </section>
 
+  <!-- Bộ lọc nhóm, tag ẩn & danh sách bài viết -->
   <main class="main-wrap">
     <section class="filter-panel" aria-label="Bộ lọc nhóm và tag ẩn">
-      <div class="group-tabs" id="group-tabs"></div>
+      <div class="filter-top">
+        <div class="group-tabs" id="group-tabs"></div>
+        <select class="sort-select" id="sort-select" aria-label="Sắp xếp bài viết">
+          <option value="newest" selected>Mới cập nhật</option>
+          <option value="oldest">Cũ nhất</option>
+          <option value="title_asc">Từ A–Z</option>
+        </select>
+      </div>
       <div class="tag-tabs" id="tag-tabs"></div>
     </section>
 
     <div class="posts-grid" id="posts-grid"></div>
   </main>
 
-  <div class="reader-backdrop" id="reader-backdrop" role="dialog" aria-modal="true">
+  <!-- Modal đọc bài nội bộ (Phương thức 2) -->
+  <div class="reader-backdrop" id="reader-backdrop" role="dialog" aria-modal="true" aria-label="Nội dung bài viết">
     <div class="reader-card">
       <h2 id="reader-title" style="margin:0 0 6px;"></h2>
       <div class="reader-meta" id="reader-meta"></div>
@@ -376,6 +543,34 @@
       <div class="reader-actions">
         <button type="button" class="btn-navy" id="reader-close">Đóng</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Modal Đăng nhập / Đăng ký -->
+  <div class="modal-backdrop" id="login-backdrop" role="dialog" aria-modal="true" aria-label="Tài khoản độc giả">
+    <div class="modal-card">
+      <div class="modal-tabs">
+        <button type="button" class="modal-tab active" id="tab-login">Đăng nhập</button>
+        <button type="button" class="modal-tab" id="tab-register">Đăng ký</button>
+      </div>
+      <form id="login-form">
+        <input type="email" id="login-email" placeholder="Email của bạn" required />
+        <input type="password" id="login-pass" placeholder="Mật khẩu" required />
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost" id="login-cancel">Đóng</button>
+          <button type="submit" class="btn-navy">Đăng nhập</button>
+        </div>
+      </form>
+      <form id="register-form" style="display:none;">
+        <input type="text" id="reg-name" placeholder="Họ và tên" required />
+        <input type="email" id="reg-email" placeholder="Gmail (ví dụ: ten@gmail.com)" required />
+        <input type="password" id="reg-pass" placeholder="Mật khẩu (tối thiểu 6 ký tự)" minlength="6" required />
+        <div class="form-error" id="reg-error"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost" id="reg-cancel">Đóng</button>
+          <button type="submit" class="btn-navy">Đăng ký</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -426,7 +621,7 @@
       {
         id: 1,
         group: "review-sach",
-        hiddenTags: ["kinh-te", "jared-diamond"], // xuất hiện cả ở Review sách & lọc theo Jared Diamond
+        hiddenTags: ["kinh-te", "jared-diamond"],
         mode: "external",
         title: "Súng, Vi Trùng và Thép: Địa lý định hình lịch sử?",
         desc: "Bài dẫn sang chuyên mục phân tích dài kỳ để kéo traffic về bài gốc.",
@@ -473,14 +668,18 @@
 
     let activeGroup = "review-sach";
     let activeTag = "all";
+    let activeSort = "newest";
 
     const bannerEl = document.getElementById("cat-banner");
     const bannerImg = document.getElementById("cat-banner-img");
     bannerImg.addEventListener("load", () => bannerEl.classList.add("has-image"));
     bannerImg.addEventListener("error", () => bannerImg.remove());
 
-    document.getElementById("menu-toggle").addEventListener("click", () => {
-      document.getElementById("nav-links").classList.toggle("open");
+    const menuToggle = document.getElementById("menu-toggle");
+    const navLinks = document.getElementById("nav-links");
+    menuToggle.addEventListener("click", () => {
+      const open = navLinks.classList.toggle("open");
+      menuToggle.setAttribute("aria-expanded", String(open));
     });
 
     function resolveSourceName(post) {
@@ -489,6 +688,17 @@
 
     function formatDate(iso) {
       return new Date(iso).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" });
+    }
+
+    function openPost(post) {
+      if (post.mode === "external" && post.externalUrl) {
+        window.open(post.externalUrl, "_blank", "noopener");
+        return;
+      }
+      document.getElementById("reader-title").textContent = post.title;
+      document.getElementById("reader-meta").textContent = `Nguồn: ${resolveSourceName(post)} · Cập nhật: ${formatDate(post.syncedAt)}`;
+      document.getElementById("reader-content").textContent = post.content || post.desc;
+      readerBackdrop.classList.add("open");
     }
 
     function renderFilters() {
@@ -528,21 +738,25 @@
       });
     }
 
-    const readerBackdrop = document.getElementById("reader-backdrop");
-    document.getElementById("reader-close").addEventListener("click", () => readerBackdrop.classList.remove("open"));
-    readerBackdrop.addEventListener("click", (e) => { if (e.target === readerBackdrop) readerBackdrop.classList.remove("open"); });
-
     function renderPosts() {
-      const list = POSTS.filter((p) => {
-        const matchGroup = activeTag !== "all"
-          ? p.hiddenTags.includes(activeTag) // cho phép tag ẩn liên kết chéo (vd: Jared Diamond)
-          : p.group === activeGroup;
-        return matchGroup;
-      });
+      const list = POSTS.filter((p) => (
+        activeTag !== "all"
+          ? Array.isArray(p.hiddenTags) && p.hiddenTags.includes(activeTag)
+          : p.group === activeGroup
+      ));
+
+      if (activeSort === "newest") list.sort((a, b) => new Date(b.syncedAt) - new Date(a.syncedAt));
+      else if (activeSort === "oldest") list.sort((a, b) => new Date(a.syncedAt) - new Date(b.syncedAt));
+      else if (activeSort === "title_asc") list.sort((a, b) => a.title.localeCompare(b.title, "vi", { sensitivity: "base" }));
 
       document.getElementById("total-badge").textContent = `${list.length} bài viết`;
       const grid = document.getElementById("posts-grid");
       grid.innerHTML = "";
+
+      if (!list.length) {
+        grid.innerHTML = `<div class="empty-box">Chưa có bài viết nào phù hợp với bộ lọc hiện tại.</div>`;
+        return;
+      }
 
       list.forEach((post) => {
         const card = document.createElement("article");
@@ -550,6 +764,7 @@
         const modeLabel = post.mode === "external" ? "Link ngoài · Đồng bộ" : "Bài gốc";
         card.innerHTML = `
           <div class="post-thumb">
+            <span>BẾN NGHÉ EDITORIAL</span>
             ${post.cover ? `<img src="${post.cover}" alt="${post.title}" onerror="this.remove()" />` : ""}
             <span class="post-mode">${modeLabel}</span>
           </div>
@@ -562,19 +777,90 @@
             </div>
           </div>
         `;
-        card.addEventListener("click", () => {
-          if (post.mode === "external" && post.externalUrl) {
-            window.open(post.externalUrl, "_blank", "noopener");
-            return;
-          }
-          document.getElementById("reader-title").textContent = post.title;
-          document.getElementById("reader-meta").textContent = `Nguồn: ${resolveSourceName(post)} · Cập nhật: ${formatDate(post.syncedAt)}`;
-          document.getElementById("reader-content").textContent = post.content || post.desc;
-          readerBackdrop.classList.add("open");
-        });
+        card.addEventListener("click", () => openPost(post));
         grid.appendChild(card);
       });
     }
+
+    document.getElementById("sort-select").addEventListener("change", (e) => {
+      activeSort = e.target.value;
+      renderPosts();
+    });
+
+    const readerBackdrop = document.getElementById("reader-backdrop");
+    document.getElementById("reader-close").addEventListener("click", () => readerBackdrop.classList.remove("open"));
+    readerBackdrop.addEventListener("click", (e) => { if (e.target === readerBackdrop) readerBackdrop.classList.remove("open"); });
+
+    // Tìm kiếm mờ
+    const stripVN = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
+    const searchInput = document.getElementById("menu-search");
+    const searchDropdown = document.getElementById("search-dropdown");
+    searchInput.addEventListener("input", () => {
+      const q = stripVN(searchInput.value.trim());
+      if (!q) { searchDropdown.classList.remove("open"); return; }
+      const matches = POSTS.filter((p) => stripVN(`${p.title} ${p.desc} ${resolveSourceName(p)}`).includes(q)).slice(0, 8);
+      searchDropdown.innerHTML = matches.length
+        ? matches.map((p) => `<div class="search-item" data-id="${p.id}"><strong>${p.title}</strong><br><span style="color:#5C6B82">${resolveSourceName(p)} · ${formatDate(p.syncedAt)}</span></div>`).join("")
+        : `<div class="search-item" style="color:#5C6B82">Không tìm thấy bài viết phù hợp.</div>`;
+      searchDropdown.querySelectorAll(".search-item[data-id]").forEach((el) => {
+        el.addEventListener("click", () => {
+          const found = POSTS.find((x) => x.id === Number(el.dataset.id));
+          if (found) { openPost(found); searchDropdown.classList.remove("open"); }
+        });
+      });
+      searchDropdown.classList.add("open");
+    });
+    document.addEventListener("click", (e) => { if (!e.target.closest(".nav-search")) searchDropdown.classList.remove("open"); });
+
+    // Modal Đăng nhập / Đăng ký
+    const loginBackdrop = document.getElementById("login-backdrop");
+    const tabLogin = document.getElementById("tab-login");
+    const tabRegister = document.getElementById("tab-register");
+    const loginForm = document.getElementById("login-form");
+    const registerForm = document.getElementById("register-form");
+    const regError = document.getElementById("reg-error");
+
+    document.getElementById("login-btn").addEventListener("click", () => {
+      navLinks.classList.remove("open");
+      menuToggle.setAttribute("aria-expanded", "false");
+      loginBackdrop.classList.add("open");
+    });
+    document.getElementById("login-cancel").addEventListener("click", () => loginBackdrop.classList.remove("open"));
+    document.getElementById("reg-cancel").addEventListener("click", () => loginBackdrop.classList.remove("open"));
+    loginBackdrop.addEventListener("click", (e) => { if (e.target === loginBackdrop) loginBackdrop.classList.remove("open"); });
+
+    tabLogin.addEventListener("click", () => {
+      tabLogin.classList.add("active");
+      tabRegister.classList.remove("active");
+      loginForm.style.display = "block";
+      registerForm.style.display = "none";
+    });
+    tabRegister.addEventListener("click", () => {
+      tabRegister.classList.add("active");
+      tabLogin.classList.remove("active");
+      loginForm.style.display = "none";
+      registerForm.style.display = "block";
+    });
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = document.getElementById("login-email").value.trim();
+      document.getElementById("login-btn").textContent = email.split("@")[0];
+      loginBackdrop.classList.remove("open");
+    });
+
+    registerForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("reg-name").value.trim();
+      const email = document.getElementById("reg-email").value.trim().toLowerCase();
+      if (!/^[a-z0-9._%+-]+@gmail\.com$/.test(email)) {
+        regError.textContent = "Vui lòng nhập đúng định dạng @gmail.com.";
+        return;
+      }
+      regError.textContent = "Đã kiểm tra định dạng Gmail. Khi nối Supabase Auth, hệ thống sẽ gửi link xác nhận.";
+      document.getElementById("login-btn").textContent = name.split(" ").slice(-1)[0] || "Tài khoản";
+      setTimeout(() => loginBackdrop.classList.remove("open"), 900);
+    });
 
     renderFilters();
     renderPosts();
