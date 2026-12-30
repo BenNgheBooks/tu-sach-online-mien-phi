@@ -92,12 +92,12 @@
     .search-item:hover { background: #FAF8F5; }
 
     .login-btn {
-      color: #FAF8F5; background: transparent; font-size: 13px; font-weight: 600;
-      border: 1px solid rgba(250, 248, 245, 0.45); border-radius: 8px;
+      color: #1B4686; background: #FAF8F5; font-size: 13px; font-weight: 600;
+      border: 1px solid #FAF8F5; border-radius: 8px;
       padding: 7px 13px; cursor: pointer; white-space: nowrap; flex-shrink: 0;
       width: auto;
     }
-    .login-btn:hover { color: #EBD399; border-color: #EBD399; }
+    .login-btn:hover { color: #133363; background: #EBD399; border-color: #EBD399; }
 
     .menu-toggle {
       display: none; background: rgba(255, 255, 255, 0.14); color: #FAF8F5;
