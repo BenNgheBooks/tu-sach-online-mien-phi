@@ -340,6 +340,78 @@
 
     .info-box { background: #FFFFFF; border: 1px solid var(--border); border-radius: 12px; padding: 20px; color: var(--muted); }
 
+    /* Mục Tóm tắt sách & Bản tin cuối trang chủ */
+    .home-section-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 22px;
+    }
+    .home-section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--navy);
+    }
+    .home-section-title { margin: 0; color: var(--navy); font-size: 20px; font-weight: 800; }
+    .home-summaries-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .home-summary-item {
+      border: 1px solid #EFECE6;
+      border-radius: 10px;
+      padding: 14px;
+      background: #FAF8F5;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .home-summary-item:hover { border-color: var(--navy); background: #FFFFFF; }
+    .home-summary-title { margin: 0; font-size: 15px; font-weight: 700; color: #111827; line-height: 1.35; }
+    .home-summary-meta { font-size: 12px; color: var(--muted); }
+    .home-summary-desc { margin: 0; font-size: 13px; color: #334155; line-height: 1.5; }
+
+    .home-news-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .home-news-item {
+      display: grid;
+      grid-template-columns: 96px minmax(0, 1fr);
+      gap: 12px;
+      align-items: center;
+      padding: 10px;
+      border: 1px solid #EFECE6;
+      border-radius: 10px;
+      background: #FAF8F5;
+      cursor: pointer;
+    }
+    .home-news-item:hover { border-color: var(--navy); background: #FFFFFF; }
+    .home-news-thumb {
+      width: 96px;
+      height: 68px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #133363, #1B4686);
+      color: #FAF8F5;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .home-news-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .home-news-rank { font-size: 11px; font-weight: 800; color: var(--navy); text-transform: uppercase; }
+    .home-news-title { margin: 2px 0 4px; font-size: 14px; font-weight: 700; color: #111827; line-height: 1.32; }
+    .home-news-meta { font-size: 12px; color: var(--muted); }
+
     /* Popup ảnh thuần 500x500px */
     .popup-backdrop {
       position: fixed;
@@ -439,6 +511,8 @@
       .nav-arrow { top: 76px; }
       .nav-arrow.prev { left: 4px; }
       .nav-arrow.next { right: 4px; }
+      .home-summaries-grid { grid-template-columns: 1fr; }
+      .home-news-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -484,16 +558,22 @@
   <main class="main-wrap" id="shelves-root"></main>
 
   <section class="main-wrap" id="summaries">
-    <div class="info-box">
-      <h2 style="margin:0 0 8px; color:var(--navy); font-size:20px;">Tóm tắt sách</h2>
-      <p style="margin:0;">Danh sách tóm tắt chuyên sâu sẽ đồng bộ từ bảng dữ liệu trên Supabase.</p>
+    <div class="home-section-card">
+      <div class="home-section-head">
+        <h2 class="home-section-title">Tóm tắt sách</h2>
+        <a class="view-all" href="reviews.html">Xem tất cả ›</a>
+      </div>
+      <div class="home-summaries-grid" id="home-summaries-list"></div>
     </div>
   </section>
 
   <section class="main-wrap" id="news">
-    <div class="info-box">
-      <h2 style="margin:0 0 8px; color:var(--navy); font-size:20px;">Bản tin</h2>
-      <p style="margin:0;">Thông báo phát hành, sự kiện đọc sách và ưu đãi mới nhất từ Bến Nghé Books.</p>
+    <div class="home-section-card">
+      <div class="home-section-head">
+        <h2 class="home-section-title">Bản tin</h2>
+        <a class="view-all" href="news.html">Xem tất cả ›</a>
+      </div>
+      <div class="home-news-grid" id="home-news-list"></div>
     </div>
   </section>
 
@@ -838,6 +918,84 @@
       document.getElementById("login-btn").textContent = name.split(" ").slice(-1)[0] || "Tài khoản";
       setTimeout(() => loginBackdrop.classList.remove("open"), 900);
     });
+
+    // Tóm tắt sách (bài mới nhất) & Bản tin (tin tức nổi bật) ở cuối trang chủ
+    const SITE_NAME = "Bến Nghé Books";
+    const NOW_MS = Date.now();
+
+    const HOME_REVIEWS = [
+      { title: "Súng, Vi Trùng và Thép: Địa lý định hình lịch sử?", desc: "Bàn về cách môi trường địa lý chi phối tốc độ phát triển xã hội.", source: "Bến Nghé Editorial", syncedAt: "2026-12-30T09:00:00Z", url: "https://bennghebooks.com" },
+      { title: "Dòng Tiền Trong Doanh Nghiệp Nhỏ", desc: "Nguyên tắc quản trị vốn lưu động và dự phòng thanh khoản.", source: SITE_NAME, syncedAt: "2026-12-29T20:15:00Z", url: "reviews.html" },
+      { title: "Quyền Lực Mềm & Ngoại Giao Văn Hóa", desc: "Góc nhìn về cách các quốc gia xây dựng ảnh hưởng dài hạn.", source: "Bến Nghé Blog", syncedAt: "2026-12-29T17:05:00Z", url: "reviews.html" },
+      { title: "Định Vị Thương Hiệu Trong Thời Đại Nhiễu Loạn", desc: "Giữ thông điệp cốt lõi rõ ràng trước nhiều luồng quảng cáo.", source: SITE_NAME, syncedAt: "2026-12-29T14:40:00Z", url: "reviews.html" },
+      { title: "Binh Pháp & Chiến Lược Dữ Liệu", desc: "Đối chiếu nguyên lý tập trung lực lượng và thông tin bất đối xứng.", source: "Tạp Chí Đọc", syncedAt: "2026-12-29T11:20:00Z", url: "reviews.html" },
+      { title: "Những Chuyến Tàu Đêm Không Ga Cuối", desc: "Cảm nhận về nhịp kể tiết chế và chiều sâu tâm lý nhân vật.", source: SITE_NAME, syncedAt: "2026-12-29T08:10:00Z", url: "reviews.html" }
+    ];
+
+    const HOME_NEWS = [
+      { id: 1, title: "Ra mắt tủ sách chuyên đề cuối năm 2026", cover: "", views: 1850, comments: 95, syncedAt: new Date(NOW_MS - 4 * 3600000).toISOString(), url: "news.html" },
+      { id: 2, title: "Lịch phát hành 10 đầu sách mới tháng 1", cover: "", views: 1420, comments: 64, syncedAt: new Date(NOW_MS - 8 * 3600000).toISOString(), url: "news.html" },
+      { id: 3, title: "Toạ đàm đọc sách cùng ban biên tập Bến Nghé", cover: "", views: 1190, comments: 52, syncedAt: new Date(NOW_MS - 14 * 3600000).toISOString(), url: "news.html" },
+      { id: 4, title: "Tổng hợp ấn phẩm tái bản được tìm đọc nhiều", cover: "", views: 960, comments: 38, syncedAt: new Date(NOW_MS - 20 * 3600000).toISOString(), url: "news.html" }
+    ];
+
+    function fmtVN(iso) {
+      const d = new Date(iso);
+      return `${d.toLocaleDateString("vi-VN")} ${d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", hour12: false })}`;
+    }
+
+    function renderHomeSummaries() {
+      const wrap = document.getElementById("home-summaries-list");
+      if (!wrap) return;
+      const latest = [...HOME_REVIEWS].sort((a, b) => new Date(b.syncedAt) - new Date(a.syncedAt)).slice(0, 6);
+      wrap.innerHTML = latest.map((item) => `
+        <article class="home-summary-item">
+          <h3 class="home-summary-title">${item.title}</h3>
+          <div class="home-summary-meta">${item.source} · ${fmtVN(item.syncedAt)}</div>
+          <p class="home-summary-desc">${item.desc}</p>
+        </article>
+      `).join("");
+      wrap.querySelectorAll(".home-summary-item").forEach((el, idx) => {
+        el.addEventListener("click", () => {
+          const target = latest[idx].url || "reviews.html";
+          if (/^https?:\/\//.test(target)) window.open(target, "_blank", "noopener");
+          else window.location.href = target;
+        });
+      });
+    }
+
+    function renderHomeNews() {
+      const wrap = document.getElementById("home-news-list");
+      if (!wrap) return;
+      const ranked = [...HOME_NEWS]
+        .sort((a, b) => {
+          const hA = Math.max(0, (NOW_MS - new Date(a.syncedAt).getTime()) / 3600000);
+          const hB = Math.max(0, (NOW_MS - new Date(b.syncedAt).getTime()) / 3600000);
+          const sA = (a.views * 1) + (a.comments * 5) - (hA * 2);
+          const sB = (b.views * 1) + (b.comments * 5) - (hB * 2);
+          return sB - sA;
+        })
+        .slice(0, 4);
+
+      wrap.innerHTML = ranked.map((item, i) => `
+        <article class="home-news-item">
+          <div class="home-news-thumb">
+            ${item.cover ? `<img src="${item.cover}" alt="${item.title}" />` : "BẾN NGHÉ"}
+          </div>
+          <div>
+            <div class="home-news-rank">Tin nổi bật #${i + 1}</div>
+            <h3 class="home-news-title">${item.title}</h3>
+            <div class="home-news-meta">${fmtVN(item.syncedAt)}</div>
+          </div>
+        </article>
+      `).join("");
+      wrap.querySelectorAll(".home-news-item").forEach((el, idx) => {
+        el.addEventListener("click", () => { window.location.href = ranked[idx].url || "news.html"; });
+      });
+    }
+
+    renderHomeSummaries();
+    renderHomeNews();
   </script>
 </body>
 </html>
