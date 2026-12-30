@@ -773,52 +773,31 @@
     ];
 
     const POSTS = [
-      {
-        id: 1,
-        group: "review-sach",
-        hiddenTags: ["kinh-te", "jared-diamond"],
-        mode: "external",
-        title: "Súng, Vi Trùng và Thép: Địa lý định hình lịch sử?",
-        desc: "Bài dẫn sang chuyên mục phân tích dài kỳ để kéo traffic về bài gốc, bàn về cách môi trường địa lý chi phối tốc độ phát triển xã hội.",
-        cover: "assets/post-diamond.png",
-        externalUrl: "https://bennghebooks.com",
-        sourceOverride: "Bến Nghé Editorial",
-        syncedAt: "2026-12-26T10:30:00Z"
-      },
-      {
-        id: 2,
-        group: "tac-gia",
-        hiddenTags: ["jared-diamond"],
-        mode: "internal",
-        title: "Jared Diamond — Nhà khoa học liên ngành giữa lòng nhân học",
-        desc: "Hành trình kết nối sinh học tiến hóa, địa lý và lịch sử nhân loại qua các công trình nghiên cứu nổi bật.",
-        cover: "",
-        syncedAt: "2026-12-22T08:15:00Z",
-        content: "Jared Diamond nổi tiếng với cách đặt câu hỏi lớn về sự phát triển bất bình đẳng giữa các nền văn minh. Khi gắn tag ẩn 'jared-diamond' cho cả bài tác giả và bài review sách, độc giả có thể nối mạch đọc xuyên suốt."
-      },
-      {
-        id: 3,
-        group: "review-sach",
-        hiddenTags: ["quan-su"],
-        mode: "internal",
-        title: "Binh Pháp & Chiến Lược Trong Kỷ Nguyên Dữ Liệu",
-        desc: "Đối chiếu nguyên lý tập trung lực lượng, địa thế và thông tin bất đối xứng trong quản trị hiện đại.",
-        cover: "",
-        syncedAt: "2026-12-19T14:20:00Z",
-        content: "Bài viết gốc do Admin biên soạn trực tiếp trên website. Nguồn hiển thị tự động lấy từ SITE_CONFIG.name."
-      },
-      {
-        id: 4,
-        group: "phan-tich-tho",
-        hiddenTags: ["tho-moi"],
-        mode: "external",
-        title: "Nhịp điệu cô đơn trong Thơ Mới đầu thế kỷ XX",
-        desc: "Chuyển hướng tới bài phân tích chi tiết trên trang chuyên đề về sự chuyển dịch thi pháp và cái tôi cá nhân.",
-        cover: "",
-        externalUrl: "https://bennghebooks.com",
-        sourceOverride: "Tạp Chí Đọc",
-        syncedAt: "2026-12-15T16:45:00Z"
-      }
+      { id: 1, group: "review-sach", hiddenTags: ["kinh-te", "jared-diamond"], mode: "external", title: "Súng, Vi Trùng và Thép: Địa lý định hình lịch sử?", desc: "Bài dẫn sang chuyên mục phân tích dài kỳ để kéo traffic về bài gốc, bàn về cách môi trường địa lý chi phối tốc độ phát triển xã hội.", cover: "assets/post-diamond.png", externalUrl: "https://bennghebooks.com", sourceOverride: "Bến Nghé Editorial", syncedAt: "2026-12-30T08:30:00Z" },
+      { id: 2, group: "review-sach", hiddenTags: ["kinh-te"], mode: "internal", title: "Review sách #02: Dòng Tiền Trong Doanh Nghiệp Nhỏ", desc: "Tóm tắt các nguyên tắc quản trị vốn lưu động, dự phòng thanh khoản và tránh bẫy tăng trưởng nóng.", cover: "", syncedAt: "2026-12-29T19:15:00Z", content: "Bài viết mẫu số 02 thuộc nhóm Review sách (Kinh tế)." },
+      { id: 3, group: "review-sach", hiddenTags: ["chinh-tri"], mode: "external", title: "Review sách #03: Quyền Lực Mềm & Ngoại Giao Văn Hóa", desc: "Góc nhìn tham khảo về cách các quốc gia xây dựng ảnh hưởng dài hạn thông qua giáo dục và xuất bản.", cover: "", externalUrl: "https://bennghebooks.com", sourceOverride: "Bến Nghé Blog", syncedAt: "2026-12-29T14:05:00Z" },
+      { id: 4, group: "tac-gia", hiddenTags: ["jared-diamond"], mode: "internal", title: "Chân dung tác giả #04: Jared Diamond", desc: "Hành trình kết nối sinh học tiến hóa, địa lý và lịch sử nhân loại qua các công trình nghiên cứu nổi bật.", cover: "", syncedAt: "2026-12-28T16:40:00Z", content: "Bài viết mẫu số 04 thuộc nhóm Tác giả, gắn tag ẩn jared-diamond." },
+      { id: 5, group: "review-sach", hiddenTags: ["marketing"], mode: "internal", title: "Review sách #05: Định Vị Thương Hiệu Trong Thời Đại Nhiễu Loạn", desc: "Cách giữ thông điệp cốt lõi rõ ràng khi khách hàng tiếp xúc với quá nhiều quảng cáo mỗi ngày.", cover: "", syncedAt: "2026-12-28T09:20:00Z", content: "Bài viết mẫu số 05 thuộc nhóm Review sách (Marketing)." },
+      { id: 6, group: "review-sach", hiddenTags: ["quan-su"], mode: "external", title: "Review sách #06: Binh Pháp & Chiến Lược Dữ Liệu", desc: "Đối chiếu nguyên lý tập trung lực lượng, địa thế và thông tin bất đối xứng trong quản trị hiện đại.", cover: "", externalUrl: "https://bennghebooks.com", sourceOverride: "Tạp Chí Đọc", syncedAt: "2026-12-27T21:10:00Z" },
+      { id: 7, group: "phan-tich-tho", hiddenTags: ["tho-moi"], mode: "internal", title: "Phân tích thơ #07: Nhịp Điệu Cô Đơn Đầu Thế Kỷ XX", desc: "Khám phá sự chuyển dịch thi pháp, hình tượng trăng nước và cái tôi cá nhân trong Thơ Mới.", cover: "", syncedAt: "2026-12-27T11:50:00Z", content: "Bài viết mẫu số 07 thuộc nhóm Phân tích thơ (Thơ mới)." },
+      { id: 8, group: "review-sach", hiddenTags: ["tieu-thuyet"], mode: "internal", title: "Review sách #08: Những Chuyến Tàu Đêm Không Ga Cuối", desc: "Cảm nhận về nhịp kể tiết chế, đối thoại tinh tế và chiều sâu tâm lý nhân vật.", cover: "", syncedAt: "2026-12-26T18:00:00Z", content: "Bài viết mẫu số 08 thuộc nhóm Review sách (Tiểu thuyết)." },
+      { id: 9, group: "tac-gia", hiddenTags: ["nguyen-nhat-anh"], mode: "external", title: "Chân dung tác giả #09: Nguyễn Nhật Ánh & Ký Ức Tuổi Thơ", desc: "Bài dẫn sang chuyên mục tổng hợp các dấu mốc sáng tác và ngôn ngữ kể chuyện gần gũi.", cover: "", externalUrl: "https://bennghebooks.com", sourceOverride: "Bến Nghé Editorial", syncedAt: "2026-12-26T10:15:00Z" },
+      { id: 10, group: "review-sach", hiddenTags: ["kinh-te"], mode: "internal", title: "Review sách #10: Lạm Phát, Lãi Suất & Chu Kỳ Tín Dụng", desc: "Giải thích ngắn gọn cách chính sách tiền tệ tác động đến giá sách, chi phí in ấn và tiêu dùng.", cover: "", syncedAt: "2026-12-25T15:30:00Z", content: "Bài viết mẫu số 10." },
+      { id: 11, group: "phan-tich-tho", hiddenTags: ["tho-co-dien"], mode: "internal", title: "Phân tích thơ #11: Nghệ Thuật Đối Trong Thất Ngôn Bát Cú", desc: "Phân tích cách gieo vần, nhịp ngắt và ẩn dụ không gian qua các bài thơ cổ điển chọn lọc.", cover: "", syncedAt: "2026-12-25T08:45:00Z", content: "Bài viết mẫu số 11." },
+      { id: 12, group: "review-sach", hiddenTags: ["marketing"], mode: "external", title: "Review sách #12: Tâm Lý Học Giá & Hành Vi Mua Sắm", desc: "Những hiệu ứng nhận thức thường gặp trong thương mại điện tử và cách trình bày sản phẩm minh bạch.", cover: "", externalUrl: "https://bennghebooks.com", sourceOverride: "Bến Nghé Blog", syncedAt: "2026-12-24T17:20:00Z" },
+      { id: 13, group: "review-sach", hiddenTags: ["chinh-tri"], mode: "internal", title: "Review sách #13: Thể Chế & Niềm Tin Xã Hội", desc: "Tóm lược luận điểm về vai trò của luật chơi minh bạch trong phát triển đô thị bền vững.", cover: "", syncedAt: "2026-12-24T09:10:00Z", content: "Bài viết mẫu số 13." },
+      { id: 14, group: "review-sach", hiddenTags: ["quan-su"], mode: "internal", title: "Review sách #14: Hậu Cần — Yếu Tố Quyết Định Trận Đánh", desc: "Nhìn lại các chiến dịch lịch sử dưới góc độ chuỗi cung ứng, thời tiết và khả năng duy trì lực lượng.", cover: "", syncedAt: "2026-12-23T19:00:00Z", content: "Bài viết mẫu số 14." },
+      { id: 15, group: "review-sach", hiddenTags: ["tieu-thuyet"], mode: "external", title: "Review sách #15: Đô Thị Trong Văn Chương Đương Đại", desc: "Cách các nhà văn biến con hẻm, quán cà phê và tiếng còi tàu thành nhân vật có linh hồn.", cover: "", externalUrl: "https://bennghebooks.com", sourceOverride: "Tạp Chí Đọc", syncedAt: "2026-12-23T11:25:00Z" },
+      { id: 16, group: "tac-gia", hiddenTags: ["jared-diamond"], mode: "internal", title: "Ghi chú tác giả #16: Sụp Đổ — Bài Học Từ Quá Khứ", desc: "Tổng hợp cách Jared Diamond phân tích nguyên nhân suy tàn của các xã hội cổ đại.", cover: "", syncedAt: "2026-12-22T14:50:00Z", content: "Bài viết mẫu số 16." },
+      { id: 17, group: "phan-tich-tho", hiddenTags: ["tho-moi"], mode: "internal", title: "Phân tích thơ #17: Màu Sắc Mùa Thu Trong Thi Ca", desc: "So sánh sắc vàng, sắc sương và sắc chiều tà qua những bài thơ giàu tính hội họa.", cover: "", syncedAt: "2026-12-22T08:05:00Z", content: "Bài viết mẫu số 17." },
+      { id: 18, group: "review-sach", hiddenTags: ["kinh-te"], mode: "internal", title: "Review sách #18: Phân Bổ Tài Sản Cho Người Làm Nghề Tự Do", desc: "Gợi ý chia tỷ trọng thu nhập không cố định để vừa tái đầu tư vừa giữ an toàn cá nhân.", cover: "", syncedAt: "2026-12-21T16:30:00Z", content: "Bài viết mẫu số 18." },
+      { id: 19, group: "review-sach", hiddenTags: ["marketing"], mode: "external", title: "Review sách #19: Content Dài Hạn Hay Chiến Dịch Ngắn Hạn?", desc: "Bài phân tích cân bằng giữa SEO/tủ sách nội dung và các đợt kích cầu theo mùa.", cover: "", externalUrl: "https://bennghebooks.com", sourceOverride: "Bến Nghé Editorial", syncedAt: "2026-12-21T10:40:00Z" },
+      { id: 20, group: "review-sach", hiddenTags: ["tieu-thuyet"], mode: "internal", title: "Review sách #20: Nghệ Thuật Mở Đầu Cuốn Tiểu Thuyết", desc: "Bóc tách 5 cách dẫn nhập giữ chân người đọc ngay từ trang đầu tiên.", cover: "", syncedAt: "2026-12-20T18:15:00Z", content: "Bài viết mẫu số 20." },
+      { id: 21, group: "tac-gia", hiddenTags: ["nguyen-nhat-anh"], mode: "internal", title: "Ghi chú tác giả #21: Nhịp Điệu Làng Quê Trong Truyện Dài", desc: "Điểm qua cách xây dựng không khí hoài niệm mà không tạo cảm giác sướt mướt.", cover: "", syncedAt: "2026-12-20T09:30:00Z", content: "Bài viết mẫu số 21." },
+      { id: 22, group: "phan-tich-tho", hiddenTags: ["tho-co-dien"], mode: "external", title: "Phân tích thơ #22: Tứ Thơ Điền Viên & Tâm Thế Nhàn", desc: "Khám phá chiều sâu triết lý ẩn dật đằng sau những câu thơ tưởng chừng giản dị.", cover: "", externalUrl: "https://bennghebooks.com", sourceOverride: "Tạp Chí Đọc", syncedAt: "2026-12-19T13:10:00Z" },
+      { id: 23, group: "review-sach", hiddenTags: ["chinh-tri"], mode: "internal", title: "Review sách #23: Lịch Sử Báo Chí & Dư Luận Công Chúng", desc: "Nhìn lại vai trò của báo chí trong việc định hình nhận thức xã hội qua từng thời kỳ.", cover: "", syncedAt: "2026-12-19T07:55:00Z", content: "Bài viết mẫu số 23." },
+      { id: 24, group: "review-sach", hiddenTags: ["quan-su"], mode: "internal", title: "Review sách #24: Sai Lầm Tính Toán Trong Lịch Sử Quân Sự", desc: "Những bài học về đánh giá sai đối thủ, chủ quan mùa vụ và thiếu kênh phản biện.", cover: "", syncedAt: "2026-12-18T20:20:00Z", content: "Bài viết mẫu số 24." },
+      { id: 25, group: "review-sach", hiddenTags: ["kinh-te", "jared-diamond"], mode: "external", title: "Review sách #25: Tái Đọc Các Công Trình Liên Ngành", desc: "Gợi ý danh sách đọc nối tiếp khi bạn đã hoàn thành nhóm sách kinh tế - lịch sử.", cover: "", externalUrl: "https://bennghebooks.com", sourceOverride: "Bến Nghé Blog", syncedAt: "2026-12-18T08:00:00Z" }
     ];
 
     const PAGE_SIZE = 25;
