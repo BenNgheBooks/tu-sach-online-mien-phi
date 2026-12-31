@@ -62,7 +62,7 @@
     .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 2px solid var(--navy); }
     .panel-title { margin: 0; font-size: 20px; font-weight: 800; color: var(--navy); overflow-wrap: anywhere; }
 
-    /* Mục lục sách */
+    /* Mục lục sách — tự xuống dòng trên cả desktop và mobile */
     .toc-toolbar { display: flex; gap: 8px; flex-wrap: wrap; max-width: 100%; }
     .tool-btn { border: 1px solid var(--border); background: var(--ivory); color: var(--navy-dark); border-radius: 8px; padding: 7px 12px; font-weight: 700; cursor: pointer; max-width: 100%; }
     .tool-btn:hover:not(:disabled) { background: var(--navy); color: var(--ivory); border-color: var(--navy); }
@@ -71,22 +71,31 @@
       display: grid;
       grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr) 1px minmax(0, 1fr);
       gap: 0 18px;
-      align-items: start;
+      align-items: stretch;
       width: 100%;
       max-width: 100%;
     }
-    .toc-divider { background: var(--border); width: 1px; height: 100%; min-height: 240px; }
+    .toc-divider { background: var(--border); width: 1px; height: auto; min-height: 100%; }
     .toc-col { display: flex; flex-direction: column; min-width: 0; max-width: 100%; }
     .toc-item {
-      display: flex; align-items: baseline; gap: 8px;
+      display: flex; align-items: flex-start; gap: 8px;
       padding: 9px 8px; border-bottom: 1px solid #F1ECE4;
       text-decoration: none; text-align: left; cursor: pointer; color: #162238; font-size: 14px; border-radius: 6px;
       min-width: 0; max-width: 100%;
     }
     .toc-item:last-child { border-bottom: 0; }
     .toc-item:hover { background: var(--ivory); color: var(--navy); }
-    .toc-num { color: var(--navy); font-weight: 700; flex-shrink: 0; }
-    .toc-title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .toc-num { color: var(--navy); font-weight: 700; flex-shrink: 0; line-height: 1.42; }
+    .toc-title {
+      flex: 1 1 auto;
+      min-width: 0;
+      white-space: normal;
+      overflow: visible;
+      text-overflow: clip;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      line-height: 1.42;
+    }
 
     .toc-pager {
       display: flex; align-items: center; justify-content: center; gap: 14px;
@@ -104,15 +113,7 @@
     @media (max-width: 900px) {
       .toc-grid-3 { grid-template-columns: minmax(0, 1fr); gap: 0; }
       .toc-divider { display: none; }
-      .toc-item { padding: 10px 6px; align-items: flex-start; }
-      .toc-title {
-        white-space: normal;
-        overflow: visible;
-        text-overflow: clip;
-        overflow-wrap: anywhere;
-        word-break: break-word;
-        line-height: 1.42;
-      }
+      .toc-item { padding: 10px 6px; }
     }
 
     /* Cụm Tabs Cộng đồng đọc giả */
