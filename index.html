@@ -255,7 +255,7 @@
     }
     .hero-dot.active { width: 28px; background: var(--ivory); }
 
-    /* Nhóm sách */
+    /* Nhóm sách — luôn 1 hàng, số cột thích ứng theo bề ngang */
     .main-wrap { max-width: 1320px; margin: 36px auto 52px; padding: 0 32px; }
     .shelf-section { margin-bottom: 44px; }
     .shelf-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 14px; }
@@ -303,11 +303,20 @@
       overflow: hidden;
       display: flex;
       flex-direction: column;
+      min-width: 0;
       cursor: pointer;
       transition: transform 0.16s ease, box-shadow 0.16s ease;
     }
     .book-card:hover { transform: translateY(-3px); box-shadow: 0 12px 24px rgba(27, 70, 134, 0.12); }
-    .book-cover { height: 236px; padding: 12px; color: #FFFFFF; display: flex; flex-direction: column; justify-content: space-between; }
+    .book-cover {
+      aspect-ratio: 3 / 4;
+      min-height: 210px;
+      padding: 12px;
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
     .cover-top { display: flex; justify-content: flex-end; }
     .badge {
       font-size: 10px;
@@ -324,10 +333,10 @@
     .cover-center { text-align: center; padding: 0 4px; }
     .cover-brand { font-size: 13px; font-weight: 800; letter-spacing: 1.5px; }
     .cover-line { width: 34px; height: 1px; background: rgba(255,255,255,0.45); margin: 8px auto; }
-    .cover-sub { font-size: 11px; line-height: 1.35; opacity: 0.92; }
-    .book-meta { padding: 12px; display: flex; flex-direction: column; flex: 1; }
-    .book-title { margin: 0 0 4px; font-size: 14px; font-weight: 700; color: #111827; line-height: 1.35; }
-    .book-author { margin: 0 0 12px; font-size: 12px; color: var(--muted); }
+    .cover-sub { font-size: 11px; line-height: 1.35; opacity: 0.92; overflow-wrap: anywhere; }
+    .book-meta { padding: 12px; display: flex; flex-direction: column; flex: 1; min-width: 0; }
+    .book-title { margin: 0 0 4px; font-size: 14px; font-weight: 700; color: #111827; line-height: 1.35; overflow-wrap: anywhere; }
+    .book-author { margin: 0 0 12px; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
     .book-stats {
       margin-top: auto;
       padding-top: 8px;
@@ -569,8 +578,8 @@
     .btn-navy { background: var(--navy); color: var(--ivory); border: 0; border-radius: 8px; padding: 9px 14px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
     .btn-ghost { background: #F1F5F9; color: #334155; border: 0; border-radius: 8px; padding: 9px 14px; cursor: pointer; }
 
-    @media (max-width: 1100px) {
-      .books-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    @media (max-width: 1200px) {
+      .books-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
       .nav-arrow.prev { left: 6px; }
       .nav-arrow.next { right: 6px; }
     }
@@ -581,10 +590,9 @@
       .hero-arrow { width: 38px; height: 38px; font-size: 22px; }
       .hero-arrow.prev { left: 10px; }
       .hero-arrow.next { right: 10px; }
-      .books-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-      .book-cover { height: 185px; }
+      .books-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
       .nav-search input { width: 170px; }
-      .nav-arrow { top: 76px; }
+      .nav-arrow { top: 92px; }
       .nav-arrow.prev { left: 4px; }
       .nav-arrow.next { right: 4px; }
       .home-summaries-grid { grid-template-columns: 1fr; }
@@ -593,6 +601,9 @@
       .home-news-grid { grid-template-columns: 1fr; }
     }
     @media (max-width: 640px) {
+      .books-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .book-cover { aspect-ratio: 2 / 3; min-height: 175px; }
+      .nav-arrow { top: 82px; width: 34px; height: 34px; font-size: 20px; }
       .book-modal { grid-template-columns: 1fr; }
       .book-modal-cover { min-height: 180px; }
     }
@@ -783,7 +794,6 @@
     heroWrap.addEventListener("mouseenter", () => clearInterval(heroTimer));
     heroWrap.addEventListener("mouseleave", startHeroTimer);
 
-    const PAGE_SIZE = 6;
     const SHELVES = [
       { slug: "doc-nhieu", title: "Được Đọc Nhiều", subtitle: "Cố định trên đầu · Xếp hạng theo cấu hình Admin", sort: "views_desc", limit: 20, all: true },
       { slug: "de-xuat", title: "Được Đề Xuất", subtitle: "Tuyển chọn bởi Ban biên tập Bến Nghé Books", category: "Đề Xuất", sort: "manual", limit: 18 },
@@ -826,7 +836,15 @@
     }
     window.BOOKS = BOOKS;
 
-    const shelfState = Object.fromEntries(SHELVES.map((s) => [s.slug, { page: 0 }]));
+    function getShelfPageSize() {
+      const w = window.innerWidth;
+      if (w <= 640) return 2;
+      if (w <= 900) return 3;
+      if (w <= 1200) return 4;
+      return 6;
+    }
+
+    const shelfState = Object.fromEntries(SHELVES.map((s) => [s.slug, { offset: 0 }]));
 
     const bmBackdrop = document.getElementById("book-modal-backdrop");
     function openBookModal(book) {
@@ -892,16 +910,21 @@
     function renderShelves() {
       const root = document.getElementById("shelves-root");
       root.innerHTML = "";
+      const perRow = getShelfPageSize();
 
       SHELVES.forEach((shelf) => {
         const items = getShelfBooks(shelf);
-        const totalPages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
+        const maxOffset = Math.max(0, items.length - perRow);
         const st = shelfState[shelf.slug];
-        if (st.page >= totalPages) st.page = totalPages - 1;
+        st.offset = Math.min(maxOffset, Math.max(0, st.offset));
+        st.offset = Math.min(maxOffset, Math.floor(st.offset / perRow) * perRow);
 
-        const pageItems = items.slice(st.page * PAGE_SIZE, st.page * PAGE_SIZE + PAGE_SIZE);
-        const hasPrev = st.page > 0;
-        const hasNext = st.page < totalPages - 1;
+        const totalPages = Math.max(1, Math.ceil(items.length / perRow));
+        const curPage = Math.min(totalPages, Math.floor(st.offset / perRow) + 1);
+
+        const rowItems = items.slice(st.offset, st.offset + perRow);
+        const hasPrev = st.offset > 0;
+        const hasNext = st.offset < maxOffset;
 
         const sec = document.createElement("section");
         sec.className = "shelf-section";
@@ -910,25 +933,27 @@
           <div class="shelf-head">
             <div>
               <h2 class="shelf-title">${shelf.title}</h2>
-              <p class="shelf-sub">${shelf.subtitle} · Trang ${st.page + 1}/${totalPages} (${items.length} cuốn)</p>
+              <p class="shelf-sub">${shelf.subtitle} · Hàng ${curPage}/${totalPages} (${perRow} cuốn/hàng · ${items.length} cuốn)</p>
             </div>
             <a class="view-all" href="category.html?group=${encodeURIComponent(shelf.slug)}">Xem tất cả ›</a>
           </div>
           <div class="carousel-wrap">
-            <button type="button" class="nav-arrow prev ${hasPrev ? "" : "hidden"}" aria-label="Trang trước">&lsaquo;</button>
+            <button type="button" class="nav-arrow prev ${hasPrev ? "" : "hidden"}" aria-label="Hàng trước">&lsaquo;</button>
             <div class="books-grid"></div>
-            <button type="button" class="nav-arrow next" ${hasNext ? "" : "disabled"} aria-label="Trang tiếp theo">&rsaquo;</button>
+            <button type="button" class="nav-arrow next ${items.length > perRow ? "" : "hidden"}" ${hasNext ? "" : "disabled"} aria-label="Hàng tiếp theo">&rsaquo;</button>
           </div>
         `;
 
         const grid = sec.querySelector(".books-grid");
-        pageItems.forEach((b) => grid.appendChild(renderCard(b)));
+        rowItems.forEach((b) => grid.appendChild(renderCard(b)));
 
         sec.querySelector(".nav-arrow.prev").addEventListener("click", () => {
-          if (st.page > 0) { st.page -= 1; renderShelves(); }
+          st.offset = Math.max(0, st.offset - perRow);
+          renderShelves();
         });
         sec.querySelector(".nav-arrow.next").addEventListener("click", () => {
-          if (hasNext) { st.page += 1; renderShelves(); }
+          st.offset = Math.min(maxOffset, st.offset + perRow);
+          renderShelves();
         });
 
         root.appendChild(sec);
@@ -936,6 +961,12 @@
     }
 
     renderShelves();
+
+    let resizeShelfTimer = null;
+    window.addEventListener("resize", () => {
+      clearTimeout(resizeShelfTimer);
+      resizeShelfTimer = setTimeout(renderShelves, 100);
+    });
 
     // Tìm kiếm mờ
     const stripVN = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
