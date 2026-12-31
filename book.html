@@ -60,15 +60,78 @@
     .reader-frame { width: 100%; height: 560px; border: 1px solid var(--border); border-radius: 10px; background: #F8FAFC; }
     .reader-text { max-width: 780px; margin: 0 auto; font-size: 17px; line-height: 1.8; color: #1E293B; }
 
-    /* 2 cột: Đánh giá & Q&A */
-    .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-bottom: 32px; }
-    .form-box { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
-    .form-box select, .form-box textarea { width: 100%; padding: 10px 12px; border: 1px solid #CBD5E1; border-radius: 8px; font-family: inherit; }
-    .btn-navy { background: var(--navy); color: var(--ivory); border: 0; border-radius: 8px; padding: 9px 14px; font-weight: 700; cursor: pointer; align-self: flex-start; }
-    .item-card { border: 1px solid #EFECE6; background: var(--ivory); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
-    .item-meta { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
-    .qa-answer { margin-top: 8px; padding: 10px 12px; border-left: 3px solid var(--navy); background: #FFFFFF; border-radius: 6px; font-size: 13px; }
-    .qa-pending { color: var(--muted); font-size: 12px; font-style: italic; margin-top: 6px; }
+    /* Cụm Tabs Cộng đồng đọc giả (Bình luận / Đánh giá & nhận xét / Hỏi đáp) */
+    .community-heading { margin: 0 0 14px; font-size: 22px; font-weight: 800; color: var(--navy-dark); }
+    .tab-bar { display: flex; gap: 24px; flex-wrap: wrap; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+    .tab-btn {
+      position: relative; background: transparent; border: 0; padding: 10px 2px 12px;
+      font-size: 15px; font-weight: 700; color: var(--muted); cursor: pointer;
+    }
+    .tab-btn:hover { color: var(--navy); }
+    .tab-btn.active { color: var(--navy); }
+    .tab-btn.active::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: -1px;
+      height: 3px; background: var(--navy); border-radius: 999px;
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .rating-summary-box {
+      display: grid; grid-template-columns: 160px minmax(0, 1fr) auto; gap: 24px; align-items: center;
+      background: var(--ivory); border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; margin-bottom: 18px;
+    }
+    .rating-score-big { font-size: 46px; font-weight: 900; line-height: 1; color: var(--navy-dark); }
+    .rating-score-sub { font-size: 13px; color: var(--muted); margin-top: 6px; }
+    .rating-bars { display: flex; flex-direction: column; gap: 6px; }
+    .rating-bar-row { display: grid; grid-template-columns: 78px minmax(0, 1fr) 28px; gap: 10px; align-items: center; font-size: 12px; color: var(--muted); }
+    .rating-stars-lbl { color: #D49B1A; letter-spacing: 1px; }
+    .rating-track { height: 8px; background: #E6E1D8; border-radius: 999px; overflow: hidden; }
+    .rating-fill { height: 100%; background: var(--navy); border-radius: 999px; }
+
+    .composer-card {
+      background: var(--ivory); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px; margin-bottom: 18px; display: none;
+    }
+    .composer-card.open { display: block; }
+    .form-box { display: flex; flex-direction: column; gap: 10px; }
+    .form-box select, .form-box textarea, .auth-modal input {
+      width: 100%; padding: 10px 12px; border: 1px solid #CBD5E1; border-radius: 8px;
+      font-family: inherit; font-size: 14px; background: #FFFFFF; color: #162238;
+    }
+    .composer-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .btn-navy { background: var(--navy); color: var(--ivory); border: 0; border-radius: 9px; padding: 10px 16px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .btn-navy:hover { background: var(--navy-dark); }
+    .btn-cancel { background: transparent; color: var(--muted); border: 1px solid var(--border); border-radius: 9px; padding: 10px 14px; font-weight: 600; cursor: pointer; }
+
+    .empty-state {
+      text-align: center; padding: 36px 16px; color: var(--muted);
+      background: var(--ivory); border: 1px dashed var(--border); border-radius: 12px;
+    }
+    .empty-icon { font-size: 36px; margin-bottom: 8px; }
+    .item-card { border: 1px solid #E9E4DA; background: var(--ivory); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; }
+    .item-meta { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .star-badge { color: #D49B1A; font-weight: 700; }
+    .qa-answer { margin-top: 10px; padding: 10px 12px; border-left: 3px solid var(--navy); background: #FFFFFF; border-radius: 6px; font-size: 13px; }
+    .qa-pending { color: var(--muted); font-size: 12px; font-style: italic; margin-top: 8px; }
+    .qa-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+
+    /* Popup đăng nhập / đăng ký dự phòng */
+    .auth-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 90;
+    }
+    .auth-backdrop.open { display: flex; }
+    .auth-modal {
+      width: 100%; max-width: 420px; background: var(--card); border-radius: 16px;
+      padding: 24px; box-shadow: 0 24px 50px rgba(15, 23, 42, 0.3); border: 1px solid var(--border);
+    }
+    .auth-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .auth-head h3 { margin: 0; font-size: 19px; color: var(--navy-dark); }
+    .auth-close { background: transparent; border: 0; font-size: 22px; color: var(--muted); cursor: pointer; }
+    .auth-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .auth-tab { flex: 1; padding: 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--ivory); font-weight: 700; cursor: pointer; color: var(--muted); }
+    .auth-tab.active { background: var(--navy); color: var(--ivory); border-color: var(--navy); }
+    .auth-fields { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
 
     /* 2 kệ gợi ý */
     .shelf-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
@@ -80,7 +143,7 @@
       .book-hero-inner { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; padding: 24px 16px; gap: 18px; }
       .cover-box { width: 156px; max-width: 44vw; border-radius: 10px; }
       .stats-row, .tags-row, .cta-row { justify-content: center; }
-      .two-col { grid-template-columns: 1fr; }
+      .rating-summary-box { grid-template-columns: 1fr; text-align: center; }
       .shelf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
   </style>
@@ -121,32 +184,71 @@
       <div id="reader-container"></div>
     </section>
 
-    <div class="two-col">
-      <section class="panel" style="margin-bottom:0;">
-        <div class="panel-head"><h2 class="panel-title">Đánh giá &amp; bình luận</h2></div>
-        <form class="form-box" id="review-form">
-          <select id="review-stars">
-            <option value="5">★★★★★ (5 sao)</option>
-            <option value="4">★★★★☆ (4 sao)</option>
-            <option value="3">★★★☆☆ (3 sao)</option>
-            <option value="2">★★☆☆☆ (2 sao)</option>
-            <option value="1">★☆☆☆☆ (1 sao)</option>
-          </select>
-          <textarea id="review-comment" rows="3" placeholder="Chia sẻ cảm nhận của bạn về cuốn sách..." required></textarea>
-          <button type="submit" class="btn-navy">Gửi đánh giá</button>
-        </form>
-        <div id="reviews-list"></div>
-      </section>
+    <section class="panel" id="community-section">
+      <h2 class="community-heading" id="community-heading">Độc giả nói gì về cuốn sách này</h2>
 
-      <section class="panel" style="margin-bottom:0;">
-        <div class="panel-head"><h2 class="panel-title">Hỏi đáp (Q&amp;A công khai)</h2></div>
-        <form class="form-box" id="qa-form">
-          <textarea id="qa-question" rows="3" placeholder="Đặt câu hỏi cho Ban biên tập (câu trả lời sẽ hiển thị công khai và gửi thông báo cho bạn)..." required></textarea>
-          <button type="submit" class="btn-navy">Gửi câu hỏi</button>
-        </form>
+      <div class="tab-bar" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="comments" id="tab-comments">Bình luận (0)</button>
+        <button type="button" class="tab-btn" data-tab="reviews" id="tab-reviews">Đánh giá &amp; nhận xét (0)</button>
+        <button type="button" class="tab-btn" data-tab="qa" id="tab-qa">Hỏi đáp về cuốn sách này (0)</button>
+      </div>
+
+      <!-- Tab 1: Luôn mở mặc định để xem các bình luận -->
+      <div class="tab-pane active" id="pane-comments">
+        <div id="comments-list"></div>
+      </div>
+
+      <!-- Tab 2: Tổng quan sao + nút mở form Viết đánh giá -->
+      <div class="tab-pane" id="pane-reviews">
+        <div class="rating-summary-box">
+          <div>
+            <div class="rating-score-big" id="avg-score">0.0</div>
+            <div class="rating-score-sub" id="total-reviews-lbl">0 đánh giá</div>
+          </div>
+          <div class="rating-bars" id="rating-bars"></div>
+          <button type="button" class="btn-navy" id="btn-open-review-form">✎ Viết đánh giá</button>
+        </div>
+
+        <div class="composer-card" id="review-composer">
+          <form class="form-box" id="review-form">
+            <select id="review-stars">
+              <option value="5">★★★★★ (5 sao)</option>
+              <option value="4">★★★★☆ (4 sao)</option>
+              <option value="3">★★★☆☆ (3 sao)</option>
+              <option value="2">★★☆☆☆ (2 sao)</option>
+              <option value="1">★☆☆☆☆ (1 sao)</option>
+            </select>
+            <textarea id="review-comment" rows="3" placeholder="Chia sẻ cảm nhận của bạn về cuốn sách..." required></textarea>
+            <div class="composer-actions">
+              <button type="submit" class="btn-navy">Gửi đánh giá</button>
+              <button type="button" class="btn-cancel" id="cancel-review-form">Hủy</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="reviews-detail-list"></div>
+      </div>
+
+      <!-- Tab 3: Hỏi đáp Q&A công khai -->
+      <div class="tab-pane" id="pane-qa">
+        <div class="qa-toolbar">
+          <div style="font-size:14px;color:var(--muted);">Câu hỏi công khai gửi tới Ban biên tập &amp; hiển thị phản hồi tại đây.</div>
+          <button type="button" class="btn-navy" id="btn-open-qa-form">Đặt câu hỏi</button>
+        </div>
+
+        <div class="composer-card" id="qa-composer">
+          <form class="form-box" id="qa-form">
+            <textarea id="qa-question" rows="3" placeholder="Đặt câu hỏi cho Ban biên tập (câu trả lời sẽ hiển thị công khai và gửi thông báo cho bạn)..." required></textarea>
+            <div class="composer-actions">
+              <button type="submit" class="btn-navy">Gửi câu hỏi</button>
+              <button type="button" class="btn-cancel" id="cancel-qa-form">Hủy</button>
+            </div>
+          </form>
+        </div>
+
         <div id="qa-list"></div>
-      </section>
-    </div>
+      </div>
+    </section>
 
     <section class="panel">
       <div class="panel-head"><h2 class="panel-title">Được đọc nhiều</h2></div>
@@ -158,6 +260,31 @@
       <div class="shelf-grid" id="shelf-recommended"></div>
     </section>
   </main>
+
+  <!-- Modal Đăng nhập / Đăng ký (dùng nếu trang chưa có #login-backdrop từ header.js) -->
+  <div class="auth-backdrop" id="book-auth-backdrop" aria-hidden="true">
+    <div class="auth-modal">
+      <div class="auth-head">
+        <h3>Đăng nhập để bình luận &amp; đánh giá</h3>
+        <button type="button" class="auth-close" id="close-auth-modal" aria-label="Đóng">&times;</button>
+      </div>
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" data-mode="login">Đăng nhập</button>
+        <button type="button" class="auth-tab" data-mode="register">Đăng ký</button>
+      </div>
+      <form id="book-auth-form">
+        <div class="auth-fields">
+          <input type="text" id="auth-name" placeholder="Tên hiển thị của bạn" required />
+          <input type="email" id="auth-email" placeholder="Email (ví dụ: docgia@gmail.com)" required />
+          <input type="password" id="auth-pass" placeholder="Mật khẩu" required />
+        </div>
+        <div class="composer-actions">
+          <button type="submit" class="btn-navy" id="auth-submit-btn">Đăng nhập</button>
+          <button type="button" class="btn-cancel" id="cancel-auth-modal">Đóng</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <div id="footer-root"></div>
   <script src="footer.js"></script>
@@ -172,28 +299,70 @@
     const bookId = Number(params.get("id") || params.get("book") || 1);
     const book = BOOKS.find((b) => b.id === bookId) || BOOKS[0];
 
-    // Trạng thái giả lập (khi nối Supabase sẽ thay bằng session + bảng thật)
     const stateKey = (k) => `bn_${k}_${book.id}`;
     let user = JSON.parse(localStorage.getItem("bn_demo_user") || "null");
     let favorites = JSON.parse(localStorage.getItem("bn_favorites") || "[]");
     let reviews = JSON.parse(localStorage.getItem(stateKey("reviews")) || "[]");
     let qas = JSON.parse(localStorage.getItem(stateKey("qa")) || '[{"id":1,"userId":"admin-demo","asker":"Độc giả","question":"Bản này có cập nhật chương mới không?","answer":"Có, Ban biên tập cập nhật định kỳ theo từng quý.","isNewForUser":false}]');
     let fontSize = 17;
+    let pendingAuthAction = null;
+    let authMode = "login";
 
     function syncHeader() {
       const authBtn = document.getElementById("login-btn");
       if (authBtn) authBtn.textContent = user ? user.name : "Đăng nhập";
     }
 
-    function requireLogin(actionText) {
-      if (user) return true;
-      const name = prompt(`Bạn cần đăng nhập để ${actionText}. Nhập tên (hoặc Gmail demo):`);
-      if (!name) return false;
-      user = { id: "user_" + name.trim().toLowerCase(), name: name.trim() };
-      localStorage.setItem("bn_demo_user", JSON.stringify(user));
-      syncHeader();
-      renderFavBtn();
-      return true;
+    function openAuthModal(onSuccess) {
+      pendingAuthAction = onSuccess || null;
+      const headerLoginBackdrop = document.getElementById("login-backdrop");
+      if (headerLoginBackdrop) {
+        headerLoginBackdrop.classList.add("open");
+        const poll = setInterval(() => {
+          const savedUser = JSON.parse(localStorage.getItem("bn_demo_user") || "null");
+          if (savedUser) {
+            user = savedUser;
+            clearInterval(poll);
+            syncHeader();
+            renderFavBtn();
+            if (typeof pendingAuthAction === "function") {
+              const fn = pendingAuthAction;
+              pendingAuthAction = null;
+              fn();
+            }
+          }
+        }, 400);
+        setTimeout(() => clearInterval(poll), 30000);
+        return;
+      }
+      const backdrop = document.getElementById("book-auth-backdrop");
+      backdrop.classList.add("open");
+      backdrop.setAttribute("aria-hidden", "false");
+    }
+
+    function closeAuthModal() {
+      const backdrop = document.getElementById("book-auth-backdrop");
+      backdrop.classList.remove("open");
+      backdrop.setAttribute("aria-hidden", "true");
+      pendingAuthAction = null;
+    }
+
+    function requireLogin(onSuccess) {
+      user = JSON.parse(localStorage.getItem("bn_demo_user") || "null");
+      if (user) {
+        onSuccess();
+        return;
+      }
+      openAuthModal(onSuccess);
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+      document.getElementById("pane-comments").classList.toggle("active", tabName === "comments");
+      document.getElementById("pane-reviews").classList.toggle("active", tabName === "reviews");
+      document.getElementById("pane-qa").classList.toggle("active", tabName === "qa");
     }
 
     function renderFavBtn() {
@@ -205,10 +374,15 @@
 
     function renderHero() {
       document.title = `${book.title} — Bến Nghé Books`;
+      document.getElementById("community-heading").textContent = `Độc giả nói gì về “${book.title}”`;
       document.getElementById("book-title").textContent = book.title;
       document.getElementById("book-author").textContent = `Tác giả: ${book.author}`;
+      const totalReviews = book.ratingsCount + reviews.length;
+      const avg = reviews.length
+        ? ((book.rating * book.ratingsCount + reviews.reduce((s, r) => s + r.stars, 0)) / totalReviews)
+        : book.rating;
       document.getElementById("book-stats").innerHTML = `
-        <span>★ ${book.rating.toFixed(1)} (${book.ratingsCount + reviews.length} đánh giá)</span>
+        <span>★ ${avg.toFixed(1)} (${totalReviews} đánh giá)</span>
         <span>${(book.views + 1).toLocaleString("vi-VN")} lượt đọc</span>
       `;
       document.getElementById("book-tags").innerHTML = book.categories.map((c) => `<span class="tag-pill">${c}</span>`).join("");
@@ -238,16 +412,59 @@
       }
     }
 
-    function renderReviews() {
-      const el = document.getElementById("reviews-list");
-      el.innerHTML = reviews.length
-        ? reviews.map((r) => `<div class="item-card"><div class="item-meta"><strong>${r.asker}</strong> · ${"★".repeat(r.stars)}</div><div>${r.comment}</div></div>`).join("")
-        : `<p style="color:var(--muted);font-size:13px;">Chưa có đánh giá mới cho cuốn sách này.</p>`;
-    }
+    function renderCommunity() {
+      document.getElementById("tab-comments").textContent = `Bình luận (${reviews.length})`;
+      document.getElementById("tab-reviews").textContent = `Đánh giá & nhận xét (${reviews.length})`;
+      document.getElementById("tab-qa").textContent = `Hỏi đáp về cuốn sách này (${qas.length})`;
 
-    function renderQA() {
-      const el = document.getElementById("qa-list");
-      el.innerHTML = qas.map((q) => `
+      const commentsEl = document.getElementById("comments-list");
+      commentsEl.innerHTML = reviews.length
+        ? reviews.map((r) => `
+          <div class="item-card">
+            <div class="item-meta">
+              <span><strong>${r.asker}</strong> · ${r.createdAt || "Vừa xong"}</span>
+              <span class="star-badge">${"★".repeat(r.stars)}${"☆".repeat(5 - r.stars)}</span>
+            </div>
+            <div>${r.comment}</div>
+          </div>
+        `).join("")
+        : `
+          <div class="empty-state">
+            <div class="empty-icon">💬</div>
+            <div>Chưa có bình luận nào. Chuyển sang tab <strong>Đánh giá &amp; nhận xét</strong> để là người đầu tiên chia sẻ.</div>
+          </div>
+        `;
+
+      const count = reviews.length;
+      const avg = count ? (reviews.reduce((s, r) => s + r.stars, 0) / count).toFixed(1) : "0.0";
+      document.getElementById("avg-score").textContent = avg;
+      document.getElementById("total-reviews-lbl").textContent = `${count} đánh giá`;
+
+      document.getElementById("rating-bars").innerHTML = [5, 4, 3, 2, 1].map((star) => {
+        const n = reviews.filter((r) => r.stars === star).length;
+        const pct = count ? Math.round((n / count) * 100) : 0;
+        return `
+          <div class="rating-bar-row">
+            <span class="rating-stars-lbl">${"★".repeat(star)}</span>
+            <div class="rating-track"><div class="rating-fill" style="width:${pct}%"></div></div>
+            <span>${n}</span>
+          </div>
+        `;
+      }).join("");
+
+      const detailEl = document.getElementById("reviews-detail-list");
+      detailEl.innerHTML = reviews.map((r) => `
+        <div class="item-card">
+          <div class="item-meta">
+            <span><strong>${r.asker}</strong> · ${r.createdAt || "Vừa xong"}</span>
+            <span class="star-badge">${"★".repeat(r.stars)}${"☆".repeat(5 - r.stars)}</span>
+          </div>
+          <div>${r.comment}</div>
+        </div>
+      `).join("");
+
+      const qaEl = document.getElementById("qa-list");
+      qaEl.innerHTML = qas.map((q) => `
         <div class="item-card">
           <div class="item-meta"><strong>${q.asker}</strong> đã hỏi</div>
           <div>${q.question}</div>
@@ -269,41 +486,99 @@
       draw("shelf-recommended", BOOKS.filter((b) => b.categories.includes("Đề Xuất")));
     }
 
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById("btn-open-review-form").addEventListener("click", () => {
+      requireLogin(() => {
+        document.getElementById("review-composer").classList.add("open");
+        document.getElementById("review-comment").focus();
+      });
+    });
+    document.getElementById("cancel-review-form").addEventListener("click", () => {
+      document.getElementById("review-composer").classList.remove("open");
+    });
+
+    document.getElementById("btn-open-qa-form").addEventListener("click", () => {
+      requireLogin(() => {
+        document.getElementById("qa-composer").classList.add("open");
+        document.getElementById("qa-question").focus();
+      });
+    });
+    document.getElementById("cancel-qa-form").addEventListener("click", () => {
+      document.getElementById("qa-composer").classList.remove("open");
+    });
+
+    document.querySelectorAll(".auth-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        authMode = tab.dataset.mode;
+        document.querySelectorAll(".auth-tab").forEach((t) => t.classList.toggle("active", t === tab));
+        document.getElementById("auth-submit-btn").textContent = authMode === "register" ? "Đăng ký & tiếp tục" : "Đăng nhập";
+      });
+    });
+    document.getElementById("close-auth-modal").addEventListener("click", closeAuthModal);
+    document.getElementById("cancel-auth-modal").addEventListener("click", closeAuthModal);
+    document.getElementById("book-auth-backdrop").addEventListener("click", (e) => {
+      if (e.target.id === "book-auth-backdrop") closeAuthModal();
+    });
+
+    document.getElementById("book-auth-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("auth-name").value.trim();
+      const email = document.getElementById("auth-email").value.trim();
+      if (!name || !email) return;
+      user = { id: "user_" + email.toLowerCase(), name, email };
+      localStorage.setItem("bn_demo_user", JSON.stringify(user));
+      syncHeader();
+      renderFavBtn();
+      const fn = pendingAuthAction;
+      closeAuthModal();
+      e.target.reset();
+      if (typeof fn === "function") fn();
+    });
+
     document.getElementById("btn-jump-read").addEventListener("click", () => {
       document.getElementById("read-section").scrollIntoView({ behavior: "smooth" });
     });
 
     document.getElementById("btn-favorite").addEventListener("click", () => {
-      if (!requireLogin("thêm sách vào mục yêu thích")) return;
-      if (favorites.includes(book.id)) favorites = favorites.filter((id) => id !== book.id);
-      else favorites.push(book.id);
-      localStorage.setItem("bn_favorites", JSON.stringify(favorites));
-      renderFavBtn();
+      requireLogin(() => {
+        if (favorites.includes(book.id)) favorites = favorites.filter((id) => id !== book.id);
+        else favorites.push(book.id);
+        localStorage.setItem("bn_favorites", JSON.stringify(favorites));
+        renderFavBtn();
+      });
     });
 
     document.getElementById("review-form").addEventListener("submit", (e) => {
       e.preventDefault();
-      if (!requireLogin("đánh giá sách")) return;
-      const stars = Number(document.getElementById("review-stars").value);
-      const comment = document.getElementById("review-comment").value.trim();
-      if (!comment) return;
-      reviews.unshift({ asker: user.name, stars, comment });
-      localStorage.setItem(stateKey("reviews"), JSON.stringify(reviews));
-      e.target.reset();
-      renderReviews();
-      renderHero();
+      requireLogin(() => {
+        const stars = Number(document.getElementById("review-stars").value);
+        const comment = document.getElementById("review-comment").value.trim();
+        if (!comment) return;
+        const createdAt = new Date().toLocaleDateString("vi-VN");
+        reviews.unshift({ asker: user.name, stars, comment, createdAt });
+        localStorage.setItem(stateKey("reviews"), JSON.stringify(reviews));
+        e.target.reset();
+        document.getElementById("review-composer").classList.remove("open");
+        renderCommunity();
+        renderHero();
+        switchTab("comments");
+      });
     });
 
     document.getElementById("qa-form").addEventListener("submit", (e) => {
       e.preventDefault();
-      if (!requireLogin("gửi câu hỏi Q&A")) return;
-      const question = document.getElementById("qa-question").value.trim();
-      if (!question) return;
-      qas.unshift({ id: Date.now(), userId: user.id, asker: user.name, question, answer: "", isNewForUser: false });
-      localStorage.setItem(stateKey("qa"), JSON.stringify(qas));
-      e.target.reset();
-      renderQA();
-      syncHeader();
+      requireLogin(() => {
+        const question = document.getElementById("qa-question").value.trim();
+        if (!question) return;
+        qas.unshift({ id: Date.now(), userId: user.id, asker: user.name, question, answer: "", isNewForUser: false });
+        localStorage.setItem(stateKey("qa"), JSON.stringify(qas));
+        e.target.reset();
+        document.getElementById("qa-composer").classList.remove("open");
+        renderCommunity();
+      });
     });
 
     document.getElementById("font-minus").addEventListener("click", () => {
@@ -320,8 +595,7 @@
     syncHeader();
     renderHero();
     renderReader();
-    renderReviews();
-    renderQA();
+    renderCommunity();
     renderShelves();
   </script>
 </body>
