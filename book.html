@@ -357,6 +357,9 @@
 
         <form id="book-register-form">
           <div class="auth-field">
+            <input type="text" id="reg-username" placeholder="Tên đăng nhập" required />
+          </div>
+          <div class="auth-field">
             <input type="text" id="reg-account" placeholder="Số điện thoại hoặc Email" required />
           </div>
           <div class="auth-field">
@@ -396,10 +399,7 @@
       </div>
     </div>
   </div>
-      </form>
-    </div>
-  </div>
-
+  
   <div id="footer-root"></div>
   <script src="footer.js"></script>
 
@@ -675,16 +675,17 @@
 
     document.getElementById("book-register-form").addEventListener("submit", (e) => {
       e.preventDefault();
+      const username = document.getElementById("reg-username").value.trim();
       const account = document.getElementById("reg-account").value.trim();
       const p1 = document.getElementById("reg-pass").value;
       const p2 = document.getElementById("reg-pass2").value;
+      if (!username || !account) return;
       if (p1 !== p2) {
         alert("Mật khẩu nhập lại chưa khớp!");
         return;
       }
-      const displayName = account.includes("@") ? account.split("@")[0] : account;
       e.target.reset();
-      finishAuthLogin(displayName, account);
+      finishAuthLogin(username, account);
     });
 
     document.getElementById("btn-jump-read").addEventListener("click", () => {
