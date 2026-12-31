@@ -218,14 +218,12 @@
     /* 2 kệ gợi ý — kích thước chuẩn khớp index.html */
     .shelf-sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
     .shelf-more {
-      background: transparent; border: 0; color: var(--navy);
-      font-size: 14px; font-weight: 600; cursor: pointer; padding: 4px 2px;
-      text-decoration: none; white-space: nowrap;
+      color: var(--navy); font-size: 14px; font-weight: 600;
+      text-decoration: none; white-space: nowrap; padding: 4px 2px;
     }
     .shelf-more:hover { text-decoration: underline; }
     .shelf-wrap { position: relative; }
     .shelf-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 18px; }
-    .shelf-grid.expanded { grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); }
 
     .mini-card {
       background: var(--card); border: 1px solid var(--border); border-radius: 12px;
@@ -409,7 +407,7 @@
           <h2 class="panel-title">Được Đọc Nhiều</h2>
           <div class="shelf-sub" id="sub-popular"></div>
         </div>
-        <button type="button" class="shelf-more" id="toggle-popular">Xem tất cả ›</button>
+        <a class="shelf-more" href="category.html?group=doc-nhieu">Xem tất cả ›</a>
       </div>
       <div class="shelf-wrap">
         <button type="button" class="shelf-arrow prev" id="prev-popular" aria-label="Trang trước" hidden>‹</button>
@@ -424,7 +422,7 @@
           <h2 class="panel-title">Được Đề Xuất</h2>
           <div class="shelf-sub" id="sub-recommended"></div>
         </div>
-        <button type="button" class="shelf-more" id="toggle-recommended">Xem tất cả ›</button>
+        <a class="shelf-more" href="category.html?group=de-xuat">Xem tất cả ›</a>
       </div>
       <div class="shelf-wrap">
         <button type="button" class="shelf-arrow prev" id="prev-recommended" aria-label="Trang trước" hidden>‹</button>
@@ -527,16 +525,50 @@
   <script src="footer.js"></script>
 
   <script>
-    const BOOKS = [
-      { id: 1, title: "Đừng Chạy Theo Số Đông", author: "Kiên Trần", rating: 4.5, ratingsCount: 128, views: 1542, badge: "MIỄN PHÍ", theme: "linear-gradient(160deg, #154360, #0F172A)", categories: ["Đề Xuất", "Kinh Doanh"], cover: "assets/covers/1.png", pdfUrl: "", summary: "Góc nhìn thực tế về tự chủ quyết định, quản trị kỳ vọng và xây dựng lợi thế riêng.", content: "Chương 1: Vì sao số đông hiếm khi đúng ở thời điểm chuyển giao...\n\nKhi thị trường ồn ào nhất, người giữ được nhịp đọc và nhịp quan sát thường nhìn thấy rủi ro sớm hơn." },
-      { id: 2, title: "Chiến Lược Marketing Thực Chiến", author: "Bến Nghé Studio", rating: 4.5, ratingsCount: 94, views: 1320, badge: "MIỄN PHÍ", theme: "linear-gradient(160deg, #1E5631, #0F172A)", categories: ["Marketing", "Kinh Doanh"], cover: "assets/covers/2.png", pdfUrl: "", summary: "Tổng hợp khung chiến lược tăng trưởng, định vị thương hiệu và đo lường hiệu quả.", content: "Chương 1: Định vị bắt đầu từ bài toán của khách hàng...\n\nKhông có kênh nào thay thế được sản phẩm giải quyết đúng nỗi đau." },
-      { id: 3, title: "Lịch Sử Sài Gòn - Gia Định", author: "Biên khảo Bến Nghé", rating: 4.8, ratingsCount: 76, views: 1240, badge: "MỚI", theme: "linear-gradient(160deg, #1B4686, #0F172A)", categories: ["Lịch Sử", "Đề Xuất"], cover: "", pdfUrl: "", summary: "Hành trình hình thành và phát triển vùng đất Sài Gòn - Gia Định.", content: "Chương 1: Dấu ấn khai mở..." },
-      { id: 4, title: "Quản Trị Tài Chính Cá Nhân", author: "Nguyễn Hoàng", rating: 4.5, ratingsCount: 61, views: 1120, badge: "MIỄN PHÍ", theme: "linear-gradient(160deg, #146C43, #0F172A)", categories: ["Tài Chính", "Kinh Doanh"], cover: "", pdfUrl: "", summary: "Lập ngân sách, dự phòng rủi ro và tích lũy bền vững.", content: "Chương 1: Dòng tiền cá nhân..." },
-      { id: 5, title: "Chạy Trong Chánh Niệm", author: "Mackenzie L. Havey", rating: 4.5, ratingsCount: 52, views: 980, badge: "MỚI", theme: "linear-gradient(160deg, #1D4ED8, #0F172A)", categories: ["Đề Xuất", "Kỹ Năng"], cover: "", pdfUrl: "", summary: "Kết hợp nhịp chạy bộ với sự tĩnh tại tinh thần.", content: "Chương 1: Hơi thở đầu tiên..." },
-      { id: 6, title: "Tư Duy Khởi Nghiệp Tinh Gọn", author: "Eric Ries (Tóm lược)", rating: 4.5, ratingsCount: 44, views: 875, badge: "MIỄN PHÍ", theme: "linear-gradient(160deg, #9A3412, #0F172A)", categories: ["Kinh Doanh"], cover: "", pdfUrl: "", summary: "Kiểm chứng giả thuyết sản phẩm nhanh và tiết kiệm.", content: "Chương 1: Vòng lặp học hỏi..." },
-      { id: 7, title: "Nghệ Thuật Kể Chuyện Thương Hiệu", author: "Minh Khôi", rating: 4.5, ratingsCount: 38, views: 790, badge: "MỚI", theme: "linear-gradient(160deg, #312E81, #0F172A)", categories: ["Đề Xuất", "Marketing"], cover: "", pdfUrl: "", summary: "Xây dựng thông điệp nhất quán trên mọi điểm chạm.", content: "Chương 1: Cốt truyện thương hiệu..." },
-      { id: 8, title: "Tuyển Tập Đề Xuất #12", author: "Ban Biên Tập Bến Nghé", rating: 4.5, ratingsCount: 29, views: 356, badge: "MỚI", theme: "linear-gradient(160deg, #0F766E, #0F172A)", categories: ["Đề Xuất"], cover: "", pdfUrl: "", summary: "Tuyển chọn bài đọc ngắn theo chủ đề.", content: "Chương 1: Mở đầu..." }
+    // Cấu hình kệ đồng bộ với index.html
+    const SHELF_CONFIG = {
+      popular: { slug: "doc-nhieu", subtitle: "Cố định trên đầu · Xếp hạng theo cấu hình Admin", all: true, sort: "views_desc", limit: 20 },
+      recommended: { slug: "de-xuat", subtitle: "Tuyển chọn bởi Ban biên tập Bến Nghé Books", category: "Đề Xuất", sort: "manual", limit: 18 }
+    };
+
+    const BASE_BOOKS = [
+      { id: 1, title: "Đừng Chạy Theo Số Đông", author: "Kiên Trần", tag: "MIỄN PHÍ", rating: 4.5, ratingsCount: 128, views: 1542, color: "#154360", categories: ["Đề Xuất", "Kinh Doanh"], cover: "assets/covers/1.png", summary: "Góc nhìn thực tế về tự chủ quyết định, quản trị kỳ vọng và xây dựng lợi thế riêng." },
+      { id: 2, title: "Chiến Lược Marketing Thực Chiến", author: "Bến Nghé Studio", tag: "MIỄN PHÍ", rating: 4.5, ratingsCount: 94, views: 1320, color: "#1E5631", categories: ["Marketing", "Kinh Doanh"], cover: "assets/covers/2.png", summary: "Tổng hợp khung chiến lược tăng trưởng, định vị thương hiệu và đo lường hiệu quả." },
+      { id: 3, title: "Quản Trị Tài Chính Cá Nhân", author: "Nguyễn Hoàng", tag: "MIỄN PHÍ", rating: 4.5, ratingsCount: 61, views: 1120, color: "#146C43", categories: ["Tài Chính", "Kinh Doanh"], summary: "Lập ngân sách, dự phòng rủi ro và tích lũy bền vững." },
+      { id: 4, title: "Chạy Trong Chánh Niệm", author: "Mackenzie L. Havey", tag: "MỚI", rating: 4.5, ratingsCount: 52, views: 980, color: "#1D4ED8", categories: ["Đề Xuất", "Tiểu Thuyết & Văn Học"], summary: "Kết hợp nhịp chạy bộ với sự tĩnh tại tinh thần." },
+      { id: 5, title: "Tư Duy Khởi Nghiệp Tinh Gọn", author: "Eric Ries (Tóm lược)", tag: "MIỄN PHÍ", rating: 4.5, ratingsCount: 44, views: 875, color: "#9A3412", categories: ["Kinh Doanh"], summary: "Kiểm chứng giả thuyết sản phẩm nhanh và tiết kiệm." },
+      { id: 6, title: "Nghệ Thuật Kể Chuyện Thương Hiệu", author: "Minh Khôi", tag: "MỚI", rating: 4.5, ratingsCount: 38, views: 790, color: "#312E81", categories: ["Marketing", "Đề Xuất"], summary: "Xây dựng thông điệp nhất quán trên mọi điểm chạm." },
+      { id: 7, title: "Lịch Sử Sài Gòn - Gia Định", author: "Biên khảo Bến Nghé", tag: "MỚI", rating: 4.8, ratingsCount: 76, views: 1240, color: "#1B4686", categories: ["Văn Hóa & Lịch Sử", "Đề Xuất"], summary: "Hành trình hình thành và phát triển vùng đất Sài Gòn - Gia Định." },
+      { id: 8, title: "Những Mùa Gió Chướng", author: "Trần Thanh", tag: "MIỄN PHÍ", rating: 4.6, ratingsCount: 31, views: 640, color: "#5B21B6", categories: ["Tiểu Thuyết & Văn Học"], summary: "Tản văn và ký ức vùng sông nước." },
+      { id: 9, title: "Đọc Báo Cáo Tài Chính Dễ Hiểu", author: "Lê Minh", tag: "MỚI", rating: 4.4, ratingsCount: 27, views: 590, color: "#0F766E", categories: ["Tài Chính"], summary: "Đọc hiểu bảng cân đối và lưu chuyển tiền tệ." },
+      { id: 10, title: "Văn Hóa Đọc Đô Thị", author: "Bến Nghé Books", tag: "MIỄN PHÍ", rating: 4.7, ratingsCount: 40, views: 710, color: "#334155", categories: ["Văn Hóa & Lịch Sử"], summary: "Thói quen đọc và không gian tri thức đô thị." }
     ];
+
+    const COLORS = ["#154360", "#1E5631", "#146C43", "#1D4ED8", "#9A3412", "#312E81", "#1B4686", "#5B21B6", "#0F766E"];
+    const CATS = ["Đề Xuất", "Kinh Doanh", "Tài Chính", "Marketing", "Văn Hóa & Lịch Sử", "Tiểu Thuyết & Văn Học"];
+
+    function buildBooks() {
+      if (Array.isArray(window.BOOKS) && window.BOOKS.length) return window.BOOKS;
+      const list = [...BASE_BOOKS];
+      for (let i = 11; i <= 20; i++) {
+        const cat = CATS[i % CATS.length];
+        list.push({
+          id: i,
+          title: `Tuyển Tập ${cat} #${i}`,
+          author: "Ban Biên Tập Bến Nghé",
+          tag: i % 2 === 0 ? "MỚI" : "MIỄN PHÍ",
+          rating: 4.5,
+          ratingsCount: 20,
+          views: 500 - i * 12,
+          color: COLORS[i % COLORS.length],
+          categories: [cat],
+          summary: `Tuyển tập và tóm tắt chuyên đề thuộc tủ sách Bến Nghé Books.`
+        });
+      }
+      return list;
+    }
+
+    const BOOKS = buildBooks();
 
     const BOOK_CHAPTER_COUNTS = { 1: 300, 2: 100 };
     const DEMO_TITLES = [
@@ -670,16 +702,16 @@
       document.getElementById("community-heading").textContent = `Độc giả nói gì về “${book.title}”`;
       document.getElementById("book-title").textContent = book.title;
       document.getElementById("book-author").textContent = `Tác giả: ${book.author}`;
-      const totalReviews = book.ratingsCount + reviews.length;
+      const totalReviews = (book.ratingsCount || 0) + reviews.length;
       const avg = reviews.length
-        ? ((book.rating * book.ratingsCount + reviews.reduce((s, r) => s + r.stars, 0)) / totalReviews)
+        ? ((book.rating * (book.ratingsCount || 0) + reviews.reduce((s, r) => s + r.stars, 0)) / totalReviews)
         : book.rating;
       document.getElementById("book-stats").innerHTML = `
         <span>★ ${avg.toFixed(1)} (${totalReviews} đánh giá)</span>
         <span>${(book.views + 1).toLocaleString("vi-VN")} lượt đọc</span>
       `;
-      document.getElementById("book-tags").innerHTML = book.categories.map((c) => `<span class="tag-pill">${c}</span>`).join("");
-      document.getElementById("book-desc").textContent = book.summary;
+      document.getElementById("book-tags").innerHTML = (book.categories || []).map((c) => `<span class="tag-pill">${c}</span>`).join("");
+      document.getElementById("book-desc").textContent = book.summary || "";
 
       const firstChap = sortedChapters[0]?.num || 1;
       document.getElementById("btn-jump-read").href = `reader.html?id=${book.id}&chapter=${firstChap}`;
@@ -791,20 +823,31 @@
 
     const SHELF_PAGE_SIZE = 6;
     const shelfState = {
-      popular: { page: 0, expanded: false },
-      recommended: { page: 0, expanded: false }
+      popular: { page: 0 },
+      recommended: { page: 0 }
     };
 
+    function getShelfBooks(cfg) {
+      let list = cfg.all
+        ? [...BOOKS]
+        : BOOKS.filter((b) => Array.isArray(b.categories) && b.categories.includes(cfg.category));
+      if (cfg.sort === "views_desc") list.sort((a, b) => b.views - a.views);
+      else if (cfg.sort === "title_asc") list.sort((a, b) => a.title.localeCompare(b.title, "vi"));
+      return list.slice(0, Math.min(20, Math.max(15, cfg.limit || 20)));
+    }
+
     function renderBookCard(b) {
+      const tag = b.tag || b.badge || "MIỄN PHÍ";
       const hasImg = Boolean(b.cover);
+      const baseColor = b.color || "#1B4686";
       const bgStyle = hasImg
         ? `background-image:url("${b.cover}");`
-        : `background:${b.theme || "linear-gradient(160deg, var(--navy), #0F172A)"};`;
-      const badgeCls = b.badge === "MỚI" ? "mini-badge is-new" : "mini-badge";
+        : `background:linear-gradient(160deg, ${baseColor}, #0F172A);`;
+      const badgeCls = tag === "MỚI" ? "mini-badge is-new" : "mini-badge";
       return `
-        <a class="mini-card" href="book.html?id=${b.id}">
+        <a class="mini-card" href="book.html?id=${encodeURIComponent(b.id)}">
           <div class="mini-cover ${hasImg ? "has-img" : ""}" style="${bgStyle}">
-            <div class="mini-cover-top">${b.badge ? `<span class="${badgeCls}">${b.badge}</span>` : ""}</div>
+            <div class="mini-cover-top"><span class="${badgeCls}">${tag}</span></div>
             <div class="mini-cover-center">
               <div class="mini-brand">BẾN NGHÉ</div>
               <div class="mini-line"></div>
@@ -824,54 +867,45 @@
       `;
     }
 
-    function drawShelf(key, list, subPrefix) {
+    function drawShelf(key) {
+      const cfg = SHELF_CONFIG[key];
+      const list = getShelfBooks(cfg);
       const st = shelfState[key];
       const grid = document.getElementById(`shelf-${key}`);
       const subEl = document.getElementById(`sub-${key}`);
       const prevBtn = document.getElementById(`prev-${key}`);
       const nextBtn = document.getElementById(`next-${key}`);
-      const toggleBtn = document.getElementById(`toggle-${key}`);
 
       const totalPages = Math.max(1, Math.ceil(list.length / SHELF_PAGE_SIZE));
       st.page = Math.min(totalPages - 1, Math.max(0, st.page));
 
-      const items = st.expanded
-        ? list
-        : list.slice(st.page * SHELF_PAGE_SIZE, (st.page + 1) * SHELF_PAGE_SIZE);
-
-      grid.classList.toggle("expanded", st.expanded);
+      const items = list.slice(st.page * SHELF_PAGE_SIZE, (st.page + 1) * SHELF_PAGE_SIZE);
       grid.innerHTML = items.map(renderBookCard).join("");
 
-      subEl.textContent = st.expanded
-        ? `${subPrefix} · Hiển thị tất cả (${list.length} cuốn)`
-        : `${subPrefix} · Trang ${st.page + 1}/${totalPages} (${list.length} cuốn)`;
-
-      const showArrows = !st.expanded && totalPages > 1;
-      prevBtn.hidden = !showArrows || st.page === 0;
-      nextBtn.hidden = !showArrows || st.page >= totalPages - 1;
-      toggleBtn.textContent = st.expanded ? "Thu gọn ‹" : "Xem tất cả ›";
+      subEl.textContent = `${cfg.subtitle} · Trang ${st.page + 1}/${totalPages} (${list.length} cuốn)`;
+      prevBtn.hidden = st.page === 0;
+      nextBtn.hidden = totalPages <= 1;
+      nextBtn.disabled = st.page >= totalPages - 1;
     }
 
     function renderShelves() {
-      const popularList = [...BOOKS].sort((a, b) => b.views - a.views);
-      const recommendedList = BOOKS.filter((b) => b.categories.includes("Đề Xuất"));
-      drawShelf("popular", popularList, "Cố định trên đầu · Xếp hạng theo cấu hình Admin");
-      drawShelf("recommended", recommendedList, "Tuyển chọn bởi Ban biên tập Bến Nghé Books");
+      drawShelf("popular");
+      drawShelf("recommended");
     }
 
     ["popular", "recommended"].forEach((key) => {
       document.getElementById(`prev-${key}`).addEventListener("click", () => {
-        shelfState[key].page = Math.max(0, shelfState[key].page - 1);
-        renderShelves();
+        if (shelfState[key].page > 0) {
+          shelfState[key].page -= 1;
+          drawShelf(key);
+        }
       });
       document.getElementById(`next-${key}`).addEventListener("click", () => {
-        shelfState[key].page += 1;
-        renderShelves();
-      });
-      document.getElementById(`toggle-${key}`).addEventListener("click", () => {
-        shelfState[key].expanded = !shelfState[key].expanded;
-        shelfState[key].page = 0;
-        renderShelves();
+        const totalPages = Math.max(1, Math.ceil(getShelfBooks(SHELF_CONFIG[key]).length / SHELF_PAGE_SIZE));
+        if (shelfState[key].page < totalPages - 1) {
+          shelfState[key].page += 1;
+          drawShelf(key);
+        }
       });
     });
 
