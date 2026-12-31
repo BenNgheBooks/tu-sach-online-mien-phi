@@ -115,23 +115,70 @@
     .qa-pending { color: var(--muted); font-size: 12px; font-style: italic; margin-top: 8px; }
     .qa-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
 
-    /* Popup đăng nhập / đăng ký dự phòng */
+    /* Popup đăng nhập / đăng ký */
     .auth-backdrop {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58);
+      position: fixed; inset: 0; background: rgba(11, 23, 42, 0.72);
       display: none; align-items: center; justify-content: center; padding: 16px; z-index: 90;
     }
     .auth-backdrop.open { display: flex; }
     .auth-modal {
-      width: 100%; max-width: 420px; background: var(--card); border-radius: 16px;
-      padding: 24px; box-shadow: 0 24px 50px rgba(15, 23, 42, 0.3); border: 1px solid var(--border);
+      position: relative; width: 100%; max-width: 440px; max-height: calc(100vh - 32px);
+      overflow-y: auto; background: var(--card); color: #162238;
+      border-radius: 18px; padding: 28px 26px 22px;
+      box-shadow: 0 24px 55px rgba(9, 20, 38, 0.4); border: 1px solid var(--border);
     }
-    .auth-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .auth-head h3 { margin: 0; font-size: 19px; color: var(--navy-dark); }
-    .auth-close { background: transparent; border: 0; font-size: 22px; color: var(--muted); cursor: pointer; }
-    .auth-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
-    .auth-tab { flex: 1; padding: 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--ivory); font-weight: 700; cursor: pointer; color: var(--muted); }
-    .auth-tab.active { background: var(--navy); color: var(--ivory); border-color: var(--navy); }
-    .auth-fields { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+    .auth-close {
+      position: absolute; top: 14px; right: 14px; width: 30px; height: 30px;
+      border-radius: 50%; border: 0; background: #EAE6DF; color: #162238;
+      font-size: 18px; line-height: 1; cursor: pointer; display: inline-flex;
+      align-items: center; justify-content: center;
+    }
+    .auth-close:hover { background: #DCD6CB; }
+    .auth-title { margin: 0 0 6px; text-align: center; font-size: 23px; font-weight: 800; color: var(--navy-dark); }
+    .auth-subtitle { margin: 0 0 20px; text-align: center; font-size: 13.5px; color: var(--muted); }
+    .auth-field { margin-bottom: 12px; }
+    .auth-input-wrap { position: relative; display: flex; align-items: center; }
+    .auth-modal input[type="text"],
+    .auth-modal input[type="password"] {
+      width: 100%; padding: 12px 14px; border: 1px solid #CBD5E1; border-radius: 10px;
+      font-family: inherit; font-size: 14px; background: #FFFFFF; color: #162238; outline: none;
+    }
+    .auth-modal input[type="text"]:focus,
+    .auth-modal input[type="password"]:focus { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(27,70,134,0.12); }
+    .auth-input-wrap input { padding-right: 42px; }
+    .eye-btn {
+      position: absolute; right: 8px; background: transparent; border: 0;
+      padding: 6px; cursor: pointer; color: var(--muted); font-size: 16px; line-height: 1;
+    }
+    .auth-hint { font-size: 12px; color: var(--muted); margin: 5px 2px 0; }
+    .auth-forgot-row { display: flex; justify-content: flex-end; margin: -2px 0 12px; }
+    .auth-link { color: var(--navy); font-weight: 700; text-decoration: none; cursor: pointer; background: transparent; border: 0; padding: 0; font-size: 13px; }
+    .auth-link:hover { text-decoration: underline; }
+    .auth-check {
+      display: flex; align-items: flex-start; gap: 10px;
+      font-size: 12.5px; line-height: 1.45; color: #334155; margin-bottom: 10px; cursor: pointer;
+    }
+    .auth-check input[type="checkbox"] {
+      width: 17px; height: 17px; margin-top: 2px; flex-shrink: 0; accent-color: var(--navy);
+    }
+    .auth-submit-pill {
+      width: 100%; padding: 12px 18px; border: 0; border-radius: 999px;
+      background: var(--navy); color: var(--ivory); font-size: 15px; font-weight: 700;
+      cursor: pointer; margin-top: 6px;
+    }
+    .auth-submit-pill:hover { background: var(--navy-dark); }
+    .auth-divider { text-align: center; font-size: 13px; color: var(--muted); margin: 16px 0 12px; }
+    .auth-social-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .auth-social-btn {
+      padding: 10px 12px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--ivory); color: #162238; font-size: 13.5px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .auth-social-btn:hover { background: #EFECE6; }
+    .auth-footer {
+      margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border);
+      text-align: center; font-size: 13.5px; color: #334155;
+    }
 
     /* 2 kệ gợi ý */
     .shelf-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
@@ -262,26 +309,93 @@
   </main>
 
   <!-- Modal Đăng nhập / Đăng ký (dùng nếu trang chưa có #login-backdrop từ header.js) -->
+  <!-- Modal Đăng nhập / Đăng ký -->
   <div class="auth-backdrop" id="book-auth-backdrop" aria-hidden="true">
     <div class="auth-modal">
-      <div class="auth-head">
-        <h3>Đăng nhập để bình luận &amp; đánh giá</h3>
-        <button type="button" class="auth-close" id="close-auth-modal" aria-label="Đóng">&times;</button>
-      </div>
-      <div class="auth-tabs">
-        <button type="button" class="auth-tab active" data-mode="login">Đăng nhập</button>
-        <button type="button" class="auth-tab" data-mode="register">Đăng ký</button>
-      </div>
-      <form id="book-auth-form">
-        <div class="auth-fields">
-          <input type="text" id="auth-name" placeholder="Tên hiển thị của bạn" required />
-          <input type="email" id="auth-email" placeholder="Email (ví dụ: docgia@gmail.com)" required />
-          <input type="password" id="auth-pass" placeholder="Mật khẩu" required />
+      <button type="button" class="auth-close" id="close-auth-modal" aria-label="Đóng">&times;</button>
+
+      <!-- Màn ĐĂNG NHẬP -->
+      <div id="auth-view-login">
+        <h3 class="auth-title">Đăng nhập</h3>
+        <p class="auth-subtitle">Đăng nhập với mật khẩu</p>
+
+        <form id="book-login-form">
+          <div class="auth-field">
+            <input type="text" id="login-account" placeholder="Tên đăng nhập/Số điện thoại hoặc Email" required />
+          </div>
+          <div class="auth-field">
+            <div class="auth-input-wrap">
+              <input type="password" id="login-pass" placeholder="Mật khẩu" required />
+              <button type="button" class="eye-btn" data-toggle-pass="login-pass" aria-label="Hiện/ẩn mật khẩu">👁</button>
+            </div>
+          </div>
+          <div class="auth-forgot-row">
+            <button type="button" class="auth-link" id="btn-forgot-pass">Quên mật khẩu</button>
+          </div>
+          <label class="auth-check">
+            <input type="checkbox" id="login-agree" required />
+            <span>Tôi đã đọc và đồng ý với <a class="auth-link" href="#" onclick="return false;">Điều khoản sử dụng</a> và <a class="auth-link" href="#" onclick="return false;">Chính sách bảo mật thông tin</a> của Bến Nghé Books</span>
+          </label>
+          <button type="submit" class="auth-submit-pill">Đăng nhập</button>
+        </form>
+
+        <div class="auth-divider">Hoặc đăng nhập với</div>
+        <div class="auth-social-row">
+          <button type="button" class="auth-social-btn" data-social="Facebook">f Facebook</button>
+          <button type="button" class="auth-social-btn" data-social="Google">G Google</button>
         </div>
-        <div class="composer-actions">
-          <button type="submit" class="btn-navy" id="auth-submit-btn">Đăng nhập</button>
-          <button type="button" class="btn-cancel" id="cancel-auth-modal">Đóng</button>
+
+        <div class="auth-footer">
+          Bạn chưa có tài khoản? <button type="button" class="auth-link" id="goto-register">Đăng ký ngay</button>
         </div>
+      </div>
+
+      <!-- Màn ĐĂNG KÝ -->
+      <div id="auth-view-register" style="display:none;">
+        <h3 class="auth-title">Đăng ký tài khoản</h3>
+        <p class="auth-subtitle">Đăng ký để bình luận và theo dõi quá trình đọc sách</p>
+
+        <form id="book-register-form">
+          <div class="auth-field">
+            <input type="text" id="reg-account" placeholder="Số điện thoại hoặc Email" required />
+          </div>
+          <div class="auth-field">
+            <div class="auth-input-wrap">
+              <input type="password" id="reg-pass" placeholder="Mật khẩu" minlength="6" required />
+              <button type="button" class="eye-btn" data-toggle-pass="reg-pass" aria-label="Hiện/ẩn mật khẩu">👁</button>
+            </div>
+            <div class="auth-hint">Mật khẩu bao gồm ít nhất 6 ký tự</div>
+          </div>
+          <div class="auth-field">
+            <div class="auth-input-wrap">
+              <input type="password" id="reg-pass2" placeholder="Nhập lại mật khẩu" minlength="6" required />
+              <button type="button" class="eye-btn" data-toggle-pass="reg-pass2" aria-label="Hiện/ẩn mật khẩu">👁</button>
+            </div>
+            <div class="auth-hint">Mật khẩu bao gồm ít nhất 6 ký tự</div>
+          </div>
+          <label class="auth-check">
+            <input type="checkbox" id="reg-agree" required />
+            <span>Tôi đã đọc và đồng ý với <a class="auth-link" href="#" onclick="return false;">Điều khoản sử dụng</a>, <a class="auth-link" href="#" onclick="return false;">Quy chế hoạt động</a> và <a class="auth-link" href="#" onclick="return false;">Chính sách bảo mật thông tin</a> của Bến Nghé Books</span>
+          </label>
+          <label class="auth-check">
+            <input type="checkbox" id="reg-marketing" />
+            <span>(Không bắt buộc) Tôi đồng ý cho Bến Nghé Books sử dụng thông tin để gợi ý sách phù hợp và gửi bản tin qua Email, SMS, Zalo. Tôi có thể rút lại đồng ý bất kỳ lúc nào.</span>
+          </label>
+          <button type="submit" class="auth-submit-pill">Đăng ký</button>
+        </form>
+
+        <div class="auth-divider">Hoặc đăng ký với</div>
+        <div class="auth-social-row">
+          <button type="button" class="auth-social-btn" data-social="Facebook">f Facebook</button>
+          <button type="button" class="auth-social-btn" data-social="Google">G Google</button>
+        </div>
+
+        <div class="auth-footer">
+          Bạn đã có tài khoản? <button type="button" class="auth-link" id="goto-login">Đăng nhập ngay</button>
+        </div>
+      </div>
+    </div>
+  </div>
       </form>
     </div>
   </div>
@@ -510,32 +624,67 @@
       document.getElementById("qa-composer").classList.remove("open");
     });
 
-    document.querySelectorAll(".auth-tab").forEach((tab) => {
-      tab.addEventListener("click", () => {
-        authMode = tab.dataset.mode;
-        document.querySelectorAll(".auth-tab").forEach((t) => t.classList.toggle("active", t === tab));
-        document.getElementById("auth-submit-btn").textContent = authMode === "register" ? "Đăng ký & tiếp tục" : "Đăng nhập";
-      });
-    });
-    document.getElementById("close-auth-modal").addEventListener("click", closeAuthModal);
-    document.getElementById("cancel-auth-modal").addEventListener("click", closeAuthModal);
-    document.getElementById("book-auth-backdrop").addEventListener("click", (e) => {
-      if (e.target.id === "book-auth-backdrop") closeAuthModal();
-    });
+    function showAuthView(mode) {
+      document.getElementById("auth-view-login").style.display = mode === "login" ? "block" : "none";
+      document.getElementById("auth-view-register").style.display = mode === "register" ? "block" : "none";
+    }
 
-    document.getElementById("book-auth-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const name = document.getElementById("auth-name").value.trim();
-      const email = document.getElementById("auth-email").value.trim();
-      if (!name || !email) return;
-      user = { id: "user_" + email.toLowerCase(), name, email };
+    function finishAuthLogin(displayName, account) {
+      user = { id: "user_" + account.toLowerCase(), name: displayName, email: account };
       localStorage.setItem("bn_demo_user", JSON.stringify(user));
       syncHeader();
       renderFavBtn();
       const fn = pendingAuthAction;
       closeAuthModal();
-      e.target.reset();
       if (typeof fn === "function") fn();
+    }
+
+    document.getElementById("goto-register").addEventListener("click", () => showAuthView("register"));
+    document.getElementById("goto-login").addEventListener("click", () => showAuthView("login"));
+    document.getElementById("close-auth-modal").addEventListener("click", closeAuthModal);
+    document.getElementById("book-auth-backdrop").addEventListener("click", (e) => {
+      if (e.target.id === "book-auth-backdrop") closeAuthModal();
+    });
+
+    document.querySelectorAll("[data-toggle-pass]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const input = document.getElementById(btn.dataset.togglePass);
+        if (input) input.type = input.type === "password" ? "text" : "password";
+      });
+    });
+
+    document.getElementById("btn-forgot-pass").addEventListener("click", () => {
+      alert("Chức năng khôi phục mật khẩu qua Email/SĐT sẽ hoạt động khi nối Supabase.");
+    });
+
+    document.querySelectorAll("[data-social]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        alert(`Đăng nhập nhanh bằng ${btn.dataset.social} sẽ hoạt động khi cấu hình OAuth trên Supabase.`);
+      });
+    });
+
+    document.getElementById("book-login-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const account = document.getElementById("login-account").value.trim();
+      const pass = document.getElementById("login-pass").value;
+      if (!account || !pass) return;
+      const displayName = account.includes("@") ? account.split("@")[0] : account;
+      e.target.reset();
+      finishAuthLogin(displayName, account);
+    });
+
+    document.getElementById("book-register-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const account = document.getElementById("reg-account").value.trim();
+      const p1 = document.getElementById("reg-pass").value;
+      const p2 = document.getElementById("reg-pass2").value;
+      if (p1 !== p2) {
+        alert("Mật khẩu nhập lại chưa khớp!");
+        return;
+      }
+      const displayName = account.includes("@") ? account.split("@")[0] : account;
+      e.target.reset();
+      finishAuthLogin(displayName, account);
     });
 
     document.getElementById("btn-jump-read").addEventListener("click", () => {
