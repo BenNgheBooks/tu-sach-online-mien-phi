@@ -48,8 +48,8 @@
     .btn-outline { background: rgba(255,255,255,0.1); color: var(--ivory); border: 1px solid rgba(250,248,245,0.45); border-radius: 10px; padding: 11px 18px; font-weight: 700; cursor: pointer; }
     .btn-outline.active { background: #FFFFFF; color: var(--navy-dark); border-color: #FFFFFF; }
 
-    /* Nội dung chính */
-    .wrap { max-width: 1320px; margin: 28px auto; padding: 0 24px; }
+    /* Nội dung chính (khớp .main-wrap của index.html) */
+    .wrap { max-width: 1320px; margin: 36px auto 52px; padding: 0 32px; }
     .panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 22px; margin-bottom: 28px; }
     .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 2px solid var(--navy); }
     .panel-title { margin: 0; font-size: 20px; font-weight: 800; color: var(--navy); }
@@ -215,72 +215,84 @@
       text-align: center; font-size: 13.5px; color: #334155;
     }
 
-    /* 2 kệ gợi ý chuẩn giao diện trang chủ */
-    .shelf-sub { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+    /* 2 kệ gợi ý — kích thước chuẩn khớp index.html */
+    .shelf-sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
     .shelf-more {
       background: transparent; border: 0; color: var(--navy);
-      font-size: 13.5px; font-weight: 700; cursor: pointer; padding: 4px 2px;
+      font-size: 14px; font-weight: 600; cursor: pointer; padding: 4px 2px;
       text-decoration: none; white-space: nowrap;
     }
     .shelf-more:hover { text-decoration: underline; }
     .shelf-wrap { position: relative; }
-    .shelf-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
-    .shelf-grid.expanded { grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); }
+    .shelf-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 18px; }
+    .shelf-grid.expanded { grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); }
 
     .mini-card {
       background: var(--card); border: 1px solid var(--border); border-radius: 12px;
       overflow: hidden; text-decoration: none; color: inherit;
       display: flex; flex-direction: column; transition: transform 0.16s ease, box-shadow 0.16s ease;
     }
-    .mini-card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(19, 51, 99, 0.12); }
+    .mini-card:hover { transform: translateY(-3px); box-shadow: 0 12px 24px rgba(27, 70, 134, 0.12); }
     .mini-cover {
-      position: relative; height: 195px; padding: 14px 12px;
-      color: #FFF; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      position: relative; height: 236px; padding: 12px;
+      color: #FFFFFF; display: flex; flex-direction: column; justify-content: space-between;
       text-align: center; background-size: cover; background-position: center;
     }
-    .mini-cover::after {
+    .mini-cover.has-img::after {
       content: ""; position: absolute; inset: 0;
       background: linear-gradient(180deg, rgba(15,23,42,0.18), rgba(15,23,42,0.72));
     }
     .mini-cover > * { position: relative; z-index: 1; }
+    .mini-cover-top { display: flex; justify-content: flex-end; }
     .mini-badge {
-      position: absolute; top: 8px; right: 8px; z-index: 2;
-      font-size: 10px; font-weight: 800; letter-spacing: 0.4px;
-      padding: 3px 7px; border-radius: 6px;
-      background: rgba(15, 23, 42, 0.72); color: #FFF; border: 1px solid rgba(255,255,255,0.22);
+      font-size: 10px; font-weight: 700; letter-spacing: 0.4px;
+      padding: 3px 7px; border-radius: 4px; text-transform: uppercase;
+      background: rgba(15, 23, 42, 0.58); color: #86EFAC;
     }
-    .mini-brand { font-size: 11px; font-weight: 800; letter-spacing: 1.4px; color: var(--gold); margin-bottom: 6px; }
-    .mini-cover-title { font-size: 13px; font-weight: 700; line-height: 1.35; }
+    .mini-badge.is-new { color: #93C5FD; }
+    .mini-cover-center { padding: 0 4px; }
+    .mini-brand { font-size: 13px; font-weight: 800; letter-spacing: 1.5px; color: #FFFFFF; }
+    .mini-line { width: 34px; height: 1px; background: rgba(255,255,255,0.45); margin: 8px auto; }
+    .mini-cover-title { font-size: 11px; line-height: 1.35; opacity: 0.92; }
 
-    .mini-body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
-    .mini-title { font-size: 13.5px; font-weight: 800; color: #162238; line-height: 1.35; }
-    .mini-author { font-size: 12px; color: var(--muted); }
+    .mini-body { padding: 12px; display: flex; flex-direction: column; flex: 1; }
+    .mini-title { margin: 0 0 4px; font-size: 14px; font-weight: 700; color: #111827; line-height: 1.35; }
+    .mini-author { margin: 0 0 12px; font-size: 12px; color: var(--muted); }
     .mini-foot {
       margin-top: auto; padding-top: 8px; border-top: 1px solid #F1ECE4;
       display: flex; justify-content: space-between; align-items: center;
-      font-size: 11.5px; color: var(--muted);
+      font-size: 12px; color: var(--muted);
     }
-    .mini-rating { color: #D49B1A; font-weight: 700; }
+    .mini-rating { color: #D97706; font-weight: 700; }
 
     .shelf-arrow {
-      position: absolute; top: 84px; right: -10px; z-index: 3;
-      width: 34px; height: 34px; border-radius: 50%;
-      border: 1px solid var(--border); background: #FFFFFF; color: var(--navy-dark);
-      font-size: 18px; font-weight: 800; cursor: pointer;
-      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.14);
+      position: absolute; top: 108px; right: -18px; z-index: 6;
+      width: 38px; height: 38px; border-radius: 999px;
+      border: 1px solid var(--border); background: #FFFFFF; color: var(--navy);
+      font-size: 22px; line-height: 1; cursor: pointer;
+      box-shadow: 0 6px 18px rgba(17, 24, 39, 0.16);
       display: inline-flex; align-items: center; justify-content: center;
     }
-    .shelf-arrow.prev { right: auto; left: -10px; }
-    .shelf-arrow:hover { background: var(--navy); color: #FFF; }
+    .shelf-arrow.prev { right: auto; left: -18px; }
+    .shelf-arrow:hover { background: var(--navy); color: #FFFFFF; }
     .shelf-arrow[hidden] { display: none; }
 
+    @media (max-width: 1100px) {
+      .shelf-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .shelf-arrow.prev { left: 6px; }
+      .shelf-arrow.next { right: 6px; }
+    }
     @media (max-width: 960px) {
+      .wrap { padding: 0 16px; }
       .book-hero-inner { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; padding: 24px 16px; gap: 18px; }
       .cover-box { width: 156px; max-width: 44vw; border-radius: 10px; }
       .stats-row, .tags-row, .cta-row { justify-content: center; }
       .rating-summary-box { grid-template-columns: 1fr; text-align: center; }
-      .shelf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .shelf-arrow { display: none; }
+      .shelf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .mini-cover { height: 185px; }
+      .shelf-arrow { top: 76px; }
+      .shelf-arrow.prev { left: 4px; }
+      .shelf-arrow.next { right: 4px; }
     }
   </style>
 </head>
@@ -516,14 +528,14 @@
 
   <script>
     const BOOKS = [
-      { id: 1, title: "Đừng Chạy Theo Số Đông", author: "Kiên Trần", rating: 4.5, ratingsCount: 128, views: 1542, badge: "MIỄN PHÍ", theme: "linear-gradient(160deg, #133B66, #0C223B)", categories: ["Đề Xuất", "Kinh Doanh"], cover: "assets/covers/1.png", pdfUrl: "", summary: "Góc nhìn thực tế về tự chủ quyết định, quản trị kỳ vọng và xây dựng lợi thế riêng.", content: "Chương 1: Vì sao số đông hiếm khi đúng ở thời điểm chuyển giao...\n\nKhi thị trường ồn ào nhất, người giữ được nhịp đọc và nhịp quan sát thường nhìn thấy rủi ro sớm hơn." },
-      { id: 2, title: "Chiến Lược Marketing Thực Chiến", author: "Bến Nghé Studio", rating: 4.5, ratingsCount: 94, views: 1320, badge: "MIỄN PHÍ", theme: "linear-gradient(160deg, #1F5E5B, #113533)", categories: ["Marketing", "Kinh Doanh"], cover: "assets/covers/2.png", pdfUrl: "", summary: "Tổng hợp khung chiến lược tăng trưởng, định vị thương hiệu và đo lường hiệu quả.", content: "Chương 1: Định vị bắt đầu từ bài toán của khách hàng...\n\nKhông có kênh nào thay thế được sản phẩm giải quyết đúng nỗi đau." },
-      { id: 3, title: "Lịch Sử Sài Gòn - Gia Định", author: "Biên khảo Bến Nghé", rating: 4.8, ratingsCount: 76, views: 1240, badge: "MỚI", theme: "linear-gradient(160deg, #1B4686, #0F2344)", categories: ["Lịch Sử", "Đề Xuất"], cover: "", pdfUrl: "", summary: "Hành trình hình thành và phát triển vùng đất Sài Gòn - Gia Định.", content: "Chương 1: Dấu ấn khai mở..." },
-      { id: 4, title: "Quản Trị Tài Chính Cá Nhân", author: "Nguyễn Hoàng", rating: 4.5, ratingsCount: 61, views: 1120, badge: "MIỄN PHÍ", theme: "linear-gradient(160deg, #146C43, #0B3D26)", categories: ["Tài Chính", "Kinh Doanh"], cover: "", pdfUrl: "", summary: "Lập ngân sách, dự phòng rủi ro và tích lũy bền vững.", content: "Chương 1: Dòng tiền cá nhân..." },
-      { id: 5, title: "Chạy Trong Chánh Niệm", author: "Mackenzie L. Havey", rating: 4.5, ratingsCount: 52, views: 980, badge: "MỚI", theme: "linear-gradient(160deg, #1E3A8A, #0F1E4A)", categories: ["Đề Xuất", "Kỹ Năng"], cover: "", pdfUrl: "", summary: "Kết hợp nhịp chạy bộ với sự tĩnh tại tinh thần.", content: "Chương 1: Hơi thở đầu tiên..." },
-      { id: 6, title: "Tư Duy Khởi Nghiệp Tinh Gọn", author: "Eric Ries (Tóm lược)", rating: 4.5, ratingsCount: 44, views: 875, badge: "MIỄN PHÍ", theme: "linear-gradient(160deg, #8B3A1E, #4A1D0E)", categories: ["Kinh Doanh"], cover: "", pdfUrl: "", summary: "Kiểm chứng giả thuyết sản phẩm nhanh và tiết kiệm.", content: "Chương 1: Vòng lặp học hỏi..." },
-      { id: 7, title: "Nghệ Thuật Kể Chuyện Thương Hiệu", author: "Minh Khôi", rating: 4.5, ratingsCount: 38, views: 790, badge: "MỚI", theme: "linear-gradient(160deg, #312E81, #171542)", categories: ["Đề Xuất", "Marketing"], cover: "", pdfUrl: "", summary: "Xây dựng thông điệp nhất quán trên mọi điểm chạm.", content: "Chương 1: Cốt truyện thương hiệu..." },
-      { id: 8, title: "Tuyển Tập Đề Xuất #12", author: "Ban Biên Tập Bến Nghé", rating: 4.5, ratingsCount: 29, views: 356, badge: "MỚI", theme: "linear-gradient(160deg, #1D4ED8, #102A73)", categories: ["Đề Xuất"], cover: "", pdfUrl: "", summary: "Tuyển chọn bài đọc ngắn theo chủ đề.", content: "Chương 1: Mở đầu..." }
+      { id: 1, title: "Đừng Chạy Theo Số Đông", author: "Kiên Trần", rating: 4.5, ratingsCount: 128, views: 1542, badge: "MIỄN PHÍ", theme: "linear-gradient(160deg, #154360, #0F172A)", categories: ["Đề Xuất", "Kinh Doanh"], cover: "assets/covers/1.png", pdfUrl: "", summary: "Góc nhìn thực tế về tự chủ quyết định, quản trị kỳ vọng và xây dựng lợi thế riêng.", content: "Chương 1: Vì sao số đông hiếm khi đúng ở thời điểm chuyển giao...\n\nKhi thị trường ồn ào nhất, người giữ được nhịp đọc và nhịp quan sát thường nhìn thấy rủi ro sớm hơn." },
+      { id: 2, title: "Chiến Lược Marketing Thực Chiến", author: "Bến Nghé Studio", rating: 4.5, ratingsCount: 94, views: 1320, badge: "MIỄN PHÍ", theme: "linear-gradient(160deg, #1E5631, #0F172A)", categories: ["Marketing", "Kinh Doanh"], cover: "assets/covers/2.png", pdfUrl: "", summary: "Tổng hợp khung chiến lược tăng trưởng, định vị thương hiệu và đo lường hiệu quả.", content: "Chương 1: Định vị bắt đầu từ bài toán của khách hàng...\n\nKhông có kênh nào thay thế được sản phẩm giải quyết đúng nỗi đau." },
+      { id: 3, title: "Lịch Sử Sài Gòn - Gia Định", author: "Biên khảo Bến Nghé", rating: 4.8, ratingsCount: 76, views: 1240, badge: "MỚI", theme: "linear-gradient(160deg, #1B4686, #0F172A)", categories: ["Lịch Sử", "Đề Xuất"], cover: "", pdfUrl: "", summary: "Hành trình hình thành và phát triển vùng đất Sài Gòn - Gia Định.", content: "Chương 1: Dấu ấn khai mở..." },
+      { id: 4, title: "Quản Trị Tài Chính Cá Nhân", author: "Nguyễn Hoàng", rating: 4.5, ratingsCount: 61, views: 1120, badge: "MIỄN PHÍ", theme: "linear-gradient(160deg, #146C43, #0F172A)", categories: ["Tài Chính", "Kinh Doanh"], cover: "", pdfUrl: "", summary: "Lập ngân sách, dự phòng rủi ro và tích lũy bền vững.", content: "Chương 1: Dòng tiền cá nhân..." },
+      { id: 5, title: "Chạy Trong Chánh Niệm", author: "Mackenzie L. Havey", rating: 4.5, ratingsCount: 52, views: 980, badge: "MỚI", theme: "linear-gradient(160deg, #1D4ED8, #0F172A)", categories: ["Đề Xuất", "Kỹ Năng"], cover: "", pdfUrl: "", summary: "Kết hợp nhịp chạy bộ với sự tĩnh tại tinh thần.", content: "Chương 1: Hơi thở đầu tiên..." },
+      { id: 6, title: "Tư Duy Khởi Nghiệp Tinh Gọn", author: "Eric Ries (Tóm lược)", rating: 4.5, ratingsCount: 44, views: 875, badge: "MIỄN PHÍ", theme: "linear-gradient(160deg, #9A3412, #0F172A)", categories: ["Kinh Doanh"], cover: "", pdfUrl: "", summary: "Kiểm chứng giả thuyết sản phẩm nhanh và tiết kiệm.", content: "Chương 1: Vòng lặp học hỏi..." },
+      { id: 7, title: "Nghệ Thuật Kể Chuyện Thương Hiệu", author: "Minh Khôi", rating: 4.5, ratingsCount: 38, views: 790, badge: "MỚI", theme: "linear-gradient(160deg, #312E81, #0F172A)", categories: ["Đề Xuất", "Marketing"], cover: "", pdfUrl: "", summary: "Xây dựng thông điệp nhất quán trên mọi điểm chạm.", content: "Chương 1: Cốt truyện thương hiệu..." },
+      { id: 8, title: "Tuyển Tập Đề Xuất #12", author: "Ban Biên Tập Bến Nghé", rating: 4.5, ratingsCount: 29, views: 356, badge: "MỚI", theme: "linear-gradient(160deg, #0F766E, #0F172A)", categories: ["Đề Xuất"], cover: "", pdfUrl: "", summary: "Tuyển chọn bài đọc ngắn theo chủ đề.", content: "Chương 1: Mở đầu..." }
     ];
 
     const BOOK_CHAPTER_COUNTS = { 1: 300, 2: 100 };
@@ -784,19 +796,25 @@
     };
 
     function renderBookCard(b) {
-      const bgStyle = b.cover
+      const hasImg = Boolean(b.cover);
+      const bgStyle = hasImg
         ? `background-image:url("${b.cover}");`
         : `background:${b.theme || "linear-gradient(160deg, var(--navy), #0F172A)"};`;
+      const badgeCls = b.badge === "MỚI" ? "mini-badge is-new" : "mini-badge";
       return `
         <a class="mini-card" href="book.html?id=${b.id}">
-          <div class="mini-cover" style="${bgStyle}">
-            ${b.badge ? `<span class="mini-badge">${b.badge}</span>` : ""}
-            <div class="mini-brand">BẾN NGHÉ</div>
-            <div class="mini-cover-title">${b.title}</div>
+          <div class="mini-cover ${hasImg ? "has-img" : ""}" style="${bgStyle}">
+            <div class="mini-cover-top">${b.badge ? `<span class="${badgeCls}">${b.badge}</span>` : ""}</div>
+            <div class="mini-cover-center">
+              <div class="mini-brand">BẾN NGHÉ</div>
+              <div class="mini-line"></div>
+              <div class="mini-cover-title">${b.title}</div>
+            </div>
+            <div style="height:12px;"></div>
           </div>
           <div class="mini-body">
-            <div class="mini-title">${b.title}</div>
-            <div class="mini-author">${b.author}</div>
+            <h3 class="mini-title">${b.title}</h3>
+            <p class="mini-author">${b.author}</p>
             <div class="mini-foot">
               <span class="mini-rating">★ ${Number(b.rating || 4.5).toFixed(1)}</span>
               <span>${Number(b.views || 0).toLocaleString("vi-VN")} lượt</span>
