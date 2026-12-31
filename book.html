@@ -60,11 +60,6 @@
     .reader-frame { width: 100%; height: 560px; border: 1px solid var(--border); border-radius: 10px; background: #F8FAFC; }
     .reader-text { max-width: 780px; margin: 0 auto; font-size: 17px; line-height: 1.8; color: #1E293B; }
     /* Đọc sách & mục lục */
-    .reader-toolbar { display: flex; gap: 8px; flex-wrap: wrap; }
-    .tool-btn { border: 1px solid var(--border); background: var(--ivory); color: var(--navy-dark); border-radius: 8px; padding: 6px 10px; font-weight: 700; cursor: pointer; }
-    .reader-frame { width: 100%; height: 560px; border: 1px solid var(--border); border-radius: 10px; background: #F8FAFC; }
-    .reader-text { max-width: 780px; margin: 0 auto; font-size: 17px; line-height: 1.8; color: #1E293B; }
-
     .toc-meta { font-size: 13px; color: var(--muted); font-weight: 600; }
     .toc-grid-3 {
       display: grid;
@@ -269,14 +264,34 @@
   <main class="wrap">
     <section class="panel" id="read-section">
       <div class="panel-head">
-        <h2 class="panel-title">Đọc sách</h2>
+        <div>
+          <h2 class="panel-title">Mục lục sách</h2>
+          <div class="toc-meta" id="toc-total-lbl">300 chương</div>
+        </div>
         <div class="reader-toolbar">
           <button type="button" class="tool-btn" id="font-minus">A-</button>
           <button type="button" class="tool-btn" id="font-plus">A+</button>
           <a class="tool-btn" id="open-raw-pdf" href="#" target="_blank" rel="noopener" style="text-decoration:none;">Mở tab mới</a>
         </div>
       </div>
-      <div id="reader-container"></div>
+
+      <div class="toc-grid-3" id="toc-grid"></div>
+
+      <div class="toc-pager">
+        <button type="button" class="pager-btn" id="toc-prev" aria-label="Trang mục lục trước">&#8592;</button>
+        <span class="pager-info" id="toc-page-info">Trang 1 / 10</span>
+        <button type="button" class="pager-btn" id="toc-next" aria-label="Trang mục lục tiếp theo">&#8594;</button>
+      </div>
+
+      <div class="chapter-reader-box" id="chapter-reader-box">
+        <div class="chapter-nav-bar">
+          <button type="button" class="tool-btn" id="chap-prev">&#8592; Chương trước</button>
+          <button type="button" class="tool-btn" id="chap-back-toc">Về mục lục</button>
+          <button type="button" class="tool-btn" id="chap-next">Chương sau &#8594;</button>
+        </div>
+        <h3 class="chapter-heading" id="chapter-heading"></h3>
+        <div id="reader-container"></div>
+      </div>
     </section>
 
     <section class="panel" id="community-section">
@@ -562,17 +577,141 @@
       renderFavBtn();
     }
 
-    function renderReader() {
-      const container = document.getElementById("reader-container");
-      const openRaw = document.getElementById("open-raw-pdf");
-      if (book.pdfUrl) {
-        openRaw.href = book.pdfUrl;
-        container.innerHTML = `<iframe class="reader-frame" src="${book.pdfUrl}" title="${book.title}"></iframe>`;
-      } else {
-        openRaw.removeAttribute("href");
-        container.innerHTML = `<div class="reader-text" id="reader-text" style="font-size:${fontSize}px;">${book.content.split("\n\n").map((p) => `<p>${p}</p>`).join("")}</div>`;
-      }
-    }
+    const TOTAL_DEMO_CHAPTERS = 300;
+const DEMO_TITLES = [
+  "Điều chưa biết",
+  "Khi đám đông bắt đầu ồn ào",
+  "Giá của sự đồng thuận",
+  "Nhìn ra ngoài khung cửa",
+  "Đừng nhầm bận rộn với tiến bộ",
+  "Kỷ luật trong những ngày lặng gió",
+  "Tín hiệu yếu trước cơn sóng",
+  "Học cách nói không đúng lúc",
+  "Bản đồ không có trên Google",
+  "Tài sản lớn nhất là sự tỉnh táo",
+  "Đọc lại những sai lầm cũ",
+  "Khoảng cách giữa biết và làm",
+  "Áp lực của kỳ vọng vay mượn",
+  "Giữ nhịp khi mọi thứ đổi chiều",
+  "Nghệ thuật cắt bỏ thứ thừa",
+  "Không phải cơ hội nào cũng dành cho bạn",
+  "Thời gian đứng về phía ai?",
+  "Định vị trong thị trường chật chội",
+  "Câu hỏi đắt giá nhất",
+  "Khi niềm tin bị thử thách",
+  "Tư duy xác suất thay vì chắc chắn",
+  "Đằng sau một quyết định nhanh",
+  "Biên an toàn của người đọc sách",
+  "Đừng chạy theo tiêu đề giật gân",
+  "Xây nền trước khi dựng tháp",
+  "Sự thật nằm ở chi tiết nhỏ",
+  "Chuyển hóa thất bại thành dữ liệu",
+  "Quyền lực của sự kiên nhẫn",
+  "Tái cấu trúc sau biến cố",
+  "Hành trình dài không có đường tắt",
+  "Điều chưa biết",
+  "Khi đám đông bắt đầu ồn ào",
+  "Giá của sự đồng thuận",
+  "Nhìn ra ngoài khung cửa",
+  "Đừng nhầm bận rộn với tiến bộ",
+  "Kỷ luật trong những ngày lặng gió",
+  "Tín hiệu yếu trước cơn sóng",
+  "Học cách nói không đúng lúc",
+  "Bản đồ không có trên Google",
+  "Tài sản lớn nhất là sự tỉnh táo",
+  "Đọc lại những sai lầm cũ",
+  "Khoảng cách giữa biết và làm",
+  "Áp lực của kỳ vọng vay mượn",
+  "Giữ nhịp khi mọi thứ đổi chiều",
+  "Nghệ thuật cắt bỏ thứ thừa",
+  "Không phải cơ hội nào cũng dành cho bạn",
+  "Thời gian đứng về phía ai?",
+  "Định vị trong thị trường chật chội",
+  "Câu hỏi đắt giá nhất",
+  "Khi niềm tin bị thử thách",
+  "Tư duy xác suất thay vì chắc chắn",
+  "Đằng sau một quyết định nhanh",
+  "Biên an toàn của người đọc sách",
+  "Đừng chạy theo tiêu đề giật gân",
+  "Xây nền trước khi dựng tháp",
+  "Sự thật nằm ở chi tiết nhỏ",
+  "Chuyển hóa thất bại thành dữ liệu",
+  "Quyền lực của sự kiên nhẫn",
+  "Tái cấu trúc sau biến cố",
+  "Hành trình dài không có đường tắt",
+  "Điều chưa biết",
+  "Khi đám đông bắt đầu ồn ào",
+  "Giá của sự đồng thuận",
+  "Nhìn ra ngoài khung cửa",
+  "Đừng nhầm bận rộn với tiến bộ",
+  "Kỷ luật trong những ngày lặng gió",
+  "Tín hiệu yếu trước cơn sóng",
+  "Học cách nói không đúng lúc",
+  "Bản đồ không có trên Google",
+  "Tài sản lớn nhất là sự tỉnh táo",
+  "Đọc lại những sai lầm cũ",
+  "Khoảng cách giữa biết và làm",
+  "Áp lực của kỳ vọng vay mượn",
+  "Giữ nhịp khi mọi thứ đổi chiều",
+  "Nghệ thuật cắt bỏ thứ thừa",
+  "Không phải cơ hội nào cũng dành cho bạn",
+  "Thời gian đứng về phía ai?",
+  "Định vị trong thị trường chật chội",
+  "Câu hỏi đắt giá nhất",
+  "Khi niềm tin bị thử thách",
+  "Tư duy xác suất thay vì chắc chắn",
+  "Đằng sau một quyết định nhanh",
+  "Biên an toàn của người đọc sách",
+  "Đừng chạy theo tiêu đề giật gân",
+  "Xây nền trước khi dựng tháp",
+  "Sự thật nằm ở chi tiết nhỏ",
+  "Chuyển hóa thất bại thành dữ liệu",
+  "Quyền lực của sự kiên nhẫn",
+  "Tái cấu trúc sau biến cố",
+  "Hành trình dài không có đường tắt",
+  "Điều chưa biết",
+  "Khi đám đông bắt đầu ồn ào",
+  "Giá của sự đồng thuận",
+  "Nhìn ra ngoài khung cửa",
+  "Đừng nhầm bận rộn với tiến bộ",
+  "Kỷ luật trong những ngày lặng gió",
+  "Tín hiệu yếu trước cơn sóng",
+  "Học cách nói không đúng lúc",
+  "Bản đồ không có trên Google",
+  "Tài sản lớn nhất là sự tỉnh táo",
+  "Đọc lại những sai lầm cũ",
+  "Khoảng cách giữa biết và làm",
+  "Áp lực của kỳ vọng vay mượn",
+  "Giữ nhịp khi mọi thứ đổi chiều",
+  "Nghệ thuật cắt bỏ thứ thừa",
+  "Không phải cơ hội nào cũng dành cho bạn",
+  "Thời gian đứng về phía ai?",
+  "Định vị trong thị trường chật chội",
+  "Câu hỏi đắt giá nhất",
+  "Khi niềm tin bị thử thách",
+  "Tư duy xác suất thay vì chắc chắn",
+  "Đằng sau một quyết định nhanh",
+  "Biên an toàn của người đọc sách",
+  "Đừng chạy theo tiêu đề giật gân",
+  "Xây nền trước khi dựng tháp",
+  "Sự thật nằm ở chi tiết nhỏ",
+  "Chuyển hóa thất bại thành dữ liệu",
+  "Quyền lực của sự kiên nhẫn",
+  "Tái cấu trúc sau biến cố",
+  "Hành trình dài không có đường tắt"
+];
+
+const chapters = Array.from({ length: TOTAL_DEMO_CHAPTERS }, (_, i) => {
+  const num = i + 1;
+  const baseTitle = DEMO_TITLES[i % DEMO_TITLES.length];
+  const suffix = i >= DEMO_TITLES.length ? ` (Phần ${Math.floor(i / DEMO_TITLES.length) + 1})` : "";
+  const title = `Chương ${num}: ${baseTitle}${suffix}`;
+  return {
+    num,
+    title,
+    body: `${book.content}\n\n[${title}] — Đoạn văn bản xem trước để bạn kiểm tra bố cục 3 cột, phân trang và cỡ chữ A-/A+.`
+  };
+});
 
     function renderCommunity() {
       document.getElementById("tab-comments").textContent = `Bình luận (${reviews.length})`;
@@ -792,6 +931,7 @@
 
     syncHeader();
     renderHero();
+    renderTOC();
     renderReader();
     renderCommunity();
     renderShelves();
