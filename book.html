@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Chi tiết sách — Bến Nghé Books</title>
   <style>
     :root {
@@ -15,10 +15,18 @@
       --muted: #5C6B82;
     }
     *, *::before, *::after { box-sizing: border-box; }
-    body { margin: 0; background: var(--ivory); color: #162238; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow-x: hidden; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      max-width: 100%;
+      background: var(--ivory);
+      color: #162238;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      overflow-x: clip;
+    }
 
     /* Hero nền sách phóng to & làm mờ */
-    .book-hero { position: relative; overflow: hidden; background: var(--navy-dark); color: var(--ivory); }
+    .book-hero { position: relative; overflow: hidden; background: var(--navy-dark); color: var(--ivory); max-width: 100%; }
     .book-hero-bg {
       position: absolute; inset: -24px;
       background-size: cover; background-position: center;
@@ -36,27 +44,27 @@
       flex-shrink: 0;
     }
     .cover-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .book-hero-meta { min-width: 0; }
-    .book-title { margin: 0 0 6px; font-size: clamp(22px, 3vw, 34px); font-weight: 800; }
-    .book-author { margin: 0 0 12px; color: var(--gold); font-size: 15px; font-weight: 600; }
+    .book-hero-meta { min-width: 0; max-width: 100%; }
+    .book-title { margin: 0 0 6px; font-size: clamp(22px, 3vw, 34px); font-weight: 800; overflow-wrap: anywhere; }
+    .book-author { margin: 0 0 12px; color: var(--gold); font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
     .stats-row { display: flex; flex-wrap: wrap; gap: 14px; font-size: 14px; margin-bottom: 14px; }
     .tags-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
     .tag-pill { background: rgba(250,248,245,0.14); border: 1px solid rgba(250,248,245,0.28); padding: 4px 10px; border-radius: 999px; font-size: 12px; }
-    .book-desc { margin: 0 0 20px; max-width: 780px; line-height: 1.65; color: rgba(250,248,245,0.92); }
+    .book-desc { margin: 0 0 20px; max-width: 780px; line-height: 1.65; color: rgba(250,248,245,0.92); overflow-wrap: anywhere; }
     .cta-row { display: flex; gap: 12px; flex-wrap: wrap; }
     .btn-gold { background: var(--gold); color: var(--navy-dark); border: 0; border-radius: 10px; padding: 11px 18px; font-weight: 800; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
     .btn-outline { background: rgba(255,255,255,0.1); color: var(--ivory); border: 1px solid rgba(250,248,245,0.45); border-radius: 10px; padding: 11px 18px; font-weight: 700; cursor: pointer; }
     .btn-outline.active { background: #FFFFFF; color: var(--navy-dark); border-color: #FFFFFF; }
 
     /* Nội dung chính (khớp .main-wrap của index.html) */
-    .wrap { max-width: 1320px; margin: 36px auto 52px; padding: 0 32px; }
-    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 22px; margin-bottom: 28px; }
+    .wrap { max-width: 1320px; width: 100%; margin: 36px auto 52px; padding: 0 32px; }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 22px; margin-bottom: 28px; min-width: 0; max-width: 100%; }
     .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 2px solid var(--navy); }
-    .panel-title { margin: 0; font-size: 20px; font-weight: 800; color: var(--navy); }
+    .panel-title { margin: 0; font-size: 20px; font-weight: 800; color: var(--navy); overflow-wrap: anywhere; }
 
     /* Mục lục sách */
-    .toc-toolbar { display: flex; gap: 8px; flex-wrap: wrap; }
-    .tool-btn { border: 1px solid var(--border); background: var(--ivory); color: var(--navy-dark); border-radius: 8px; padding: 7px 12px; font-weight: 700; cursor: pointer; }
+    .toc-toolbar { display: flex; gap: 8px; flex-wrap: wrap; max-width: 100%; }
+    .tool-btn { border: 1px solid var(--border); background: var(--ivory); color: var(--navy-dark); border-radius: 8px; padding: 7px 12px; font-weight: 700; cursor: pointer; max-width: 100%; }
     .tool-btn:hover:not(:disabled) { background: var(--navy); color: var(--ivory); border-color: var(--navy); }
     .toc-meta { font-size: 13px; color: var(--muted); font-weight: 600; margin-top: 2px; }
     .toc-grid-3 {
@@ -64,18 +72,21 @@
       grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr) 1px minmax(0, 1fr);
       gap: 0 18px;
       align-items: start;
+      width: 100%;
+      max-width: 100%;
     }
     .toc-divider { background: var(--border); width: 1px; height: 100%; min-height: 240px; }
-    .toc-col { display: flex; flex-direction: column; }
+    .toc-col { display: flex; flex-direction: column; min-width: 0; max-width: 100%; }
     .toc-item {
       display: flex; align-items: baseline; gap: 8px;
       padding: 9px 8px; border-bottom: 1px solid #F1ECE4;
       text-decoration: none; text-align: left; cursor: pointer; color: #162238; font-size: 14px; border-radius: 6px;
+      min-width: 0; max-width: 100%;
     }
     .toc-item:last-child { border-bottom: 0; }
     .toc-item:hover { background: var(--ivory); color: var(--navy); }
     .toc-num { color: var(--navy); font-weight: 700; flex-shrink: 0; }
-    .toc-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .toc-title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
     .toc-pager {
       display: flex; align-items: center; justify-content: center; gap: 14px;
@@ -91,13 +102,22 @@
     .pager-info { font-size: 13.5px; font-weight: 700; color: var(--navy-dark); }
 
     @media (max-width: 900px) {
-      .toc-grid-3 { grid-template-columns: 1fr; gap: 0; }
+      .toc-grid-3 { grid-template-columns: minmax(0, 1fr); gap: 0; }
       .toc-divider { display: none; }
+      .toc-item { padding: 10px 6px; align-items: flex-start; }
+      .toc-title {
+        white-space: normal;
+        overflow: visible;
+        text-overflow: clip;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        line-height: 1.42;
+      }
     }
 
     /* Cụm Tabs Cộng đồng đọc giả */
-    .community-heading { margin: 0 0 14px; font-size: 22px; font-weight: 800; color: var(--navy-dark); }
-    .tab-bar { display: flex; gap: 24px; flex-wrap: wrap; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+    .community-heading { margin: 0 0 14px; font-size: 22px; font-weight: 800; color: var(--navy-dark); overflow-wrap: anywhere; }
+    .tab-bar { display: flex; gap: 20px; flex-wrap: wrap; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
     .tab-btn {
       position: relative; background: transparent; border: 0; padding: 10px 2px 12px;
       font-size: 15px; font-weight: 700; color: var(--muted); cursor: pointer;
@@ -143,7 +163,7 @@
       background: var(--ivory); border: 1px dashed var(--border); border-radius: 12px;
     }
     .empty-icon { font-size: 36px; margin-bottom: 8px; }
-    .item-card { border: 1px solid #E9E4DA; background: var(--ivory); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; }
+    .item-card { border: 1px solid #E9E4DA; background: var(--ivory); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; overflow-wrap: anywhere; }
     .item-meta { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
     .star-badge { color: #D49B1A; font-weight: 700; }
     .qa-answer { margin-top: 10px; padding: 10px 12px; border-left: 3px solid var(--navy); background: #FFFFFF; border-radius: 6px; font-size: 13px; }
@@ -222,12 +242,12 @@
       text-decoration: none; white-space: nowrap; padding: 4px 2px;
     }
     .shelf-more:hover { text-decoration: underline; }
-    .shelf-wrap { position: relative; }
+    .shelf-wrap { position: relative; min-width: 0; }
     .shelf-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 18px; }
 
     .mini-card {
       background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-      overflow: hidden; text-decoration: none; color: inherit;
+      overflow: hidden; text-decoration: none; color: inherit; min-width: 0;
       display: flex; flex-direction: column; transition: transform 0.16s ease, box-shadow 0.16s ease;
     }
     .mini-card:hover { transform: translateY(-3px); box-shadow: 0 12px 24px rgba(27, 70, 134, 0.12); }
@@ -251,14 +271,14 @@
     .mini-cover-center { padding: 0 4px; }
     .mini-brand { font-size: 13px; font-weight: 800; letter-spacing: 1.5px; color: #FFFFFF; }
     .mini-line { width: 34px; height: 1px; background: rgba(255,255,255,0.45); margin: 8px auto; }
-    .mini-cover-title { font-size: 11px; line-height: 1.35; opacity: 0.92; }
+    .mini-cover-title { font-size: 11px; line-height: 1.35; opacity: 0.92; overflow-wrap: anywhere; }
 
-    .mini-body { padding: 12px; display: flex; flex-direction: column; flex: 1; }
-    .mini-title { margin: 0 0 4px; font-size: 14px; font-weight: 700; color: #111827; line-height: 1.35; }
-    .mini-author { margin: 0 0 12px; font-size: 12px; color: var(--muted); }
+    .mini-body { padding: 12px; display: flex; flex-direction: column; flex: 1; min-width: 0; }
+    .mini-title { margin: 0 0 4px; font-size: 14px; font-weight: 700; color: #111827; line-height: 1.35; overflow-wrap: anywhere; }
+    .mini-author { margin: 0 0 12px; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
     .mini-foot {
       margin-top: auto; padding-top: 8px; border-top: 1px solid #F1ECE4;
-      display: flex; justify-content: space-between; align-items: center;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
       font-size: 12px; color: var(--muted);
     }
     .mini-rating { color: #D97706; font-weight: 700; }
@@ -281,16 +301,17 @@
       .shelf-arrow.next { right: 6px; }
     }
     @media (max-width: 960px) {
-      .wrap { padding: 0 16px; }
-      .book-hero-inner { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; padding: 24px 16px; gap: 18px; }
+      .wrap { margin: 20px auto 36px; padding: 0 14px; }
+      .panel { padding: 16px 14px; border-radius: 12px; margin-bottom: 18px; }
+      .book-hero-inner { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; padding: 22px 14px; gap: 16px; }
       .cover-box { width: 156px; max-width: 44vw; border-radius: 10px; }
       .stats-row, .tags-row, .cta-row { justify-content: center; }
-      .rating-summary-box { grid-template-columns: 1fr; text-align: center; }
+      .rating-summary-box { grid-template-columns: minmax(0, 1fr); text-align: center; padding: 16px; }
+      .tab-bar { gap: 14px; }
+      .tab-btn { font-size: 14px; }
       .shelf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
       .mini-cover { height: 185px; }
-      .shelf-arrow { top: 76px; }
-      .shelf-arrow.prev { left: 4px; }
-      .shelf-arrow.next { right: 4px; }
+      .shelf-arrow { display: none; }
     }
   </style>
 </head>
@@ -525,7 +546,6 @@
   <script src="footer.js"></script>
 
   <script>
-    // Cấu hình kệ đồng bộ với index.html
     const SHELF_CONFIG = {
       popular: { slug: "doc-nhieu", subtitle: "Cố định trên đầu · Xếp hạng theo cấu hình Admin", all: true, sort: "views_desc", limit: 20 },
       recommended: { slug: "de-xuat", subtitle: "Tuyển chọn bởi Ban biên tập Bến Nghé Books", category: "Đề Xuất", sort: "manual", limit: 18 }
@@ -847,7 +867,7 @@
       return `
         <a class="mini-card" href="book.html?id=${encodeURIComponent(b.id)}">
           <div class="mini-cover ${hasImg ? "has-img" : ""}" style="${bgStyle}">
-            <div class="mini-cover-top"><span class="${badgeCls}">${tag}</span></div>
+            <div class="mini-cover-top">${tag ? `<span class="${badgeCls}">${tag}</span>` : ""}</div>
             <div class="mini-cover-center">
               <div class="mini-brand">BẾN NGHÉ</div>
               <div class="mini-line"></div>
