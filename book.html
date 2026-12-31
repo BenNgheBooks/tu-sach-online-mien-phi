@@ -15,13 +15,7 @@
       --muted: #5C6B82;
     }
     *, *::before, *::after { box-sizing: border-box; }
-    body { margin: 0; background: var(--ivory); color: #162238; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-
-    /* Menu gọn đồng bộ */
-    .menu-bar { position: sticky; top: 0; z-index: 40; background: var(--navy); color: var(--ivory); }
-    .menu-inner { max-width: 1320px; margin: 0 auto; padding: 12px 32px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-    .menu-inner a, .menu-btn { color: var(--ivory); text-decoration: none; font-size: 14px; font-weight: 600; background: transparent; border: 1px solid rgba(250,248,245,0.35); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
-    .menu-links { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    body { margin: 0; background: var(--ivory); color: #162238; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow-x: hidden; }
 
     /* Hero nền sách phóng to & làm mờ */
     .book-hero { position: relative; overflow: hidden; background: var(--navy-dark); color: var(--ivory); }
@@ -30,17 +24,20 @@
       background-size: cover; background-position: center;
       filter: blur(26px) saturate(1.15);
       transform: scale(1.14);
-      opacity: 0.48;
+      opacity: 0.42;
+      pointer-events: none;
     }
-    .book-hero-overlay { position: relative; z-index: 2; background: linear-gradient(180deg, rgba(19,51,99,0.55), rgba(19,51,99,0.88)); }
-    .book-hero-inner { max-width: 1320px; margin: 0 auto; padding: 36px 32px; display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 28px; align-items: start; }
+    .book-hero-overlay { position: relative; z-index: 2; background: linear-gradient(180deg, rgba(19,51,99,0.58), rgba(19,51,99,0.92)); }
+    .book-hero-inner { max-width: 1120px; margin: 0 auto; padding: 32px 24px; display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 28px; align-items: center; }
     .cover-box {
-      width: 100%; aspect-ratio: 3 / 4; border-radius: 12px; overflow: hidden;
+      width: 240px; max-width: 100%; aspect-ratio: 2 / 3; border-radius: 12px; overflow: hidden;
       border: 2px solid rgba(235,211,153,0.55); box-shadow: 0 20px 40px rgba(0,0,0,0.35);
       background: linear-gradient(160deg, var(--navy), #0F172A); display: flex; align-items: center; justify-content: center; text-align: center; padding: 14px;
+      flex-shrink: 0;
     }
     .cover-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .book-title { margin: 0 0 6px; font-size: clamp(24px, 3vw, 36px); font-weight: 800; }
+    .book-hero-meta { min-width: 0; }
+    .book-title { margin: 0 0 6px; font-size: clamp(22px, 3vw, 34px); font-weight: 800; }
     .book-author { margin: 0 0 12px; color: var(--gold); font-size: 15px; font-weight: 600; }
     .stats-row { display: flex; flex-wrap: wrap; gap: 14px; font-size: 14px; margin-bottom: 14px; }
     .tags-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
@@ -52,7 +49,7 @@
     .btn-outline.active { background: #FFFFFF; color: var(--navy-dark); border-color: #FFFFFF; }
 
     /* Nội dung chính */
-    .wrap { max-width: 1320px; margin: 28px auto; padding: 0 32px; }
+    .wrap { max-width: 1320px; margin: 28px auto; padding: 0 24px; }
     .panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 22px; margin-bottom: 28px; }
     .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 2px solid var(--navy); }
     .panel-title { margin: 0; font-size: 20px; font-weight: 800; color: var(--navy); }
@@ -80,7 +77,10 @@
     .mini-body { padding: 10px; font-size: 13px; font-weight: 700; }
 
     @media (max-width: 960px) {
-      .book-hero-inner, .two-col { grid-template-columns: 1fr; }
+      .book-hero-inner { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; padding: 24px 16px; gap: 18px; }
+      .cover-box { width: 156px; max-width: 44vw; border-radius: 10px; }
+      .stats-row, .tags-row, .cta-row { justify-content: center; }
+      .two-col { grid-template-columns: 1fr; }
       .shelf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
   </style>
@@ -93,7 +93,7 @@
     <div class="book-hero-overlay">
       <div class="book-hero-inner">
         <div class="cover-box" id="cover-box">BẾN NGHÉ</div>
-        <div>
+        <div class="book-hero-meta">
           <h1 class="book-title" id="book-title">Đang tải...</h1>
           <div class="book-author" id="book-author"></div>
           <div class="stats-row" id="book-stats"></div>
@@ -181,9 +181,8 @@
     let fontSize = 17;
 
     function syncHeader() {
-      document.getElementById("auth-btn").textContent = user ? user.name : "Đăng nhập";
-      const unread = user ? qas.filter((q) => q.userId === user.id && q.answer && q.isNewForUser).length : 0;
-      document.getElementById("notif-btn").textContent = `Thông báo (${unread})`;
+      const authBtn = document.getElementById("login-btn");
+      if (authBtn) authBtn.textContent = user ? user.name : "Đăng nhập";
     }
 
     function requireLogin(actionText) {
@@ -305,28 +304,6 @@
       e.target.reset();
       renderQA();
       syncHeader();
-    });
-
-    document.getElementById("notif-btn").addEventListener("click", () => {
-      if (!user) return alert("Đăng nhập để xem thông báo câu trả lời Q&A.");
-      const mine = qas.filter((q) => q.userId === user.id && q.answer);
-      qas.forEach((q) => { if (q.userId === user.id) q.isNewForUser = false; });
-      localStorage.setItem(stateKey("qa"), JSON.stringify(qas));
-      syncHeader();
-      alert(mine.length ? mine.map((m) => `Admin đã trả lời: "${m.answer}"`).join("\n\n") : "Chưa có câu trả lời mới.");
-    });
-
-    document.getElementById("auth-btn").addEventListener("click", () => {
-      if (user) {
-        if (confirm("Đăng xuất tài khoản hiện tại?")) {
-          user = null;
-          localStorage.removeItem("bn_demo_user");
-          syncHeader();
-          renderFavBtn();
-        }
-      } else {
-        requireLogin("đăng nhập");
-      }
     });
 
     document.getElementById("font-minus").addEventListener("click", () => {
