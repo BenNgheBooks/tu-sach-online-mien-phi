@@ -2,956 +2,1111 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Đọc sách — Bến Nghé Books</title>
   <style>
     :root {
       --navy: #1B4686;
       --navy-dark: #133363;
-      --ivory: #FAF8F5;
-      --reader-bg: #FAF8F5;
-      --reader-fg: #162238;
-      --reader-border: #E6E1D8;
-      --reader-font-size: 18px;
-      --reader-scale: 1;
+      --bg: #FAF8F5;
+      --paper: #FFFFFF;
+      --text: #162238;
       --muted: #5C6B82;
+      --border: #E6E1D8;
+      --gold: #EBD399;
+      --reader-font: 18px;
+    }
+    body.theme-sepia {
+      --bg: #F2E8D5;
+      --paper: #FBF4E6;
+      --text: #3B2F21;
+      --muted: #6E5B45;
+      --border: #E0D0B4;
+    }
+    body.theme-dark {
+      --bg: #0F172A;
+      --paper: #162033;
+      --text: #E2E8F0;
+      --muted: #94A3B8;
+      --border: #26344C;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
     html, body {
       margin: 0;
       padding: 0;
-      background: var(--reader-bg);
-      color: var(--reader-fg);
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       overflow-x: hidden;
     }
 
-    /* Header đọc sách */
-    .reader-bar {
+    /* Thanh header đọc sách */
+    .reader-topbar {
       position: sticky;
       top: 0;
-      z-index: 50;
-      background: var(--navy);
-      color: var(--ivory);
-      border-bottom: 1px solid rgba(250, 248, 245, 0.16);
-    }
-    .reader-bar-inner {
-      max-width: 1360px;
-      margin: 0 auto;
-      padding: 10px 20px;
-      display: grid;
-      grid-template-columns: auto minmax(0, 1fr) auto;
-      align-items: center;
-      gap: 14px;
-    }
-    .back-btn {
-      color: var(--ivory);
-      text-decoration: none;
-      font-size: 14px;
-      font-weight: 600;
-      padding: 7px 12px;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(250, 248, 245, 0.25);
-      white-space: nowrap;
-    }
-    .back-btn:hover { background: rgba(255, 255, 255, 0.2); }
-
-    .reader-meta { text-align: center; min-width: 0; }
-    .reader-book-title {
-      margin: 0;
-      font-size: 15px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .reader-book-author {
-      margin: 2px 0 0;
-      font-size: 12px;
-      color: rgba(250, 248, 245, 0.78);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .reader-actions {
+      z-index: 40;
+      background: var(--navy-dark);
+      color: #FAF8F5;
+      padding: 10px 16px;
       display: flex;
       align-items: center;
-      gap: 6px;
-      flex-wrap: nowrap;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.18);
     }
-    .icon-btn {
-      position: relative;
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .back-btn {
       width: 38px;
       height: 38px;
-      border-radius: 9px;
-      border: 1px solid rgba(250, 248, 245, 0.25);
-      background: rgba(255, 255, 255, 0.1);
-      color: var(--ivory);
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.28);
+      background: rgba(255,255,255,0.08);
+      color: #FFFFFF;
+      text-decoration: none;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      cursor: pointer;
-      font-size: 16px;
+      font-size: 18px;
+      flex-shrink: 0;
     }
-    .icon-btn:hover { background: rgba(255, 255, 255, 0.2); }
-    .icon-btn.active { background: #EBD399; color: var(--navy-dark); border-color: #EBD399; font-weight: 700; }
-    .notif-dot {
-      position: absolute;
-      top: 5px;
-      right: 5px;
-      width: 8px;
-      height: 8px;
-      border-radius: 999px;
-      background: #EF4444;
-      display: none;
+    .back-btn:hover { background: rgba(255,255,255,0.18); }
+    .topbar-meta { min-width: 0; }
+    .topbar-title {
+      font-size: 15px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .notif-dot.show { display: block; }
-
-    /* Khung nội dung */
-    .reader-shell {
-      max-width: 920px;
-      margin: 28px auto 72px;
-      padding: 0 20px;
-      transform: scale(var(--reader-scale));
-      transform-origin: top center;
-    }
-    .chapter-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      padding-bottom: 14px;
-      margin-bottom: 22px;
-      border-bottom: 1px solid var(--reader-border);
-    }
-    .chapter-title { margin: 0; font-size: 24px; font-weight: 800; }
-    .bookmark-pill {
+    .topbar-sub {
       font-size: 12px;
-      font-weight: 600;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: rgba(27, 70, 134, 0.12);
-      color: var(--navy);
+      color: var(--gold);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .reader-content {
-      font-size: var(--reader-font-size);
-      line-height: 1.85;
-    }
-    .reader-content p {
-      margin: 0 0 18px;
-      position: relative;
-    }
-
-    /* Tô màu / định dạng khi bôi đen */
-    mark.hl-cyan { background: #A5F3FC; color: #0F172A; padding: 1px 2px; border-radius: 3px; }
-    mark.hl-pink { background: #FBCFE8; color: #0F172A; padding: 1px 2px; border-radius: 3px; }
-    mark.hl-green { background: #BBF7D0; color: #0F172A; padding: 1px 2px; border-radius: 3px; }
-    mark.hl-yellow { background: #FEF08A; color: #0F172A; padding: 1px 2px; border-radius: 3px; }
-    span.hl-underline { text-decoration: underline; text-decoration-color: #EF4444; text-decoration-thickness: 2px; }
-    span.hl-strike { text-decoration: line-through; opacity: 0.8; }
-
-    /* Note & Bình luận gắn ngay dưới đoạn */
-    .inline-note-box {
-      margin: 8px 0 18px;
-      padding: 10px 14px;
-      border-left: 3px solid var(--navy);
-      background: rgba(27, 70, 134, 0.07);
-      border-radius: 0 8px 8px 0;
-      font-size: 14px;
-      line-height: 1.5;
-    }
-    .inline-note-head { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
-    .inline-note-del { background: transparent; border: 0; color: #B91C1C; cursor: pointer; font-size: 12px; font-weight: 600; }
-
-    .inline-comment-box {
-      margin: 8px 0 18px;
-      padding: 10px 14px;
-      border: 1px solid var(--reader-border);
-      background: rgba(255, 255, 255, 0.82);
-      color: #162238;
-      border-radius: 8px;
-      font-size: 13px;
-    }
-    .admin-reply {
-      margin-top: 8px;
-      padding: 8px 10px;
-      border-radius: 6px;
-      background: #EEF2FF;
-      color: #1E3A8A;
-      font-size: 13px;
-    }
-
-    /* Chế độ lật trang */
-    .reader-content.paged-mode {
+    .topbar-actions {
       display: flex;
-      gap: 28px;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      padding-bottom: 12px;
-    }
-    .reader-content.paged-mode .page-chunk {
-      flex: 0 0 100%;
-      scroll-snap-align: start;
-      padding: 20px;
-      border: 1px solid var(--reader-border);
-      border-radius: 12px;
-    }
-
-    .chapter-nav {
-      margin-top: 32px;
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .nav-btn {
-      padding: 10px 16px;
-      border-radius: 9px;
-      border: 1px solid var(--reader-border);
-      background: #FFFFFF;
-      color: #162238;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .nav-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-
-    /* Toolbar nổi khi tô đen (giống hình 2) */
-    .sel-toolbar {
-      position: fixed;
-      z-index: 80;
-      display: none;
       align-items: center;
       gap: 8px;
-      padding: 8px 12px;
-      border-radius: 12px;
-      background: #6B6B6B;
-      color: #FFFFFF;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
-      font-size: 12px;
+      flex-shrink: 0;
     }
-    .sel-toolbar.open { display: flex; }
-    .sel-action {
-      background: transparent;
-      border: 0;
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.28);
+      background: rgba(255,255,255,0.08);
       color: #FFFFFF;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .icon-btn:hover { background: rgba(255,255,255,0.2); }
+    .icon-btn.active {
+      background: #FFFFFF;
+      color: #DC2626;
+      border-color: #FFFFFF;
+    }
+    .icon-btn.bookmarked {
+      background: var(--gold);
+      color: var(--navy-dark);
+      border-color: var(--gold);
+    }
+
+    /* Vùng đọc chính */
+    .reader-shell {
+      position: relative;
+      max-width: 900px;
+      margin: 24px auto 64px;
+      padding: 0 18px;
+    }
+    .paper-card {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 36px 42px;
+      min-height: 62vh;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+      position: relative;
+    }
+    .chapter-heading {
+      margin: 0 0 8px;
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+    body.theme-dark .chapter-heading { color: var(--gold); }
+    .chapter-subline {
+      font-size: 13px;
+      color: var(--muted);
+      padding-bottom: 16px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .chapter-content {
+      font-size: var(--reader-font);
+      line-height: 1.85;
+      color: var(--text);
+    }
+    .chapter-content p {
+      margin: 0 0 18px;
+      text-align: justify;
+    }
+
+    /* Mũi tên chuyển trang / chương bên ngoài */
+    .nav-arrow {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 25;
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--paper);
+      color: var(--navy);
+      font-size: 22px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.14);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .nav-arrow:hover:not(:disabled) {
+      background: var(--navy);
+      color: #FFFFFF;
+    }
+    .nav-arrow:disabled { opacity: 0.3; cursor: not-allowed; }
+    .nav-arrow.prev { left: 16px; }
+    .nav-arrow.next { right: 16px; }
+
+    /* Trang ngắt quãng giữa các chương */
+    .interstitial-card {
+      margin-top: 28px;
+      background: rgba(100, 116, 139, 0.14);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px dashed rgba(100, 116, 139, 0.45);
+      border-radius: 16px;
+      padding: 28px 24px;
+      text-align: center;
+      color: var(--text);
+    }
+    body.theme-dark .interstitial-card {
+      background: rgba(148, 163, 184, 0.14);
+    }
+    .inter-book {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 2px;
-      cursor: pointer;
-      padding: 2px 6px;
-      font-size: 11px;
-      font-weight: 600;
+      gap: 10px;
+      margin-bottom: 22px;
     }
-    .sel-action:hover { color: #FDE68A; }
-    .color-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 22px);
-      gap: 4px;
+    .inter-cover {
+      width: 112px;
+      aspect-ratio: 2 / 3;
+      border-radius: 10px;
+      overflow: hidden;
+      background: linear-gradient(160deg, var(--navy), #0F172A);
+      color: #FFFFFF;
+      display: flex;
       align-items: center;
+      justify-content: center;
+      padding: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 12px 24px rgba(0,0,0,0.2);
     }
-    .swatch {
-      width: 22px;
-      height: 22px;
-      border-radius: 5px;
-      border: 2px solid transparent;
-      cursor: pointer;
-      padding: 0;
-      font-size: 10px;
+    .inter-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .inter-title { margin: 0; font-size: 19px; font-weight: 800; }
+    .inter-author { font-size: 13.5px; color: var(--muted); font-weight: 600; }
+    .inter-next-hint {
+      margin: 6px 0 0;
+      font-size: 13px;
+      color: var(--navy);
       font-weight: 700;
     }
-    .swatch.cyan { background: #A5F3FC; }
-    .swatch.pink { background: #FBCFE8; }
-    .swatch.green { background: #BBF7D0; }
-    .swatch.yellow { background: #FEF08A; border-color: #FFFFFF; }
-    .swatch.underline { background: #FFFFFF; color: #EF4444; border-bottom: 3px solid #EF4444; }
-    .swatch.strike { background: #FFFFFF; color: #111827; text-decoration: line-through; }
+    body.theme-dark .inter-next-hint { color: var(--gold); }
 
-    /* Drawer bên phải */
-    .drawer-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 70;
-      background: rgba(11, 24, 46, 0.45);
-      display: none;
-      justify-content: flex-end;
-    }
-    .drawer-backdrop.open { display: flex; }
-    .drawer-panel {
-      width: 100%;
-      max-width: 400px;
-      height: 100%;
-      background: #FFFFFF;
-      color: #162238;
-      padding: 20px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .drawer-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #E6E1D8; padding-bottom: 10px; }
-    .drawer-head h3 { margin: 0; font-size: 17px; color: var(--navy); }
-    .close-x { background: #F1F5F9; border: 0; border-radius: 8px; padding: 6px 10px; cursor: pointer; font-weight: 700; }
-
-    .toc-item {
-      width: 100%;
-      text-align: left;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid #E6E1D8;
-      background: #FAF8F5;
-      color: #162238;
-      cursor: pointer;
+    .inter-suggest-title {
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 800;
+      margin: 0 0 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
     }
-    .toc-item.active { background: var(--navy); color: #FFFFFF; border-color: var(--navy); }
-
-    .setting-row { display: flex; flex-direction: column; gap: 8px; }
-    .setting-label { font-size: 13px; font-weight: 700; color: var(--navy); }
-    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
-    .chip-btn {
-      padding: 7px 12px;
-      border-radius: 8px;
-      border: 1px solid #CBD5E1;
-      background: #FFFFFF;
-      color: #162238;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
+    .inter-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      text-align: left;
     }
-    .chip-btn.active { background: var(--navy); color: #FFFFFF; border-color: var(--navy); }
-
-    .comment-card {
-      padding: 12px;
-      border: 1px solid #E6E1D8;
+    .inter-mini {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      background: var(--paper);
+      border: 1px solid var(--border);
       border-radius: 10px;
-      background: #FAF8F5;
-      font-size: 13px;
+      padding: 10px;
+      text-decoration: none;
+      color: var(--text);
     }
-    .comment-quote { font-style: italic; color: #475569; margin-bottom: 6px; }
-    textarea, input[type="text"] {
-      width: 100%;
-      padding: 9px 11px;
-      border-radius: 8px;
-      border: 1px solid #CBD5E1;
-      font-size: 13px;
-      font-family: inherit;
+    .inter-mini:hover { border-color: var(--navy); transform: translateY(-1px); }
+    .inter-mini-cov {
+      width: 46px;
+      height: 66px;
+      border-radius: 6px;
+      flex-shrink: 0;
+      background: var(--navy);
+      background-size: cover;
+      background-position: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      font-size: 9px;
+      font-weight: 800;
+      text-align: center;
+      padding: 2px;
+    }
+    .inter-mini-info { min-width: 0; }
+    .inter-mini-title { font-size: 13px; font-weight: 700; line-height: 1.3; margin-bottom: 3px; }
+    .inter-mini-author { font-size: 11.5px; color: var(--muted); }
+
+    .inter-actions {
+      margin-top: 20px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
     .btn-primary {
       background: var(--navy);
       color: #FFFFFF;
       border: 0;
-      border-radius: 8px;
-      padding: 9px 14px;
-      font-weight: 600;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-weight: 700;
       cursor: pointer;
+      font-size: 14px;
+    }
+    .btn-primary:hover { background: var(--navy-dark); }
+    .btn-soft {
+      background: var(--paper);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 14px;
     }
 
-    @media (max-width: 720px) {
-      .reader-bar-inner { grid-template-columns: auto minmax(0, 1fr); }
-      .reader-actions { grid-column: 1 / -1; justify-content: space-between; }
+    /* Drawer Mục lục / Cài đặt / Bình luận */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 23, 42, 0.55);
+      display: none;
+      z-index: 60;
+      justify-content: flex-end;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer {
+      width: 100%;
+      max-width: 360px;
+      height: 100%;
+      background: var(--paper);
+      color: var(--text);
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: -8px 0 30px rgba(0,0,0,0.22);
+    }
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .drawer-title { margin: 0; font-size: 18px; font-weight: 800; color: var(--navy); }
+    body.theme-dark .drawer-title { color: var(--gold); }
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 0;
+      background: rgba(100,116,139,0.16);
+      color: var(--text);
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .setting-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 8px;
+    }
+    body.theme-dark .setting-group label { color: var(--gold); }
+    .seg-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .seg-btn {
+      flex: 1 1 auto;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: var(--navy);
+      color: #FFFFFF;
+      border-color: var(--navy);
+    }
+
+    .toc-list { display: flex; flex-direction: column; gap: 4px; }
+    .toc-link {
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .toc-link:hover { background: rgba(27,70,134,0.1); }
+    .toc-link.active {
+      background: var(--navy);
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+
+    .comment-form { display: flex; flex-direction: column; gap: 8px; }
+    .comment-form textarea {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+    }
+    .comment-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: var(--bg);
+      font-size: 13.5px;
+    }
+    .comment-meta { font-size: 11.5px; color: var(--muted); margin-bottom: 4px; }
+
+    /* Modal Đăng nhập / Đăng ký */
+    .auth-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 23, 42, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .auth-backdrop.open { display: flex; }
+    .auth-modal {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      background: #FFFFFF;
+      color: #162238;
+      border-radius: 18px;
+      padding: 26px 24px 20px;
+      box-shadow: 0 24px 55px rgba(9, 20, 38, 0.4);
+    }
+    .auth-title { margin: 0 0 6px; text-align: center; font-size: 22px; font-weight: 800; color: var(--navy-dark); }
+    .auth-subtitle { margin: 0 0 18px; text-align: center; font-size: 13.5px; color: #5C6B82; }
+    .auth-field { margin-bottom: 11px; }
+    .auth-modal input[type="text"],
+    .auth-modal input[type="password"] {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid #CBD5E1;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+    .auth-submit {
+      width: 100%;
+      padding: 11px 16px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--navy);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+    .auth-footer {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 13.5px;
+      color: #334155;
+    }
+    .auth-link {
+      background: transparent;
+      border: 0;
+      color: var(--navy);
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    @media (max-width: 980px) {
+      .nav-arrow.prev { left: 6px; width: 38px; height: 38px; }
+      .nav-arrow.next { right: 6px; width: 38px; height: 38px; }
+    }
+    @media (max-width: 680px) {
+      .paper-card { padding: 22px 18px; }
+      .inter-grid { grid-template-columns: 1fr; }
+      .topbar-title { max-width: 130px; }
     }
   </style>
 </head>
 <body>
-  <header class="reader-bar">
-    <div class="reader-bar-inner">
-      <a class="back-btn" id="back-link" href="book.html?id=1">← Quay về</a>
-      <div class="reader-meta">
-        <h1 class="reader-book-title" id="book-title">Đang tải...</h1>
-        <p class="reader-book-author" id="book-author"></p>
+  <header class="reader-topbar">
+    <div class="topbar-left">
+      <a class="back-btn" id="back-link" href="book.html?id=1" title="Quay lại trang sách">&#8592;</a>
+      <div class="topbar-meta">
+        <div class="topbar-title" id="book-title">Đang tải...</div>
+        <div class="topbar-sub" id="book-author"></div>
       </div>
-      <div class="reader-actions">
-        <button type="button" class="icon-btn" id="btn-toc" title="Mục lục">☰</button>
-        <button type="button" class="icon-btn" id="btn-bookmark" title="Đánh dấu trang đã đọc">🔖</button>
-        <button type="button" class="icon-btn" id="btn-comments" title="Bình luận sách/chương">
-          💬<span class="notif-dot" id="comment-notif"></span>
-        </button>
-        <button type="button" class="icon-btn" id="btn-settings" title="Cài đặt đọc & Yêu thích">⚙</button>
-      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button type="button" class="icon-btn" id="btn-toc" title="Mục lục">&#9776;</button>
+      <button type="button" class="icon-btn" id="btn-favorite" title="Yêu thích">♡</button>
+      <button type="button" class="icon-btn" id="btn-bookmark" title="Đánh dấu trang">🔖</button>
+      <button type="button" class="icon-btn" id="btn-comments" title="Bình luận">💬</button>
+      <button type="button" class="icon-btn" id="btn-fullscreen" title="Đọc toàn màn hình">⛶</button>
+      <button type="button" class="icon-btn" id="btn-settings" title="Cài đặt">⚙</button>
     </div>
   </header>
 
-  <main class="reader-shell">
-    <div class="chapter-head">
-      <h2 class="chapter-title" id="chapter-title"></h2>
-      <span class="bookmark-pill" id="bookmark-status">Chưa đánh dấu</span>
-    </div>
-    <article class="reader-content" id="reader-content"></article>
-    <div class="chapter-nav">
-      <button type="button" class="nav-btn" id="prev-chapter">← Chương trước</button>
-      <button type="button" class="nav-btn" id="next-chapter">Chương sau →</button>
-    </div>
+  <button type="button" class="nav-arrow prev" id="btn-prev" aria-label="Trang / Chương trước">&#8249;</button>
+  <button type="button" class="nav-arrow next" id="btn-next" aria-label="Trang / Chương tiếp theo">&#8250;</button>
+
+  <main class="reader-shell" id="reader-shell">
+    <article class="paper-card" id="reader-stage"></article>
+    <div id="scroll-interstitial-slot"></div>
   </main>
 
-  <div class="sel-toolbar" id="sel-toolbar" role="toolbar">
-    <button type="button" class="sel-action" id="act-note"><span>📝</span><span>Note</span></button>
-    <button type="button" class="sel-action" id="act-comment"><span>💬</span><span>Bình luận</span></button>
-    <div class="color-grid">
-      <button type="button" class="swatch cyan" data-hl="hl-cyan" title="Xanh ngọc"></button>
-      <button type="button" class="swatch pink" data-hl="hl-pink" title="Hồng"></button>
-      <button type="button" class="swatch green" data-hl="hl-green" title="Xanh lá"></button>
-      <button type="button" class="swatch yellow" data-hl="hl-yellow" title="Vàng"></button>
-      <button type="button" class="swatch underline" data-hl="hl-underline" title="Gạch chân">_</button>
-      <button type="button" class="swatch strike" data-hl="hl-strike" title="Gạch ngang">abc</button>
-    </div>
-    <button type="button" class="sel-action" id="act-delete"><span>🗑</span><span>Delete</span></button>
-  </div>
-
-  <div class="drawer-backdrop" id="drawer-toc">
-    <div class="drawer-panel">
+  <!-- Drawer Mục lục -->
+  <div class="drawer-backdrop" id="toc-drawer">
+    <div class="drawer">
       <div class="drawer-head">
-        <h3>Mục lục</h3>
-        <button type="button" class="close-x" data-close="drawer-toc">✕</button>
+        <h3 class="drawer-title">Mục lục chương</h3>
+        <button type="button" class="close-btn" data-close="toc-drawer">&times;</button>
       </div>
-      <div id="toc-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <div class="toc-list" id="toc-list"></div>
     </div>
   </div>
 
-  <div class="drawer-backdrop" id="drawer-comments">
-    <div class="drawer-panel">
+  <!-- Drawer Cài đặt -->
+  <div class="drawer-backdrop" id="settings-drawer">
+    <div class="drawer">
       <div class="drawer-head">
-        <h3>Bình luận (Độc giả & Admin)</h3>
-        <button type="button" class="close-x" data-close="drawer-comments">✕</button>
+        <h3 class="drawer-title">Cài đặt đọc sách</h3>
+        <button type="button" class="close-btn" data-close="settings-drawer">&times;</button>
       </div>
-      <p style="margin:0;font-size:12px;color:#5C6B82;">Chỉ bạn và Admin thấy. Đồng bộ với trang cá nhân. Độc giả không có quyền xóa bình luận.</p>
-      <form id="chapter-comment-form" style="display:flex;flex-direction:column;gap:8px;">
-        <textarea id="chapter-comment-input" rows="3" placeholder="Viết bình luận hoặc câu hỏi cho Admin..." required></textarea>
+
+      <div class="setting-group">
+        <label>Chế độ đọc</label>
+        <div class="seg-row">
+          <button type="button" class="seg-btn" data-mode="scroll">Cuộn dọc trang</button>
+          <button type="button" class="seg-btn" data-mode="flip">Lật trang</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <label>Màu nền</label>
+        <div class="seg-row">
+          <button type="button" class="seg-btn" data-theme="ivory">Sáng</button>
+          <button type="button" class="seg-btn" data-theme="sepia">Giấy cũ</button>
+          <button type="button" class="seg-btn" data-theme="dark">Ban đêm</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <label>Cỡ chữ (<span id="font-size-lbl">18</span>px)</label>
+        <div class="seg-row">
+          <button type="button" class="seg-btn" id="font-dec">A-</button>
+          <button type="button" class="seg-btn" id="font-inc">A+</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Drawer Bình luận -->
+  <div class="drawer-backdrop" id="comments-drawer">
+    <div class="drawer">
+      <div class="drawer-head">
+        <h3 class="drawer-title">Bình luận chương này</h3>
+        <button type="button" class="close-btn" data-close="comments-drawer">&times;</button>
+      </div>
+      <form class="comment-form" id="comment-form">
+        <textarea id="comment-input" rows="3" placeholder="Chia sẻ cảm nhận của bạn..." required></textarea>
         <button type="submit" class="btn-primary">Gửi bình luận</button>
       </form>
-      <div id="chapter-comments-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+      <div id="comments-list" style="display:flex;flex-direction:column;gap:8px;"></div>
     </div>
   </div>
 
-  <div class="drawer-backdrop" id="drawer-settings">
-    <div class="drawer-panel">
-      <div class="drawer-head">
-        <h3>Cài đặt đọc</h3>
-        <button type="button" class="close-x" data-close="drawer-settings">✕</button>
-      </div>
+  <!-- Modal Đăng nhập / Đăng ký -->
+  <div class="auth-backdrop" id="auth-backdrop" aria-hidden="true">
+    <div class="auth-modal">
+      <button type="button" class="close-btn" id="close-auth" style="position:absolute;top:14px;right:14px;">&times;</button>
 
-      <div class="setting-row">
-        <div class="setting-label">Tài khoản & Yêu thích</div>
-        <div class="chip-row">
-          <button type="button" class="chip-btn" id="btn-toggle-auth">Đăng nhập độc giả</button>
-          <button type="button" class="chip-btn" id="btn-favorite">♡ Yêu thích</button>
-        </div>
-        <div id="auth-hint" style="font-size:12px;color:#5C6B82;"></div>
-      </div>
-
-      <div class="setting-row">
-        <div class="setting-label">Màu nền</div>
-        <div class="chip-row" id="theme-chips">
-          <button type="button" class="chip-btn" data-theme="ivory">Trắng ngà</button>
-          <button type="button" class="chip-btn" data-theme="white">Trắng</button>
-          <button type="button" class="chip-btn" data-theme="gray">Xám</button>
-          <button type="button" class="chip-btn" data-theme="dark">Đen</button>
+      <div id="auth-login-view">
+        <h3 class="auth-title">Đăng nhập</h3>
+        <p class="auth-subtitle" id="auth-reason">Đăng nhập để lưu sách</p>
+        <form id="login-form">
+          <div class="auth-field">
+            <input type="text" id="login-account" placeholder="Tên đăng nhập / Email / SĐT" required />
+          </div>
+          <div class="auth-field">
+            <input type="password" id="login-pass" placeholder="Mật khẩu" required />
+          </div>
+          <button type="submit" class="auth-submit">Đăng nhập</button>
+        </form>
+        <div class="auth-footer">
+          Chưa có tài khoản? <button type="button" class="auth-link" id="to-register">Đăng ký ngay</button>
         </div>
       </div>
 
-      <div class="setting-row">
-        <div class="setting-label">Chế độ đọc</div>
-        <div class="chip-row" id="mode-chips">
-          <button type="button" class="chip-btn" data-mode="scroll">Cuộn dọc trang</button>
-          <button type="button" class="chip-btn" data-mode="paged">Lật trang</button>
+      <div id="auth-register-view" style="display:none;">
+        <h3 class="auth-title">Đăng ký tài khoản</h3>
+        <p class="auth-subtitle">Đăng ký để lưu sách yêu thích và đánh dấu trang</p>
+        <form id="register-form">
+          <div class="auth-field">
+            <input type="text" id="reg-name" placeholder="Tên hiển thị" required />
+          </div>
+          <div class="auth-field">
+            <input type="text" id="reg-account" placeholder="Email hoặc Số điện thoại" required />
+          </div>
+          <div class="auth-field">
+            <input type="password" id="reg-pass" placeholder="Mật khẩu (tối thiểu 6 ký tự)" minlength="6" required />
+          </div>
+          <button type="submit" class="auth-submit">Đăng ký</button>
+        </form>
+        <div class="auth-footer">
+          Đã có tài khoản? <button type="button" class="auth-link" id="to-login">Đăng nhập ngay</button>
         </div>
-      </div>
-
-      <div class="setting-row">
-        <div class="setting-label">Cỡ chữ</div>
-        <div class="chip-row">
-          <button type="button" class="chip-btn" id="font-dec">A-</button>
-          <button type="button" class="chip-btn" id="font-reset">Mặc định</button>
-          <button type="button" class="chip-btn" id="font-inc">A+</button>
-        </div>
-      </div>
-
-      <div class="setting-row">
-        <div class="setting-label">Phóng to / Thu nhỏ màn hình</div>
-        <div class="chip-row">
-          <button type="button" class="chip-btn" id="zoom-out">Thu nhỏ (-)</button>
-          <button type="button" class="chip-btn" id="zoom-reset">100%</button>
-          <button type="button" class="chip-btn" id="zoom-in">Phóng to (+)</button>
-        </div>
-      </div>
-
-      <div class="setting-row" style="margin-top:8px;padding-top:12px;border-top:1px solid #E6E1D8;">
-        <div class="setting-label">Chế độ xem thử Admin (test trả lời & xóa)</div>
-        <button type="button" class="chip-btn" id="btn-toggle-admin">Admin: Tắt</button>
       </div>
     </div>
   </div>
 
   <script>
-    const BOOKS_DATA = {
-      1: {
-        title: "Đừng Chạy Theo Số Đông",
-        author: "Kiên Trần",
-        chapters: [
-          { title: "Chương 1: Tư duy độc lập", paragraphs: [
-            "Phần lớn quyết định sai lầm không đến từ thiếu thông tin, mà đến từ việc vội vàng làm theo đám đông để cảm thấy an toàn.",
-            "Khi bạn có một hệ quy chiếu đủ rõ, tiếng ồn thị trường sẽ không còn điều khiển nhịp bước của bạn.",
-            "Đọc sách là cách rẻ nhất để mượn góc nhìn của người đi trước trước khi trả giá bằng thời gian của chính mình."
-          ]},
-          { title: "Chương 2: Giá của sự đồng thuận", paragraphs: [
-            "Sự đồng thuận mang lại cảm giác dễ chịu ngắn hạn nhưng thường triệt tiêu lợi thế dài hạn.",
-            "Hãy giữ cho mình một khoảng lặng đủ lớn để phân biệt đâu là cơ hội thật và đâu là trào lưu."
-          ]}
-        ]
-      },
-      2: {
-        title: "Chiến Lược Marketing Thực Chiến",
-        author: "Bến Nghé Studio",
-        chapters: [
-          { title: "Chương 1: Định vị không thể thay thế", paragraphs: [
-            "Khách hàng không mua tính năng; họ mua sự thay đổi mà sản phẩm tạo ra cho cuộc sống của họ.",
-            "Một thông điệp rõ ràng luôn thắng một chiến dịch phô trương nhưng mơ hồ."
-          ]},
-          { title: "Chương 2: Đo lường để tăng trưởng", paragraphs: [
-            "Mọi kênh phân phối đều cần được đánh giá bằng chất lượng giữ chân chứ không chỉ lượt hiển thị ban đầu."
-          ]}
-        ]
-      }
-    };
+    const BOOKS = [
+      { id: 1, title: "Đừng Chạy Theo Số Đông", author: "Kiên Trần", categories: ["Đề Xuất", "Kinh Doanh"], cover: "assets/covers/1.png", color: "#154360", chaptersCount: 300 },
+      { id: 2, title: "Chiến Lược Marketing Thực Chiến", author: "Bến Nghé Studio", categories: ["Marketing", "Kinh Doanh"], cover: "assets/covers/2.png", color: "#1E5631", chaptersCount: 100 },
+      { id: 3, title: "Quản Trị Tài Chính Cá Nhân", author: "Nguyễn Hoàng", categories: ["Tài Chính", "Kinh Doanh"], color: "#146C43", chaptersCount: 50 },
+      { id: 4, title: "Chạy Trong Chánh Niệm", author: "Mackenzie L. Havey", categories: ["Đề Xuất", "Tiểu Thuyết & Văn Học"], color: "#1D4ED8", chaptersCount: 50 },
+      { id: 5, title: "Tư Duy Khởi Nghiệp Tinh Gọn", author: "Eric Ries (Tóm lược)", categories: ["Kinh Doanh"], color: "#9A3412", chaptersCount: 50 },
+      { id: 6, title: "Nghệ Thuật Kể Chuyện Thương Hiệu", author: "Minh Khôi", categories: ["Marketing", "Đề Xuất"], color: "#312E81", chaptersCount: 50 },
+      { id: 7, title: "Lịch Sử Sài Gòn - Gia Định", author: "Biên khảo Bến Nghé", categories: ["Văn Hóa & Lịch Sử", "Đề Xuất"], color: "#1B4686", chaptersCount: 50 },
+      { id: 8, title: "Những Mùa Gió Chướng", author: "Trần Thanh", categories: ["Tiểu Thuyết & Văn Học"], color: "#5B21B6", chaptersCount: 50 },
+      { id: 9, title: "Đọc Báo Cáo Tài Chính Dễ Hiểu", author: "Lê Minh", categories: ["Tài Chính"], color: "#0F766E", chaptersCount: 50 },
+      { id: 10, title: "Văn Hóa Đọc Đô Thị", author: "Bến Nghé Books", categories: ["Văn Hóa & Lịch Sử"], color: "#334155", chaptersCount: 50 }
+    ];
+
+    const DEMO_TITLES = [
+      "Điều chưa biết", "Khi đám đông bắt đầu ồn ào", "Giá của sự đồng thuận",
+      "Nhìn ra ngoài khung cửa", "Đừng nhầm bận rộn với tiến bộ", "Kỷ luật trong những ngày lặng gió",
+      "Tín hiệu yếu trước cơn sóng", "Học cách nói không đúng lúc", "Bản đồ không có trên Google",
+      "Tài sản lớn nhất là sự tỉnh táo", "Đọc lại những sai lầm cũ", "Khoảng cách giữa biết và làm",
+      "Áp lực của kỳ vọng vay mượn", "Giữ nhịp khi mọi thứ đổi chiều", "Nghệ thuật cắt bỏ thứ thừa",
+      "Không phải cơ hội nào cũng dành cho bạn", "Thời gian đứng về phía ai?"
+    ];
 
     const params = new URLSearchParams(window.location.search);
     const bookId = Number(params.get("id") || 1);
-    const requestedChapter = params.get("chapter");
-    const book = BOOKS_DATA[bookId] || {
+    const rawChapterParam = params.get("chapter");
+    const hasExplicitChapter = rawChapterParam !== null && rawChapterParam.trim() !== "" && !Number.isNaN(Number(rawChapterParam));
+    const requestedChapterNum = hasExplicitChapter ? Math.max(1, Math.floor(Number(rawChapterParam))) : null;
+
+    const bookMeta = BOOKS.find((b) => b.id === bookId) || {
+      id: bookId,
       title: `Sách điện tử #${bookId}`,
       author: "Bến Nghé Books",
-      chapters: BOOKS_DATA[1].chapters
+      categories: ["Đề Xuất"],
+      color: "#1B4686",
+      chaptersCount: 50
     };
 
-    document.title = `${book.title} — Đọc sách`;
-    document.getElementById("book-title").textContent = book.title;
-    document.getElementById("book-author").textContent = `Tác giả: ${book.author}`;
-    document.getElementById("back-link").href = `book.html?id=${encodeURIComponent(bookId)}`;
+    const chapters = Array.from({ length: bookMeta.chaptersCount || 50 }, (_, i) => {
+      const num = i + 1;
+      const baseTitle = DEMO_TITLES[i % DEMO_TITLES.length];
+      return {
+        num,
+        title: `Chương ${num}: ${baseTitle}`,
+        pages: [
+          [
+            `Mở đầu ${bookMeta.title} — Chương ${num} (${baseTitle}). Trong thực tế, việc đi ngược lại đám đông luôn đòi hỏi sự tỉnh táo và nền tảng tư duy vững chắc.`,
+            `Khi mọi người cùng đổ xô về một hướng, rủi ro thường nằm ở chính sự an toàn giả tạo mà số đông đang tin tưởng. Chương này phân tích cách nhận diện tín hiệu thật.`
+          ],
+          [
+            `Ở phần tiếp theo của chương ${num}, chúng ta đi sâu vào cách thiết lập thói quen kiểm chứng thông tin và ra quyết định dựa trên dữ liệu cá nhân thay vì cảm xúc nhất thời.`,
+            `Hãy ghi chú lại những ý quan trọng nhất và áp dụng từng bước nhỏ vào công việc hàng ngày để thấy sự khác biệt rõ rệt sau vài tuần.`
+          ]
+        ]
+      };
+    });
 
-    const STORAGE_KEY = "bennghe_reader_state_v1";
-    const defaultState = {
-      user: null,
-      isAdminPreview: false,
-      chapterIndex: 0,
+    const READER_KEY = "bennghe_reader_state_v1";
+    const savedRaw = JSON.parse(localStorage.getItem(READER_KEY) || "{}");
+    let state = {
       theme: "ivory",
-      mode: "scroll",
+      mode: "scroll", // "scroll" | "flip"
       fontSize: 18,
-      scale: 1,
+      chapterByBook: {},
       bookmarks: {},
-      favorites: {},
-      notes: {},
-      highlights: {},
-      comments: []
+      comments: {},
+      ...(savedRaw || {})
     };
+    state.chapterByBook = state.chapterByBook || {};
+    state.bookmarks = state.bookmarks || {};
+    state.comments = state.comments || {};
 
-    let state = { ...defaultState, ...JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") };
-    if (requestedChapter !== null && !Number.isNaN(Number(requestedChapter))) {
-      state.chapterIndex = Math.max(0, Math.min(Number(requestedChapter), book.chapters.length - 1));
+    // Ưu tiên số chương trên URL (?chapter=...)
+    let currentChapterIndex = 0;
+    if (requestedChapterNum !== null) {
+      currentChapterIndex = Math.min(requestedChapterNum - 1, chapters.length - 1);
+    } else if (typeof state.chapterByBook[bookMeta.id] === "number") {
+      currentChapterIndex = Math.min(state.chapterByBook[bookMeta.id], chapters.length - 1);
+    }
+    let currentPageIndex = 0; // Dùng cho chế độ Lật trang; === pages.length là trang ngắt quãng
+    let pendingAuthAction = null;
+
+    function getUser() {
+      return JSON.parse(localStorage.getItem("bn_demo_user") || "null");
+    }
+    function getFavorites() {
+      return JSON.parse(localStorage.getItem("bn_favorites") || "[]");
+    }
+    function saveState() {
+      localStorage.setItem(READER_KEY, JSON.stringify(state));
     }
 
-    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function openAuth(reasonText, onSuccess) {
+      pendingAuthAction = onSuccess || null;
+      document.getElementById("auth-reason").textContent = reasonText || "Đăng nhập để lưu sách";
+      document.getElementById("auth-login-view").style.display = "block";
+      document.getElementById("auth-register-view").style.display = "none";
+      document.getElementById("auth-backdrop").classList.add("open");
+    }
+    function closeAuth() {
+      document.getElementById("auth-backdrop").classList.remove("open");
+      pendingAuthAction = null;
+    }
+    function requireLogin(reasonText, onSuccess) {
+      if (getUser()) onSuccess();
+      else openAuth(reasonText, onSuccess);
+    }
 
-    function requireLogin(actionName) {
-      if (state.user) return true;
-      alert(`Bạn cần đăng nhập để sử dụng chức năng "${actionName}" và đồng bộ với trang cá nhân.`);
-      openDrawer("drawer-settings");
-      return false;
+    function getSameCategorySuggestions() {
+      const same = BOOKS.filter(
+        (b) => b.id !== bookMeta.id && b.categories.some((c) => bookMeta.categories.includes(c))
+      );
+      const pool = same.length ? same : BOOKS.filter((b) => b.id !== bookMeta.id);
+      const shuffled = [...pool].sort(() => Math.random() - 0.5);
+      return shuffled.slice(0, 3);
+    }
+
+    function buildInterstitialHtml(isFlipMode) {
+      const nextCh = chapters[currentChapterIndex + 1];
+      const suggestions = getSameCategorySuggestions();
+      const coverHtml = bookMeta.cover
+        ? `<img src="${bookMeta.cover}" alt="${bookMeta.title}" />`
+        : bookMeta.title;
+
+      const sugHtml = suggestions.map((b) => {
+        const bg = b.cover
+          ? `background-image:url('${b.cover}');`
+          : `background:linear-gradient(160deg, ${b.color || "#1B4686"}, #0F172A);`;
+        return `
+          <a class="inter-mini" href="book.html?id=${encodeURIComponent(b.id)}">
+            <div class="inter-mini-cov" style="${bg}">${b.cover ? "" : "BẾN NGHÉ"}</div>
+            <div class="inter-mini-info">
+              <div class="inter-mini-title">${b.title}</div>
+              <div class="inter-mini-author">${b.author}</div>
+            </div>
+          </a>
+        `;
+      }).join("");
+
+      return `
+        <div class="interstitial-card">
+          <div class="inter-book">
+            <div class="inter-cover">${coverHtml}</div>
+            <h3 class="inter-title">${bookMeta.title}</h3>
+            <div class="inter-author">Tác giả: ${bookMeta.author}</div>
+            <div class="inter-next-hint">${
+              nextCh
+                ? (isFlipMode ? `Bấm mũi tên phải (›) để sang ${nextCh.title}` : `Cuộn xuống tiếp hoặc bấm nút bên dưới để sang ${nextCh.title}`)
+                : "Bạn đã đọc đến chương cuối cùng của cuốn sách này."
+            }</div>
+          </div>
+          <div class="inter-suggest-title">Gợi ý sách cùng thể loại</div>
+          <div class="inter-grid">${sugHtml}</div>
+          ${nextCh ? `
+            <div class="inter-actions">
+              <button type="button" class="btn-primary" id="btn-go-next-chapter">Đọc tiếp ${nextCh.title} →</button>
+            </div>
+          ` : `
+            <div class="inter-actions">
+              <a class="btn-soft" href="book.html?id=${encodeURIComponent(bookMeta.id)}" style="text-decoration:none;">Về trang chi tiết sách</a>
+            </div>
+          `}
+        </div>
+      `;
     }
 
     function applyAppearance() {
-      const themes = {
-        ivory: { bg: "#FAF8F5", fg: "#162238", border: "#E6E1D8" },
-        white: { bg: "#FFFFFF", fg: "#111827", border: "#E5E7EB" },
-        gray:  { bg: "#E5E7EB", fg: "#111827", border: "#CBD5E1" },
-        dark:  { bg: "#111827", fg: "#F3F4F6", border: "#374151" }
-      };
-      const t = themes[state.theme] || themes.ivory;
-      document.documentElement.style.setProperty("--reader-bg", t.bg);
-      document.documentElement.style.setProperty("--reader-fg", t.fg);
-      document.documentElement.style.setProperty("--reader-border", t.border);
-      document.documentElement.style.setProperty("--reader-font-size", `${state.fontSize}px`);
-      document.documentElement.style.setProperty("--reader-scale", String(state.scale));
+      document.body.classList.remove("theme-sepia", "theme-dark");
+      if (state.theme === "sepia") document.body.classList.add("theme-sepia");
+      if (state.theme === "dark") document.body.classList.add("theme-dark");
+      document.documentElement.style.setProperty("--reader-font", `${state.fontSize}px`);
+      document.getElementById("font-size-lbl").textContent = state.fontSize;
 
-      document.querySelectorAll("#theme-chips .chip-btn").forEach((b) => b.classList.toggle("active", b.dataset.theme === state.theme));
-      document.querySelectorAll("#mode-chips .chip-btn").forEach((b) => b.classList.toggle("active", b.dataset.mode === state.mode));
-
-      const contentEl = document.getElementById("reader-content");
-      contentEl.classList.toggle("paged-mode", state.mode === "paged");
-
-      const authBtn = document.getElementById("btn-toggle-auth");
-      const authHint = document.getElementById("auth-hint");
-      if (state.user) {
-        authBtn.textContent = `Đăng xuất (${state.user.name})`;
-        authHint.textContent = `Đã đăng nhập: ${state.user.email} — Note, đánh dấu, yêu thích & bình luận được đồng bộ riêng.`;
-      } else {
-        authBtn.textContent = "Đăng nhập độc giả";
-        authHint.textContent = "Chưa đăng nhập: vẫn đọc được sách, nhưng cần đăng nhập để lưu đánh dấu, yêu thích, note và bình luận.";
-      }
-
-      const isFav = !!(state.user && state.favorites[`${state.user.email}:${bookId}`]);
-      const favBtn = document.getElementById("btn-favorite");
-      favBtn.textContent = isFav ? "♥ Đã yêu thích" : "♡ Yêu thích";
-      favBtn.classList.toggle("active", isFav);
-
-      const bm = state.user ? state.bookmarks[`${state.user.email}:${bookId}`] : undefined;
-      const bmBtn = document.getElementById("btn-bookmark");
-      const bmStatus = document.getElementById("bookmark-status");
-      if (bm !== undefined) {
-        bmBtn.classList.add("active");
-        bmStatus.textContent = `Đã đánh dấu: Chương ${bm + 1}`;
-      } else {
-        bmBtn.classList.remove("active");
-        bmStatus.textContent = "Chưa đánh dấu";
-      }
-
-      const adminBtn = document.getElementById("btn-toggle-admin");
-      adminBtn.textContent = state.isAdminPreview ? "Admin: Bật" : "Admin: Tắt";
-      adminBtn.classList.toggle("active", state.isAdminPreview);
-
-      const hasUnreadReply = state.user && state.comments.some((c) => c.userEmail === state.user.email && c.reply && !c.replyReadByUser);
-      document.getElementById("comment-notif").classList.toggle("show", Boolean(hasUnreadReply));
+      document.querySelectorAll("[data-mode]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.mode === state.mode);
+      });
+      document.querySelectorAll("[data-theme]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.theme === state.theme);
+      });
     }
 
-    function esc(s) {
-      return String(s).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    function syncHeaderButtons() {
+      const user = getUser();
+      const favs = getFavorites();
+      const isFav = user && favs.includes(bookMeta.id);
+      const favBtn = document.getElementById("btn-favorite");
+      favBtn.textContent = isFav ? "♥" : "♡";
+      favBtn.classList.toggle("active", Boolean(isFav));
+
+      const bmKey = user ? `${user.email}:${bookMeta.id}` : null;
+      const isBm = bmKey && state.bookmarks[bmKey] === (currentChapterIndex + 1);
+      document.getElementById("btn-bookmark").classList.toggle("bookmarked", Boolean(isBm));
     }
 
     function renderChapter() {
-      const chIdx = Math.max(0, Math.min(state.chapterIndex, book.chapters.length - 1));
-      state.chapterIndex = chIdx;
-      const ch = book.chapters[chIdx];
+      const ch = chapters[currentChapterIndex];
+      state.chapterByBook[bookMeta.id] = currentChapterIndex;
+      saveState();
 
-      document.getElementById("chapter-title").textContent = ch.title;
-      document.getElementById("prev-chapter").disabled = chIdx === 0;
-      document.getElementById("next-chapter").disabled = chIdx === book.chapters.length - 1;
+      document.title = `${ch.title} — ${bookMeta.title}`;
+      document.getElementById("book-title").textContent = bookMeta.title;
+      document.getElementById("book-author").textContent = `Tác giả: ${bookMeta.author}`;
+      document.getElementById("back-link").href = `book.html?id=${encodeURIComponent(bookMeta.id)}`;
 
-      const userScope = state.user ? state.user.email : "guest";
-      const hlKey = `${userScope}:${bookId}:${chIdx}`;
-      const noteKey = `${userScope}:${bookId}:${chIdx}`;
-      const highlights = state.user ? (state.highlights[hlKey] || []) : [];
-      const notes = state.user ? (state.notes[noteKey] || []) : [];
-      const inlineComments = state.user
-        ? state.comments.filter((c) => c.bookId === bookId && c.chapterIndex === chIdx && c.quote && (state.isAdminPreview || c.userEmail === state.user.email))
-        : [];
+      const stage = document.getElementById("reader-stage");
+      const interSlot = document.getElementById("scroll-interstitial-slot");
+      const prevBtn = document.getElementById("btn-prev");
+      const nextBtn = document.getElementById("btn-next");
 
-      const container = document.getElementById("reader-content");
-      container.innerHTML = "";
+      if (state.mode === "flip") {
+        // Chế độ Lật trang
+        interSlot.innerHTML = "";
+        const totalSteps = ch.pages.length; // page 0..totalSteps-1, còn step === totalSteps là trang ngắt quãng
+        if (currentPageIndex >= totalSteps) {
+          stage.innerHTML = buildInterstitialHtml(true);
+        } else {
+          const paras = ch.pages[currentPageIndex].map((p) => `<p>${p}</p>`).join("");
+          stage.innerHTML = `
+            <h1 class="chapter-heading">${ch.title}</h1>
+            <div class="chapter-subline">
+              <span>Chế độ: Lật trang</span>
+              <span>Trang ${currentPageIndex + 1} / ${totalSteps}</span>
+            </div>
+            <div class="chapter-content">${paras}</div>
+          `;
+        }
+        prevBtn.disabled = currentChapterIndex === 0 && currentPageIndex === 0;
+        nextBtn.disabled = currentChapterIndex === chapters.length - 1 && currentPageIndex >= totalSteps;
+      } else {
+        // Chế độ Cuộn dọc trang
+        const allParas = ch.pages.flat().map((p) => `<p>${p}</p>`).join("");
+        stage.innerHTML = `
+          <h1 class="chapter-heading">${ch.title}</h1>
+          <div class="chapter-subline">
+            <span>Chế độ: Cuộn dọc trang</span>
+            <span>Chương ${ch.num} / ${chapters.length}</span>
+          </div>
+          <div class="chapter-content">${allParas}</div>
+        `;
+        interSlot.innerHTML = buildInterstitialHtml(false);
+        prevBtn.disabled = currentChapterIndex === 0;
+        nextBtn.disabled = currentChapterIndex === chapters.length - 1;
+      }
 
-      ch.paragraphs.forEach((rawP, pIdx) => {
-        let html = esc(rawP);
-        highlights.forEach((h) => {
-          const qEsc = esc(h.quote);
-          if (qEsc && html.includes(qEsc)) {
-            const tag = h.cls.startsWith("hl-") && !["hl-underline", "hl-strike"].includes(h.cls) ? "mark" : "span";
-            html = html.replace(qEsc, `<${tag} class="${h.cls}" data-hl-id="${h.id}">${qEsc}</${tag}>`);
+      const nextChapterBtn = document.getElementById("btn-go-next-chapter");
+      if (nextChapterBtn) {
+        nextChapterBtn.addEventListener("click", () => {
+          if (currentChapterIndex < chapters.length - 1) {
+            currentChapterIndex++;
+            currentPageIndex = 0;
+            renderChapter();
+            window.scrollTo({ top: 0, behavior: "smooth" });
           }
         });
+      }
 
-        const wrapper = document.createElement("div");
-        wrapper.className = "page-chunk";
-        wrapper.innerHTML = `<p data-p="${pIdx}">${html}</p>`;
-
-        notes.filter((n) => n.pIdx === pIdx).forEach((n) => {
-          const box = document.createElement("div");
-          box.className = "inline-note-box";
-          box.innerHTML = `
-            <div class="inline-note-head">
-              <span>Note của bạn: "${esc(n.quote)}"</span>
-              <button type="button" class="inline-note-del" data-del-note="${n.id}">Xóa note</button>
-            </div>
-            <div>${esc(n.text)}</div>
-          `;
-          wrapper.appendChild(box);
-        });
-
-        inlineComments.filter((c) => c.pIdx === pIdx).forEach((c) => {
-          const box = document.createElement("div");
-          box.className = "inline-comment-box";
-          box.innerHTML = `
-            <div><strong>${esc(c.userName)}</strong> (về: "<em>${esc(c.quote)}</em>"): ${esc(c.text)}</div>
-            ${c.reply ? `<div class="admin-reply"><strong>Admin trả lời:</strong> ${esc(c.reply)}</div>` : ""}
-          `;
-          wrapper.appendChild(box);
-        });
-
-        container.appendChild(wrapper);
-      });
-
-      container.querySelectorAll("[data-del-note]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const id = btn.dataset.delNote;
-          state.notes[noteKey] = (state.notes[noteKey] || []).filter((x) => x.id !== id);
-          saveState();
-          renderChapter();
-        });
-      });
-
+      syncHeaderButtons();
       renderTOC();
-      renderCommentsDrawer();
-      applyAppearance();
+      renderComments();
     }
 
     function renderTOC() {
-      const list = document.getElementById("toc-list");
-      list.innerHTML = "";
-      book.chapters.forEach((c, idx) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = `toc-item ${idx === state.chapterIndex ? "active" : ""}`;
-        b.textContent = c.title;
-        b.addEventListener("click", () => {
-          state.chapterIndex = idx;
-          saveState();
-          renderChapter();
-          closeDrawer("drawer-toc");
-        });
-        list.appendChild(b);
-      });
-    }
-
-    function renderCommentsDrawer() {
-      const list = document.getElementById("chapter-comments-list");
-      const visible = state.user
-        ? state.comments.filter((c) => c.bookId === bookId && (state.isAdminPreview || c.userEmail === state.user.email))
-        : [];
-
-      if (!state.user) {
-        list.innerHTML = `<div class="comment-card">Đăng nhập để xem và gửi bình luận đồng bộ với trang cá nhân.</div>`;
-        return;
-      }
-      if (!visible.length) {
-        list.innerHTML = `<div class="comment-card">Chưa có bình luận nào cho cuốn sách này.</div>`;
-        return;
-      }
-
-      list.innerHTML = visible.map((c) => `
-        <div class="comment-card" data-cid="${c.id}">
-          <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:4px;">
-            <strong>${esc(c.userName)} · Ch.${c.chapterIndex + 1}</strong>
-            ${state.isAdminPreview ? `<button type="button" class="inline-note-del admin-del-comment" data-id="${c.id}">Admin xóa</button>` : ""}
-          </div>
-          ${c.quote ? `<div class="comment-quote">"${esc(c.quote)}"</div>` : ""}
-          <div>${esc(c.text)}</div>
-          ${c.reply ? `<div class="admin-reply"><strong>Admin:</strong> ${esc(c.reply)}</div>` : ""}
-          ${state.isAdminPreview ? `
-            <div style="margin-top:8px;display:flex;gap:6px;">
-              <input type="text" class="admin-reply-input" placeholder="Admin trả lời..." value="${esc(c.reply || "")}" />
-              <button type="button" class="btn-primary admin-reply-save" data-id="${c.id}">Lưu</button>
-            </div>
-          ` : ""}
-        </div>
+      document.getElementById("toc-list").innerHTML = chapters.map((ch, idx) => `
+        <button type="button" class="toc-link ${idx === currentChapterIndex ? "active" : ""}" data-ch="${idx}">
+          ${ch.title}
+        </button>
       `).join("");
-
-      list.querySelectorAll(".admin-reply-save").forEach((btn) => {
+      document.querySelectorAll(".toc-link").forEach((btn) => {
         btn.addEventListener("click", () => {
-          const card = btn.closest(".comment-card");
-          const val = card.querySelector(".admin-reply-input").value.trim();
-          const item = state.comments.find((x) => x.id === btn.dataset.id);
-          if (item) {
-            item.reply = val;
-            item.replyReadByUser = false;
-            saveState();
-            renderChapter();
-          }
-        });
-      });
-
-      list.querySelectorAll(".admin-del-comment").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          state.comments = state.comments.filter((x) => x.id !== btn.dataset.id);
-          saveState();
+          currentChapterIndex = Number(btn.dataset.ch);
+          currentPageIndex = 0;
+          closeDrawer("toc-drawer");
           renderChapter();
+          window.scrollTo({ top: 0, behavior: "smooth" });
         });
       });
     }
 
-    function openDrawer(id) {
-      document.getElementById(id).classList.add("open");
-      if (id === "drawer-comments" && state.user) {
-        state.comments.forEach((c) => { if (c.userEmail === state.user.email && c.reply) c.replyReadByUser = true; });
-        saveState();
-        applyAppearance();
-      }
+    function renderComments() {
+      const key = `${bookMeta.id}:${currentChapterIndex + 1}`;
+      const list = state.comments[key] || [];
+      document.getElementById("comments-list").innerHTML = list.length
+        ? list.map((c) => `
+          <div class="comment-item">
+            <div class="comment-meta"><strong>${c.name}</strong> · ${c.time}</div>
+            <div>${c.text}</div>
+          </div>
+        `).join("")
+        : `<div style="font-size:13px;color:var(--muted);">Chưa có bình luận nào cho chương này.</div>`;
     }
+
+    function openDrawer(id) { document.getElementById(id).classList.add("open"); }
     function closeDrawer(id) { document.getElementById(id).classList.remove("open"); }
-    document.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => closeDrawer(b.dataset.close)));
-    document.querySelectorAll(".drawer-backdrop").forEach((el) => el.addEventListener("click", (e) => { if (e.target === el) el.classList.remove("open"); }));
 
-    document.getElementById("btn-toc").addEventListener("click", () => openDrawer("drawer-toc"));
-    document.getElementById("btn-comments").addEventListener("click", () => openDrawer("drawer-comments"));
-    document.getElementById("btn-settings").addEventListener("click", () => openDrawer("drawer-settings"));
-
-    document.getElementById("btn-bookmark").addEventListener("click", () => {
-      if (!requireLogin("Đánh dấu trang")) return;
-      const key = `${state.user.email}:${bookId}`;
-      if (state.bookmarks[key] === state.chapterIndex) delete state.bookmarks[key];
-      else state.bookmarks[key] = state.chapterIndex;
-      saveState();
-      applyAppearance();
-    });
+    // Sự kiện các nút trên thanh Header
+    document.getElementById("btn-toc").addEventListener("click", () => openDrawer("toc-drawer"));
+    document.getElementById("btn-settings").addEventListener("click", () => openDrawer("settings-drawer"));
+    document.getElementById("btn-comments").addEventListener("click", () => openDrawer("comments-drawer"));
 
     document.getElementById("btn-favorite").addEventListener("click", () => {
-      if (!requireLogin("Yêu thích")) return;
-      const key = `${state.user.email}:${bookId}`;
-      if (state.favorites[key]) delete state.favorites[key];
-      else state.favorites[key] = true;
-      saveState();
-      applyAppearance();
-    });
-
-    document.getElementById("btn-toggle-auth").addEventListener("click", () => {
-      if (state.user) {
-        state.user = null;
-        state.isAdminPreview = false;
-      } else {
-        const email = prompt("Nhập email độc giả (ví dụ: docgia@gmail.com):", "docgia@gmail.com");
-        if (!email) return;
-        state.user = { email: email.trim().toLowerCase(), name: email.split("@")[0] };
-      }
-      saveState();
-      renderChapter();
-    });
-
-    document.getElementById("btn-toggle-admin").addEventListener("click", () => {
-      if (!state.user) { alert("Hãy đăng nhập trước khi bật chế độ xem thử Admin."); return; }
-      state.isAdminPreview = !state.isAdminPreview;
-      saveState();
-      renderChapter();
-    });
-
-    document.querySelectorAll("#theme-chips .chip-btn").forEach((b) => b.addEventListener("click", () => { state.theme = b.dataset.theme; saveState(); applyAppearance(); }));
-    document.querySelectorAll("#mode-chips .chip-btn").forEach((b) => b.addEventListener("click", () => { state.mode = b.dataset.mode; saveState(); applyAppearance(); }));
-    document.getElementById("font-dec").addEventListener("click", () => { state.fontSize = Math.max(14, state.fontSize - 2); saveState(); applyAppearance(); });
-    document.getElementById("font-inc").addEventListener("click", () => { state.fontSize = Math.min(28, state.fontSize + 2); saveState(); applyAppearance(); });
-    document.getElementById("font-reset").addEventListener("click", () => { state.fontSize = 18; saveState(); applyAppearance(); });
-    document.getElementById("zoom-out").addEventListener("click", () => { state.scale = Math.max(0.8, Number((state.scale - 0.1).toFixed(2))); saveState(); applyAppearance(); });
-    document.getElementById("zoom-in").addEventListener("click", () => { state.scale = Math.min(1.3, Number((state.scale + 0.1).toFixed(2))); saveState(); applyAppearance(); });
-    document.getElementById("zoom-reset").addEventListener("click", () => { state.scale = 1; saveState(); applyAppearance(); });
-
-    document.getElementById("chapter-comment-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      if (!requireLogin("Bình luận")) return;
-      const inp = document.getElementById("chapter-comment-input");
-      const text = inp.value.trim();
-      if (!text) return;
-      state.comments.unshift({
-        id: `c_${Date.now()}`,
-        userEmail: state.user.email,
-        userName: state.user.name,
-        bookId,
-        chapterIndex: state.chapterIndex,
-        pIdx: null,
-        quote: "",
-        text,
-        reply: "",
-        replyReadByUser: true,
-        createdAt: new Date().toISOString()
+      requireLogin("Đăng nhập để lưu sách", () => {
+        let favs = getFavorites();
+        if (favs.includes(bookMeta.id)) favs = favs.filter((id) => id !== bookMeta.id);
+        else favs.push(bookMeta.id);
+        localStorage.setItem("bn_favorites", JSON.stringify(favs));
+        syncHeaderButtons();
       });
-      inp.value = "";
-      saveState();
-      renderCommentsDrawer();
     });
 
-    const selToolbar = document.getElementById("sel-toolbar");
-    let currentSelection = null;
-
-    document.addEventListener("selectionchange", () => {
-      const sel = window.getSelection();
-      if (!sel || sel.isCollapsed) {
-        currentSelection = null;
-        return;
-      }
-      const text = sel.toString().trim();
-      const anchorP = sel.anchorNode?.parentElement?.closest("p[data-p]");
-      if (!text || !anchorP) return;
-
-      const rect = sel.getRangeAt(0).getBoundingClientRect();
-      currentSelection = { quote: text, pIdx: Number(anchorP.dataset.p) };
-      selToolbar.style.top = `${Math.max(58, rect.top - 58)}px`;
-      selToolbar.style.left = `${Math.max(12, Math.min(window.innerWidth - 360, rect.left + rect.width / 2 - 170))}px`;
-      selToolbar.classList.add("open");
-    });
-
-    document.addEventListener("mousedown", (e) => {
-      if (!e.target.closest("#sel-toolbar")) {
-        setTimeout(() => {
-          if (window.getSelection().isCollapsed) selToolbar.classList.remove("open");
-        }, 120);
-      }
-    });
-
-    document.querySelectorAll(".swatch[data-hl]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        if (!currentSelection || !requireLogin("Tô màu")) return;
-        const key = `${state.user.email}:${bookId}:${state.chapterIndex}`;
-        const arr = state.highlights[key] || [];
-        const existing = arr.find((x) => x.quote === currentSelection.quote);
-        if (existing) existing.cls = btn.dataset.hl;
-        else arr.push({ id: `h_${Date.now()}`, quote: currentSelection.quote, cls: btn.dataset.hl });
-        state.highlights[key] = arr;
+    document.getElementById("btn-bookmark").addEventListener("click", () => {
+      requireLogin("Đăng nhập để lưu sách", () => {
+        const user = getUser();
+        const bmKey = `${user.email}:${bookMeta.id}`;
+        const curNum = currentChapterIndex + 1;
+        if (state.bookmarks[bmKey] === curNum) delete state.bookmarks[bmKey];
+        else state.bookmarks[bmKey] = curNum;
         saveState();
-        selToolbar.classList.remove("open");
-        window.getSelection().removeAllRanges();
+        syncHeaderButtons();
+      });
+    });
+
+    document.getElementById("btn-fullscreen").addEventListener("click", () => {
+      const btn = document.getElementById("btn-fullscreen");
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.();
+        btn.textContent = "🗗";
+        btn.title = "Thoát toàn màn hình";
+      } else {
+        document.exitFullscreen?.();
+        btn.textContent = "⛶";
+        btn.title = "Đọc toàn màn hình";
+      }
+    });
+    document.addEventListener("fullscreenchange", () => {
+      const btn = document.getElementById("btn-fullscreen");
+      if (!document.fullscreenElement) {
+        btn.textContent = "⛶";
+        btn.title = "Đọc toàn màn hình";
+      }
+    });
+
+    // Nút mũi tên trái / phải
+    document.getElementById("btn-prev").addEventListener("click", () => {
+      if (state.mode === "flip") {
+        if (currentPageIndex > 0) currentPageIndex--;
+        else if (currentChapterIndex > 0) {
+          currentChapterIndex--;
+          currentPageIndex = chapters[currentChapterIndex].pages.length - 1;
+        }
+      } else if (currentChapterIndex > 0) {
+        currentChapterIndex--;
+        currentPageIndex = 0;
+      }
+      renderChapter();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    document.getElementById("btn-next").addEventListener("click", () => {
+      const totalSteps = chapters[currentChapterIndex].pages.length;
+      if (state.mode === "flip") {
+        if (currentPageIndex < totalSteps) currentPageIndex++;
+        else if (currentChapterIndex < chapters.length - 1) {
+          currentChapterIndex++;
+          currentPageIndex = 0;
+        }
+      } else if (currentChapterIndex < chapters.length - 1) {
+        currentChapterIndex++;
+        currentPageIndex = 0;
+      }
+      renderChapter();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    // Chế độ cuộn dọc: kéo xuống đáy thêm 1 lần cuộn nữa sẽ qua chương mới
+    let scrollAdvanceLock = false;
+    window.addEventListener("wheel", (e) => {
+      if (state.mode !== "scroll" || scrollAdvanceLock || e.deltaY <= 30) return;
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 8;
+      if (atBottom && currentChapterIndex < chapters.length - 1) {
+        scrollAdvanceLock = true;
+        currentChapterIndex++;
+        currentPageIndex = 0;
+        renderChapter();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        setTimeout(() => { scrollAdvanceLock = false; }, 900);
+      }
+    }, { passive: true });
+
+    // Đóng Drawer
+    document.querySelectorAll("[data-close]").forEach((btn) => {
+      btn.addEventListener("click", () => closeDrawer(btn.dataset.close));
+    });
+    document.querySelectorAll(".drawer-backdrop").forEach((bd) => {
+      bd.addEventListener("click", (e) => { if (e.target === bd) bd.classList.remove("open"); });
+    });
+
+    // Cài đặt
+    document.querySelectorAll("[data-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.mode = btn.dataset.mode;
+        currentPageIndex = 0;
+        saveState();
+        applyAppearance();
         renderChapter();
       });
     });
-
-    document.getElementById("act-delete").addEventListener("click", () => {
-      if (!currentSelection || !requireLogin("Xóa màu")) return;
-      const key = `${state.user.email}:${bookId}:${state.chapterIndex}`;
-      state.highlights[key] = (state.highlights[key] || []).filter((x) => x.quote !== currentSelection.quote);
-      saveState();
-      selToolbar.classList.remove("open");
-      window.getSelection().removeAllRanges();
-      renderChapter();
-    });
-
-    document.getElementById("act-note").addEventListener("click", () => {
-      if (!currentSelection || !requireLogin("Note")) return;
-      const noteText = prompt(`Ghi chú cho: "${currentSelection.quote}"`);
-      if (!noteText || !noteText.trim()) return;
-      const key = `${state.user.email}:${bookId}:${state.chapterIndex}`;
-      const arr = state.notes[key] || [];
-      arr.push({ id: `n_${Date.now()}`, pIdx: currentSelection.pIdx, quote: currentSelection.quote, text: noteText.trim() });
-      state.notes[key] = arr;
-      saveState();
-      selToolbar.classList.remove("open");
-      window.getSelection().removeAllRanges();
-      renderChapter();
-    });
-
-    document.getElementById("act-comment").addEventListener("click", () => {
-      if (!currentSelection || !requireLogin("Bình luận đoạn chữ")) return;
-      const commentText = prompt(`Bình luận cho đoạn: "${currentSelection.quote}" (chỉ bạn và Admin thấy)`);
-      if (!commentText || !commentText.trim()) return;
-      state.comments.unshift({
-        id: `c_${Date.now()}`,
-        userEmail: state.user.email,
-        userName: state.user.name,
-        bookId,
-        chapterIndex: state.chapterIndex,
-        pIdx: currentSelection.pIdx,
-        quote: currentSelection.quote,
-        text: commentText.trim(),
-        reply: "",
-        replyReadByUser: true,
-        createdAt: new Date().toISOString()
+    document.querySelectorAll("[data-theme]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.theme = btn.dataset.theme;
+        saveState();
+        applyAppearance();
       });
+    });
+    document.getElementById("font-dec").addEventListener("click", () => {
+      state.fontSize = Math.max(14, state.fontSize - 1);
       saveState();
-      selToolbar.classList.remove("open");
-      window.getSelection().removeAllRanges();
-      renderChapter();
-      openDrawer("drawer-comments");
+      applyAppearance();
+    });
+    document.getElementById("font-inc").addEventListener("click", () => {
+      state.fontSize = Math.min(26, state.fontSize + 1);
+      saveState();
+      applyAppearance();
     });
 
-    document.getElementById("prev-chapter").addEventListener("click", () => { state.chapterIndex--; saveState(); renderChapter(); });
-    document.getElementById("next-chapter").addEventListener("click", () => { state.chapterIndex++; saveState(); renderChapter(); });
+    // Bình luận
+    document.getElementById("comment-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      requireLogin("Đăng nhập để bình luận", () => {
+        const text = document.getElementById("comment-input").value.trim();
+        if (!text) return;
+        const key = `${bookMeta.id}:${currentChapterIndex + 1}`;
+        state.comments[key] = state.comments[key] || [];
+        state.comments[key].unshift({
+          name: getUser().name,
+          text,
+          time: new Date().toLocaleDateString("vi-VN")
+        });
+        saveState();
+        e.target.reset();
+        renderComments();
+      });
+    });
 
+    // Modal Đăng nhập / Đăng ký
+    document.getElementById("close-auth").addEventListener("click", closeAuth);
+    document.getElementById("to-register").addEventListener("click", () => {
+      document.getElementById("auth-login-view").style.display = "none";
+      document.getElementById("auth-register-view").style.display = "block";
+    });
+    document.getElementById("to-login").addEventListener("click", () => {
+      document.getElementById("auth-register-view").style.display = "none";
+      document.getElementById("auth-login-view").style.display = "block";
+    });
+
+    function finishLogin(name, email) {
+      localStorage.setItem("bn_demo_user", JSON.stringify({ id: "u_" + email, name, email }));
+      const fn = pendingAuthAction;
+      closeAuth();
+      syncHeaderButtons();
+      if (typeof fn === "function") fn();
+    }
+    document.getElementById("login-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const acc = document.getElementById("login-account").value.trim();
+      const name = acc.includes("@") ? acc.split("@")[0] : acc;
+      e.target.reset();
+      finishLogin(name, acc);
+    });
+    document.getElementById("register-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("reg-name").value.trim();
+      const acc = document.getElementById("reg-account").value.trim();
+      e.target.reset();
+      finishLogin(name, acc);
+    });
+
+    applyAppearance();
     renderChapter();
   </script>
 </body>
