@@ -336,7 +336,7 @@
           <div class="tags-row" id="book-tags"></div>
           <p class="book-desc" id="book-desc"></p>
           <div class="cta-row">
-            <a class="btn-gold" id="btn-jump-read" href="reader.html?id=1&chapter=1">Đọc sách</a>
+            <a class="btn-gold" id="btn-jump-read" href="reader.html?id=1&chapter=0">Đọc sách</a>
             <button type="button" class="btn-outline" id="btn-favorite">♡ Yêu thích</button>
           </div>
         </div>
@@ -739,8 +739,8 @@
       document.getElementById("book-tags").innerHTML = (book.categories || []).map((c) => `<span class="tag-pill">${c}</span>`).join("");
       document.getElementById("book-desc").textContent = book.summary || "";
 
-      const firstChap = sortedChapters[0]?.num || 1;
-      document.getElementById("btn-jump-read").href = `reader.html?id=${book.id}&chapter=${firstChap}`;
+      // Nút Đọc sách mở sang trang reader.html (chương đầu tiên: index 0)
+      document.getElementById("btn-jump-read").href = `reader.html?id=${encodeURIComponent(book.id)}&chapter=0`;
 
       const bg = document.getElementById("hero-bg");
       const coverBox = document.getElementById("cover-box");
@@ -771,7 +771,7 @@
       for (let c = 0; c < COLS; c++) {
         const colItems = slice.slice(c * ROWS_PER_COL, (c + 1) * ROWS_PER_COL);
         const itemsHtml = colItems.map((ch) => `
-          <a class="toc-item" href="reader.html?id=${book.id}&chapter=${ch.num}">
+          <a class="toc-item" href="reader.html?id=${encodeURIComponent(book.id)}&chapter=${Math.max(0, ch.num - 1)}">
             <span class="toc-num">${ch.num}.</span>
             <span class="toc-title">${ch.title.replace(/^Chương \d+:\s*/, "")}</span>
           </a>
@@ -912,7 +912,6 @@
 
       const maxOffset = Math.max(0, list.length - perRow);
       st.offset = Math.min(maxOffset, Math.max(0, st.offset));
-      // Căn offset theo bước perRow để bấm mũi tên luôn sang đúng 1 hàng mới
       st.offset = Math.min(maxOffset, Math.floor(st.offset / perRow) * perRow);
 
       const items = list.slice(st.offset, st.offset + perRow);
