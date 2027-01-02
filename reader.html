@@ -618,6 +618,7 @@
           <div class="auth-field">
             <input type="password" id="login-pass" placeholder="Mật khẩu" required />
           </div>
+          <div class="auth-error" id="login-error" style="color:#B91C1C;font-size:13px;margin-bottom:8px;"></div>
           <button type="submit" class="auth-submit">Đăng nhập</button>
         </form>
         <div class="auth-footer">
@@ -638,6 +639,7 @@
           <div class="auth-field">
             <input type="password" id="reg-pass" placeholder="Mật khẩu (tối thiểu 6 ký tự)" minlength="6" required />
           </div>
+          <div class="auth-error" id="register-error" style="color:#B91C1C;font-size:13px;margin-bottom:8px;"></div>
           <button type="submit" class="auth-submit">Đăng ký</button>
         </form>
         <div class="auth-footer">
@@ -678,7 +680,7 @@
 
     const bookMeta = BOOKS.find((b) => b.id === bookId) || {
       id: bookId,
-      title: `Sách điện tử #${bookId}`,
+      title: `Sách Trực Tuyến #${bookId}`,
       author: "Bến Nghé Books",
       categories: ["Đề Xuất"],
       color: "#1B4686",
@@ -730,7 +732,6 @@
     // Chế độ Cuộn dọc: false là trang đọc chương, true là trang gợi ý chuyển chương
     let currentPageIndex = 0;
     let isScrollInterstitial = false;
-    let pendingAuthAction = null;
 
     function getUser() {
       return JSON.parse(localStorage.getItem("bn_demo_user") || "null");
@@ -742,8 +743,9 @@
       localStorage.setItem(READER_KEY, JSON.stringify(state));
     }
 
-    function openAuth(reasonText, onSuccess) {
-      pendingAuthAction = onSuccess || null;
+    function openAuth(reasonText) {
+      document.getElementById("login-error").textContent = "";
+      document.getElementById("register-error").textContent = "";
       document.getElementById("auth-reason").textContent = reasonText || "Đăng nhập để lưu sách";
       document.getElementById("auth-login-view").style.display = "block";
       document.getElementById("auth-register-view").style.display = "none";
@@ -751,11 +753,10 @@
     }
     function closeAuth() {
       document.getElementById("auth-backdrop").classList.remove("open");
-      pendingAuthAction = null;
     }
     function requireLogin(reasonText, onSuccess) {
       if (getUser()) onSuccess();
-      else openAuth(reasonText, onSuccess);
+      else openAuth(reasonText);
     }
 
     function getSameCategorySuggestions() {
@@ -934,14 +935,16 @@
       });
     }
 
+    const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
     function renderComments() {
       const key = `${bookMeta.id}:${currentChapterIndex + 1}`;
       const list = state.comments[key] || [];
       document.getElementById("comments-list").innerHTML = list.length
         ? list.map((c) => `
           <div class="comment-item">
-            <div class="comment-meta"><strong>${c.name}</strong> · ${c.time}</div>
-            <div>${c.text}</div>
+            <div class="comment-meta"><strong>${esc(c.name)}</strong> · ${esc(c.time)}</div>
+            <div>${esc(c.text)}</div>
           </div>
         `).join("")
         : `<div style="font-size:13px;color:var(--muted);">Chưa có bình luận nào cho chương này.</div>`;
@@ -1119,27 +1122,18 @@
       document.getElementById("auth-login-view").style.display = "block";
     });
 
-    function finishLogin(name, email) {
-      localStorage.setItem("bn_demo_user", JSON.stringify({ id: "u_" + email, name, email }));
-      const fn = pendingAuthAction;
-      closeAuth();
-      syncHeaderButtons();
-      if (typeof fn === "function") fn();
-    }
-    document.getElementById("login-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const acc = document.getElementById("login-account").value.trim();
-      const name = acc.includes("@") ? acc.split("@")[0] : acc;
-      e.target.reset();
-      finishLogin(name, acc);
+    // Chưa có database nên chưa đăng nhập / đăng ký thật được
+    const NOT_READY = "Chức năng tài khoản đang được xây dựng. Bạn vui lòng quay lại sau.";
+    [["login-form", "login-error"], ["register-form", "register-error"]].forEach(([formId, errorId]) => {
+      document.getElementById(formId).addEventListener("submit", (e) => {
+        e.preventDefault();
+        e.target.reset();
+        document.getElementById(errorId).textContent = NOT_READY;
+      });
     });
-    document.getElementById("register-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const name = document.getElementById("reg-name").value.trim();
-      const acc = document.getElementById("reg-account").value.trim();
-      e.target.reset();
-      finishLogin(name, acc);
-    });
+
+    // Đăng nhập / đăng xuất ở tab khác thì cập nhật nút ♡ và 🔖
+    window.addEventListener("storage", syncHeaderButtons);
 
     applyAppearance();
     renderChapter();
