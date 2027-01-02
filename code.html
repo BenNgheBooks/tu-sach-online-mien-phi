@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tuyển tập — Bến Nghé Books</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #FAF8F5; color: #162238; font-family: system-ui, "Segoe UI", sans-serif; }
+    #header-root { display: contents; }
+    main { max-width: 1320px; margin: 28px auto 64px; padding: 0 16px; }
+    main > a { color: #1B4686; font-size: 13px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 18px; }
+    .card { background: #fff; border: 1px solid #E6E1D8; border-radius: 12px; overflow: hidden; text-decoration: none; color: inherit; }
+    .cover { aspect-ratio: 3 / 4; display: flex; align-items: center; justify-content: center; text-align: center; padding: 12px; color: #fff; font-weight: 700; background: linear-gradient(160deg, #1B4686, #0F172A); }
+    .card p { margin: 0; padding: 12px; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div id="header-root"></div>
+  <main>
+    <a href="ebooks.html">‹ Sách Trực Tuyến</a>
+    <h1 id="tt-title"></h1>
+    <div class="grid" id="tt-books"></div>
+  </main>
+  <div id="footer-root"></div>
+
+  <script src="tuyen-tap-data.js"></script>
+  <script>
+    // Tên sách theo đúng mã số trong book.html
+    const names = ["Đừng Chạy Theo Số Đông", "Chiến Lược Marketing Thực Chiến", "Quản Trị Tài Chính Cá Nhân", "Chạy Trong Chánh Niệm", "Tư Duy Khởi Nghiệp Tinh Gọn", "Nghệ Thuật Kể Chuyện Thương Hiệu", "Lịch Sử Sài Gòn - Gia Định", "Những Mùa Gió Chướng", "Đọc Báo Cáo Tài Chính Dễ Hiểu", "Văn Hóa Đọc Đô Thị"];
+    window.BOOKS = names.map((title, i) => ({ id: i + 1, title, author: "" }));
+  </script>
+  <script src="header.js"></script>
+  <script>
+    const id = Number(new URLSearchParams(location.search).get("id"));
+    const tt = window.TUYEN_TAP.find((t) => t.id === id) || window.TUYEN_TAP[0];
+    document.title = `${tt.title} — Bến Nghé Books`;
+    document.getElementById("tt-title").textContent = tt.title;
+    document.getElementById("tt-books").innerHTML = window.BOOKS.filter((b) => tt.books.includes(b.id)).map((b) => `
+      <a class="card" href="book.html?id=${b.id}">
+        <div class="cover">${b.title}</div>
+        <p>${b.title}</p>
+      </a>`).join("");
+    document.getElementById("login-btn")?.addEventListener("click", () => alert("Chức năng tài khoản đang được xây dựng."));
+  </script>
+  <script src="footer.js"></script>
+</body>
+</html>
