@@ -24,6 +24,9 @@
       overflow-x: hidden;
     }
 
+    /* Giúp thanh menu luôn dính trên đầu khi cuộn trang */
+    #header-root { display: contents; }
+
     /* 1. Top Banner 1920x80px */
     .top-banner-wrap {
       width: 100%;
@@ -571,7 +574,7 @@
 
   <script>
     const SHELVES = [
-      { slug: "doc-nhieu", title: "Được Đọc Nhiều", subtitle: "Xếp hạng theo lượt đọc và cấu hình Admin", banner: "assets/banner-doc-nhieu-1920x441.png", all: true },
+      { slug: "doc-nhieu", title: "Được Đọc Nhiều", subtitle: "Những cuốn sách được độc giả đọc nhiều nhất", banner: "assets/banner-doc-nhieu-1920x441.png", all: true },
       { slug: "de-xuat", title: "Được Đề Xuất", subtitle: "Tuyển chọn bởi Ban biên tập Bến Nghé Books", banner: "assets/banner-de-xuat-1920x441.png", category: "Đề Xuất" },
       { slug: "kinh-doanh", title: "Kinh Doanh", subtitle: "Vận hành, chiến lược và khởi nghiệp", banner: "assets/banner-kinh-doanh-1920x441.png", category: "Kinh Doanh" },
       { slug: "tai-chinh", title: "Tài Chính", subtitle: "Quản trị dòng tiền, đầu tư và tích sản", banner: "assets/banner-tai-chinh-1920x441.png", category: "Tài Chính" },
@@ -636,14 +639,6 @@
     bannerImg.addEventListener("load", () => bannerEl.classList.add("has-image"));
     bannerImg.addEventListener("error", () => bannerImg.remove());
 
-    // Menu mobile
-    const menuToggle = document.getElementById("menu-toggle");
-    const navLinks = document.getElementById("nav-links");
-    menuToggle.addEventListener("click", () => {
-      const open = navLinks.classList.toggle("open");
-      menuToggle.setAttribute("aria-expanded", String(open));
-    });
-
     let activeSort = "views_desc";
     const BATCH_SIZE = 12;
     let renderedCount = 0;
@@ -655,7 +650,7 @@
       else if (mode === "newest") arr.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt) || b.id - a.id);
       else if (mode === "oldest") arr.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt) || a.id - b.id);
       else if (mode === "title_asc") arr.sort((a, b) => a.title.localeCompare(b.title, "vi", { sensitivity: "base" }));
-      else if (mode === "title_desc") arr.sort((a, b) => b.title.localeCompare(a.title, "vi", { sensitivity: "base" }) * -1);
+      else if (mode === "title_desc") arr.sort((a, b) => b.title.localeCompare(a.title, "vi", { sensitivity: "base" }));
       return arr;
     }
 
@@ -804,8 +799,6 @@
     const regError = document.getElementById("reg-error");
 
     document.getElementById("login-btn").addEventListener("click", () => {
-      navLinks.classList.remove("open");
-      menuToggle.setAttribute("aria-expanded", "false");
       loginBackdrop.classList.add("open");
     });
     document.getElementById("login-cancel").addEventListener("click", () => loginBackdrop.classList.remove("open"));
@@ -825,24 +818,18 @@
       registerForm.style.display = "block";
     });
 
+    // Chưa có database nên KHÔNG giả vờ đăng nhập / đăng ký thành công
+    const NOT_READY = "Chức năng tài khoản đang được xây dựng. Bạn vui lòng quay lại sau.";
     loginForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      const email = document.getElementById("login-email").value.trim();
-      document.getElementById("login-btn").textContent = email.split("@")[0];
-      loginBackdrop.classList.remove("open");
+      loginForm.reset();
+      alert(NOT_READY);
     });
 
     registerForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      const name = document.getElementById("reg-name").value.trim();
-      const email = document.getElementById("reg-email").value.trim().toLowerCase();
-      if (!/^[a-z0-9._%+-]+@gmail\.com$/.test(email)) {
-        regError.textContent = "Vui lòng nhập đúng định dạng @gmail.com.";
-        return;
-      }
-      regError.textContent = "Đã kiểm tra định dạng Gmail. Khi nối Supabase Auth, hệ thống sẽ gửi link xác nhận.";
-      document.getElementById("login-btn").textContent = name.split(" ").slice(-1)[0] || "Tài khoản";
-      setTimeout(() => loginBackdrop.classList.remove("open"), 900);
+      registerForm.reset();
+      regError.textContent = NOT_READY;
     });
 
     resetAndRender();
