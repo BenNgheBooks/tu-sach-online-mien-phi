@@ -135,8 +135,9 @@
       .menu-inner { padding: 10px 14px; gap: 8px; }
       .brand-text { display: none; }
       .header-right { flex: 1; min-width: 0; justify-content: flex-end; gap: 6px; }
-      .nav-search { flex: 1 1 auto; width: auto; min-width: 90px; }
-      .nav-search input { padding: 7px 9px; font-size: 12.5px; }
+      .nav-search { flex: 1 1 auto; width: auto; min-width: 90px; position: static; }
+      .nav-search input { padding: 7px 9px; font-size: 16px; }
+      .search-dropdown { left: 12px; right: 12px; width: auto; max-width: none; }
       .login-btn { padding: 7px 10px; font-size: 12px; }
     }
     @media (max-width: 900px) {
@@ -191,25 +192,27 @@
     toggle.setAttribute("aria-expanded", String(open));
   });
 
-  const loginBackdrop = document.getElementById("login-backdrop");
   document.getElementById("login-btn")?.addEventListener("click", () => {
     drawer.classList.remove("open");
     toggle.setAttribute("aria-expanded", "false");
-    if (loginBackdrop) loginBackdrop.classList.add("open");
+    // Tìm cửa sổ đăng nhập lúc bấm, để không bị lỗi khi trang chưa tải xong
+    document.getElementById("login-backdrop")?.classList.add("open");
   });
 
   const logoBtn = document.getElementById("logo-btn");
-  const popupBackdrop = document.getElementById("popup-backdrop");
-  if (logoBtn && popupBackdrop) {
-    logoBtn.addEventListener("click", (e) => {
+  logoBtn?.addEventListener("click", (e) => {
+    const popupBackdrop = document.getElementById("popup-backdrop");
+    if (popupBackdrop) {
       e.preventDefault();
       popupBackdrop.classList.add("open");
-    });
-  }
+    }
+  });
 
   const searchInput = document.getElementById("menu-search");
   const searchDropdown = document.getElementById("search-dropdown");
   const stripVN = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
+  // Chặn mã độc nằm trong tên sách hoặc tên tác giả
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   searchInput?.addEventListener("input", () => {
     const books = window.BOOKS || [];
@@ -218,7 +221,7 @@
     const qNorm = stripVN(q);
     const matches = books.filter((b) => stripVN(`${b.title} ${b.author}`).includes(qNorm)).slice(0, 8);
     searchDropdown.innerHTML = matches.length
-      ? matches.map((b) => `<div class="search-item" data-id="${b.id}"><strong>${b.title}</strong><br><span style="color:#5C6B82">${b.author}</span></div>`).join("")
+      ? matches.map((b) => `<div class="search-item" data-id="${esc(b.id)}"><strong>${esc(b.title)}</strong><br><span style="color:#5C6B82">${esc(b.author)}</span></div>`).join("")
       : `<div class="search-item" style="color:#5C6B82">Không tìm thấy sách phù hợp.</div>`;
     searchDropdown.querySelectorAll("[data-id]").forEach((el) => {
       el.addEventListener("click", () => {
