@@ -496,6 +496,16 @@
     }
       /* Giúp thanh menu luôn dính trên đầu khi cuộn trang */
     #header-root { display: contents; }
+      .tt-wrap { max-width: 1320px; margin: 28px auto 0; padding: 0 32px; }
+    .tt-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .tt-head h2 { margin: 0; font-size: 22px; color: #111827; }
+    .tt-head button { width: 38px; height: 38px; margin-left: 8px; border-radius: 50%; border: 1px solid #E6E1D8; background: #fff; color: #1B4686; font-size: 22px; cursor: pointer; }
+    .tt-row { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 10px; }
+    .tt-card { flex: 0 0 min(480px, 85%); scroll-snap-align: start; text-decoration: none; color: #111827; }
+    .tt-pic { aspect-ratio: 2 / 1; border-radius: 12px; overflow: hidden; position: relative; display: flex; align-items: center; justify-content: center; text-align: center; padding: 16px; background: linear-gradient(135deg, #133363, #275AA5); color: #FAF8F5; font-size: 22px; font-weight: 800; }
+    .tt-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .tt-card h3 { margin: 10px 0 0; font-size: 15px; }
+    @media (max-width: 900px) { .tt-wrap { padding: 0 16px; } }
   </style>
 </head>
 <body>
@@ -523,6 +533,29 @@
       </div>
     </div>
   </section>
+
+  <!-- Tuyển tập chọn lọc -->
+  <section class="tt-wrap" aria-label="Tuyển tập chọn lọc">
+    <div class="tt-head">
+      <h2>Tuyển tập chọn lọc</h2>
+      <div><button type="button" id="tt-prev" aria-label="Xem trước">&lsaquo;</button><button type="button" id="tt-next" aria-label="Xem tiếp">&rsaquo;</button></div>
+    </div>
+    <div class="tt-row" id="tt-row"></div>
+  </section>
+  <script src="tuyen-tap-data.js"></script>
+  <script>
+    (() => {
+      const row = document.getElementById("tt-row");
+      row.innerHTML = window.TUYEN_TAP.map((t) => `
+        <a class="tt-card" href="tuyen-tap.html?id=${t.id}">
+          <div class="tt-pic">${t.title}<img src="${t.image}" alt="${t.title}" onerror="this.remove()" /></div>
+          <h3>${t.title}</h3>
+        </a>`).join("");
+      const move = (dir) => row.scrollBy({ left: dir * row.clientWidth * 0.8, behavior: "smooth" });
+      document.getElementById("tt-prev").addEventListener("click", () => move(-1));
+      document.getElementById("tt-next").addEventListener("click", () => move(1));
+    })();
+  </script>
 
   <!-- Thanh thể loại + Sắp xếp + Lưới sách -->
   <main class="main-wrap">
