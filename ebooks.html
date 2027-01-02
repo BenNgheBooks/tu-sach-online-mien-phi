@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sách điện tử — Bến Nghé Books</title>
+  <title>Sách Trực Tuyến — Bến Nghé Books</title>
   <style>
     :root {
       --navy: #1B4686;
@@ -494,6 +494,8 @@
       .books-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
       .book-cover { aspect-ratio: 2 / 3; min-height: 175px; }
     }
+      /* Giúp thanh menu luôn dính trên đầu khi cuộn trang */
+    #header-root { display: contents; }
   </style>
 </head>
 <body>
@@ -504,19 +506,19 @@
   <!-- Tiêu đề trang -->
   <div class="page-header">
     <div>
-      <div class="breadcrumb"><a href="index.html">Trang chủ</a> / <span>Sách điện tử</span></div>
-      <h1 class="page-title">Sách điện tử</h1>
-      <p class="page-sub">Chọn thể loại để lọc theo tag ẩn do Admin gắn cho từng đầu sách.</p>
+      <div class="breadcrumb"><a href="index.html">Trang chủ</a> / <span>Sách Trực Tuyến</span></div>
+      <h1 class="page-title">Sách Trực Tuyến</h1>
+      <p class="page-sub">Chọn thể loại bạn quan tâm để tìm sách nhanh hơn.</p>
     </div>
     <div class="total-badge" id="total-badge">0 đầu sách</div>
   </div>
 
   <!-- Banner 1920x441px -->
-  <section class="cat-banner-wrap" aria-label="Banner Sách điện tử">
+  <section class="cat-banner-wrap" aria-label="Banner Sách Trực Tuyến">
     <div class="cat-banner" id="cat-banner">
-      <img id="cat-banner-img" src="assets/banner-ebooks-1920x441.png" alt="Banner Sách điện tử" />
+      <img id="cat-banner-img" src="assets/banner-ebooks-1920x441.png" alt="Banner Sách Trực Tuyến" />
       <div class="cat-banner-overlay">
-        <h2>Kho Sách điện tử Bến Nghé Books</h2>
+        <h2>Kho Sách Trực Tuyến Bến Nghé Books</h2>
         <p>Đọc sâu mọi lúc, lọc nhanh theo từng chuyên ngành và khám phá đầu sách mới mỗi tuần.</p>
       </div>
     </div>
@@ -626,12 +628,12 @@
       { id: 7, title: "Lịch Sử Sài Gòn - Gia Định", author: "Biên khảo Bến Nghé", tag: "MỚI", rating: 4.8, views: 1240, createdAt: "2026-12-25T09:00:00Z", color: "#1B4686", hiddenTags: ["van-hoa-lich-su"], desc: "Hành trình hình thành đô thị, văn hóa đọc và đời sống cư dân vùng đất phương Nam." },
       { id: 8, title: "Những Mùa Gió Chướng", author: "Trần Thanh", tag: "MIỄN PHÍ", rating: 4.6, views: 640, createdAt: "2026-12-05T09:00:00Z", color: "#5B21B6", hiddenTags: ["tieu-thuyet"], desc: "Tiểu thuyết về những chuyến đi dài, ký ức tuổi trẻ và sự bình yên sau biến cố." },
       { id: 9, title: "Đọc Báo Cáo Tài Chính Dễ Hiểu", author: "Lê Minh", tag: "MỚI", rating: 4.4, views: 590, createdAt: "2026-12-12T09:00:00Z", color: "#0F766E", hiddenTags: ["ke-toan", "tai-chinh", "kinh-doanh"], desc: "Giải mã bảng cân đối kế toán, báo cáo kết quả kinh doanh và lưu chuyển tiền tệ." },
-      { id: 10, title: "Dinh Dưỡng & Phòng Bệnh Hiện Đại", author: "BS. Minh Tâm", tag: "MIỄN PHÍ", rating: 4.7, views: 830, createdAt: "2026-12-08T09:00:00Z", color: "#0369A1", hiddenTags: ["y-khoa"], desc: "Kiến thức y khoa phổ thông dễ áp dụng cho giấc ngủ, dinh dưỡng và sức khỏe dài hạn." },
-      { id: 11, title: "Nguyên Lý Kế Toán Ứng Dụng", author: "ThS. Quốc Bảo", tag: "MỚI", rating: 4.6, views: 615, createdAt: "2026-11-28T09:00:00Z", color: "#334155", hiddenTags: ["ke-toan"], desc: "Hệ thống kiến thức kế toán căn bản gắn với tình huống thực tế tại doanh nghiệp Việt Nam." },
-      { id: 12, title: "Văn Hóa Đọc Đô Thị", author: "Bến Nghé Books", tag: "MIỄN PHÍ", rating: 4.7, views: 710, createdAt: "2026-11-24T09:00:00Z", color: "#475569", hiddenTags: ["van-hoa-lich-su", "tieu-thuyet"], desc: "Tập hợp bài viết về không gian đọc, hiệu sách độc lập và thói quen đọc sách thời số hóa." },
-      { id: 13, title: "Quản Trị Rủi Ro Doanh Nghiệp", author: "Phạm Anh Tuấn", tag: "MỚI", rating: 4.4, views: 520, createdAt: "2026-11-20T09:00:00Z", color: "#7C2D12", hiddenTags: ["kinh-doanh", "tai-chinh", "ke-toan"], desc: "Nhận diện rủi ro vận hành, tài chính và pháp lý cho doanh nghiệp vừa và nhỏ." },
-      { id: 14, title: "Y Học Dự Phòng Trong Gia Đình", author: "BS. Lan Anh", tag: "MIỄN PHÍ", rating: 4.5, views: 490, createdAt: "2026-11-16T09:00:00Z", color: "#0E7490", hiddenTags: ["y-khoa"], desc: "Cẩm nang theo dõi các chỉ số sức khỏe cơ bản và phòng ngừa bệnh mãn tính." },
-      { id: 15, title: "Bản Giao Hưởng Đêm Mưa", author: "Hải Yến", tag: "MỚI", rating: 4.6, views: 440, createdAt: "2026-11-12T09:00:00Z", color: "#4C1D95", hiddenTags: ["tieu-thuyet"], desc: "Tuyển tập truyện ngắn tinh tế xoay quanh những cuộc gặp gỡ bất ngờ giữa lòng phố thị." }
+      { id: 101, title: "Dinh Dưỡng & Phòng Bệnh Hiện Đại", author: "BS. Minh Tâm", tag: "MIỄN PHÍ", rating: 4.7, views: 830, createdAt: "2026-12-08T09:00:00Z", color: "#0369A1", hiddenTags: ["y-khoa"], desc: "Kiến thức y khoa phổ thông dễ áp dụng cho giấc ngủ, dinh dưỡng và sức khỏe dài hạn." },
+      { id: 102, title: "Nguyên Lý Kế Toán Ứng Dụng", author: "ThS. Quốc Bảo", tag: "MỚI", rating: 4.6, views: 615, createdAt: "2026-11-28T09:00:00Z", color: "#334155", hiddenTags: ["ke-toan"], desc: "Hệ thống kiến thức kế toán căn bản gắn với tình huống thực tế tại doanh nghiệp Việt Nam." },
+      { id: 10, title: "Văn Hóa Đọc Đô Thị", author: "Bến Nghé Books", tag: "MIỄN PHÍ", rating: 4.7, views: 710, createdAt: "2026-11-24T09:00:00Z", color: "#475569", hiddenTags: ["van-hoa-lich-su", "tieu-thuyet"], desc: "Tập hợp bài viết về không gian đọc, hiệu sách độc lập và thói quen đọc sách thời số hóa." },
+      { id: 103, title: "Quản Trị Rủi Ro Doanh Nghiệp", author: "Phạm Anh Tuấn", tag: "MỚI", rating: 4.4, views: 520, createdAt: "2026-11-20T09:00:00Z", color: "#7C2D12", hiddenTags: ["kinh-doanh", "tai-chinh", "ke-toan"], desc: "Nhận diện rủi ro vận hành, tài chính và pháp lý cho doanh nghiệp vừa và nhỏ." },
+      { id: 104, title: "Y Học Dự Phòng Trong Gia Đình", author: "BS. Lan Anh", tag: "MIỄN PHÍ", rating: 4.5, views: 490, createdAt: "2026-11-16T09:00:00Z", color: "#0E7490", hiddenTags: ["y-khoa"], desc: "Cẩm nang theo dõi các chỉ số sức khỏe cơ bản và phòng ngừa bệnh mãn tính." },
+      { id: 105, title: "Bản Giao Hưởng Đêm Mưa", author: "Hải Yến", tag: "MỚI", rating: 4.6, views: 440, createdAt: "2026-11-12T09:00:00Z", color: "#4C1D95", hiddenTags: ["tieu-thuyet"], desc: "Tuyển tập truyện ngắn tinh tế xoay quanh những cuộc gặp gỡ bất ngờ giữa lòng phố thị." }
     ];
 
     const genreNameMap = Object.fromEntries(GENRES.map((g) => [g.slug, g.name]));
@@ -641,13 +643,6 @@
     const bannerImg = document.getElementById("cat-banner-img");
     bannerImg.addEventListener("load", () => bannerEl.classList.add("has-image"));
     bannerImg.addEventListener("error", () => bannerImg.remove());
-
-    const menuToggle = document.getElementById("menu-toggle");
-    const navLinks = document.getElementById("nav-links");
-    menuToggle.addEventListener("click", () => {
-      const open = navLinks.classList.toggle("open");
-      menuToggle.setAttribute("aria-expanded", String(open));
-    });
 
     let activeGenre = "all";
     let activeSort = "views_desc";
@@ -683,7 +678,7 @@
       else if (activeSort === "newest") filtered.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt) || b.id - a.id);
       else if (activeSort === "oldest") filtered.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt) || a.id - b.id);
       else if (activeSort === "title_asc") filtered.sort((a, b) => a.title.localeCompare(b.title, "vi", { sensitivity: "base" }));
-      else if (activeSort === "title_desc") filtered.sort((a, b) => b.title.localeCompare(a.title, "vi", { sensitivity: "base" }) * -1);
+      else if (activeSort === "title_desc") filtered.sort((a, b) => b.title.localeCompare(a.title, "vi", { sensitivity: "base" }));
 
       return filtered;
     }
@@ -710,12 +705,18 @@
         .map((slug) => `<span class="detail-tag">${genreNameMap[slug] || slug}</span>`)
         .join("");
 
+      // book.html hiện mới có sách mã 1–10
+      const readBtn = document.getElementById("detail-read-btn");
+      if (book.id <= 10) {
+        readBtn.href = `book.html?id=${encodeURIComponent(book.id)}`;
+        readBtn.textContent = "Đọc ngay";
+      } else {
+        readBtn.removeAttribute("href");
+        readBtn.textContent = "Sắp ra mắt";
+      }
       detailBackdrop.classList.add("open");
     }
     document.getElementById("detail-close").addEventListener("click", () => detailBackdrop.classList.remove("open"));
-    document.getElementById("detail-read-btn").addEventListener("click", () => {
-      alert("Trang đọc sách sẽ được nối khi bạn thiết lập kho nội dung/Supabase.");
-    });
     detailBackdrop.addEventListener("click", (e) => { if (e.target === detailBackdrop) detailBackdrop.classList.remove("open"); });
 
     function createBookCard(book) {
@@ -812,8 +813,6 @@
     const regError = document.getElementById("reg-error");
 
     document.getElementById("login-btn").addEventListener("click", () => {
-      navLinks.classList.remove("open");
-      menuToggle.setAttribute("aria-expanded", "false");
       loginBackdrop.classList.add("open");
     });
     document.getElementById("login-cancel").addEventListener("click", () => loginBackdrop.classList.remove("open"));
@@ -833,24 +832,18 @@
       registerForm.style.display = "block";
     });
 
+    // Chưa có database nên KHÔNG giả vờ đăng nhập / đăng ký thành công
+    const NOT_READY = "Chức năng tài khoản đang được xây dựng. Bạn vui lòng quay lại sau.";
     loginForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      const email = document.getElementById("login-email").value.trim();
-      document.getElementById("login-btn").textContent = email.split("@")[0];
-      loginBackdrop.classList.remove("open");
+      loginForm.reset();
+      alert(NOT_READY);
     });
 
     registerForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      const name = document.getElementById("reg-name").value.trim();
-      const email = document.getElementById("reg-email").value.trim().toLowerCase();
-      if (!/^[a-z0-9._%+-]+@gmail\.com$/.test(email)) {
-        regError.textContent = "Vui lòng nhập đúng định dạng @gmail.com.";
-        return;
-      }
-      regError.textContent = "Đã kiểm tra định dạng Gmail. Khi nối Supabase Auth, hệ thống sẽ gửi link xác nhận.";
-      document.getElementById("login-btn").textContent = name.split(" ").slice(-1)[0] || "Tài khoản";
-      setTimeout(() => loginBackdrop.classList.remove("open"), 900);
+      registerForm.reset();
+      regError.textContent = NOT_READY;
     });
 
     renderGenreTabs();
@@ -859,16 +852,5 @@
 
   <div id="footer-root"></div>
   <script src="footer.js"></script>
-
-  <script>
-  document.addEventListener("click", function (e) {
-    const card = e.target.closest("[data-book-id], [data-id]");
-    const btn = document.getElementById("detail-read-btn");
-    if (card && btn) {
-      const id = card.getAttribute("data-book-id") || card.getAttribute("data-id");
-      if (id) btn.href = "book.html?id=" + encodeURIComponent(id);
-    }
-  });
-  </script>
 </body>
 </html>
