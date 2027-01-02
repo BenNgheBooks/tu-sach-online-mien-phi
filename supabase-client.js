@@ -1,6 +1,6 @@
 (function () {
   const SUPABASE_URL = "https://ncjzzsjfqomxslhduvrf.supabase.co";
-  const SUPABASE_ANON_KEY = "DAN_PUBLISHABLE_HOAC_ANON_KEY_VAO_DAY";
+  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5janp6c2pmcW9teHNsaGR1dnJmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg4NjEzMDcsImV4cCI6MjExNDQzNzMwN30.3NRMc49J2n1lvQU1Y3MfOUmr3TlzTwizikEdzrmXdc0";
 
   const sdkReady = new Promise((resolve) => {
     if (window.supabase?.createClient) return resolve();
