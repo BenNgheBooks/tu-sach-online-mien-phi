@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Quản lý cá nhân — Bến Nghé Books</title>
+  <style>
+    :root {
+      --navy: #1B4686;
+      --navy-dark: #133363;
+      --gold: #EBD399;
+      --panel: #14181F;
+      --card: #1B212C;
+      --border: rgba(255,255,255,0.12);
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --emerald: #10B981;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; min-height: 100vh;
+      background: #0D1015; color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--navy-dark); padding: 12px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+    .brand-link { color: #FAF8F5; text-decoration: none; font-weight: 800; font-size: 16px; display: inline-flex; align-items: center; gap: 8px; }
+
+    .wrap {
+      max-width: 1180px; margin: 28px auto 60px; padding: 0 20px;
+      display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 24px; align-items: start;
+    }
+
+    /* Cột trái giống mẫu ảnh */
+    .profile-card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 18px; padding: 20px;
+    }
+    .profile-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .profile-name { font-size: 20px; font-weight: 800; overflow-wrap: anywhere; }
+    .profile-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+    .profile-avatar {
+      width: 54px; height: 54px; border-radius: 999px; flex-shrink: 0;
+      background: linear-gradient(135deg, #34D399, var(--navy));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; font-weight: 800; color: #FFFFFF;
+    }
+    .badge-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .pill { background: rgba(255,255,255,0.08); border: 1px solid var(--border); padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .btn-emerald {
+      width: 100%; border: 0; border-radius: 12px; padding: 11px 14px;
+      background: var(--emerald); color: #052E16; font-weight: 800; font-size: 14px;
+      cursor: pointer; margin-bottom: 10px;
+    }
+    .side-nav { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; border-top: 1px solid var(--border); padding-top: 12px; }
+    .side-btn {
+      width: 100%; border: 0; background: transparent; color: var(--text);
+      text-align: left; padding: 11px 12px; border-radius: 10px;
+      font-size: 14px; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .side-btn:hover { background: rgba(255,255,255,0.07); }
+    .side-btn.active { background: rgba(27,70,134,0.45); color: var(--gold); }
+    .side-btn.danger { color: #FCA5A5; margin-top: 8px; border-top: 1px solid var(--border); border-radius: 0; padding-top: 14px; }
+
+    /* Cột nội dung chính */
+    .main-card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 18px; padding: 24px; min-height: 460px;
+    }
+    .section-title { margin: 0 0 16px; font-size: 20px; font-weight: 800; color: var(--gold); }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; font-weight: 700; }
+    .field input, .field textarea {
+      width: 100%; padding: 11px 13px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--card); color: var(--text); font-family: inherit;
+    }
+    .btn-gold { background: var(--gold); color: var(--navy-dark); border: 0; border-radius: 10px; padding: 10px 18px; font-weight: 800; cursor: pointer; }
+
+    .book-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+    .book-item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .book-item-title { font-weight: 800; margin-bottom: 4px; }
+    .book-item-sub { font-size: 12.5px; color: var(--muted); margin-bottom: 10px; }
+    .link-btn { color: var(--gold); text-decoration: none; font-size: 13px; font-weight: 700; }
+
+    .cmt-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px 16px; margin-bottom: 12px; cursor: pointer;
+    }
+    .cmt-card:hover { border-color: var(--gold); }
+    .cmt-head { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--gold); font-weight: 700; margin-bottom: 6px; }
+    .cmt-quote { font-size: 12.5px; color: var(--muted); font-style: italic; margin-bottom: 6px; }
+    .cmt-reply { margin-top: 10px; padding: 10px 12px; border-left: 3px solid var(--emerald); background: rgba(16,185,129,0.08); border-radius: 8px; font-size: 13px; }
+
+    @media (max-width: 860px) {
+      .wrap { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand-link" href="index.html">← Bến Nghé Books</a>
+    <div id="bn-user-menu-root"></div>
+  </header>
+
+  <main class="wrap">
+    <aside class="profile-card">
+      <div class="profile-head">
+        <div>
+          <div class="profile-name" id="acc-name">Độc giả</div>
+          <div class="profile-sub" id="acc-email"></div>
+        </div>
+        <div class="profile-avatar" id="acc-avatar">Đ</div>
+      </div>
+      <div class="badge-row">
+        <span class="pill">Gói thường</span>
+        <span class="pill">★ Độc giả</span>
+      </div>
+      <button type="button" class="btn-emerald" onclick="alert('Tính năng hội viên sẽ mở khi nối cổng thanh toán.')">Trở thành hội viên</button>
+
+      <nav class="side-nav">
+        <button type="button" class="side-btn active" data-tab="profile">👤 Quản lý tài khoản</button>
+        <button type="button" class="side-btn" data-tab="library">📚 Tủ sách cá nhân</button>
+        <button type="button" class="side-btn" data-tab="comments">💬 Bình luận &amp; phản hồi Admin</button>
+        <button type="button" class="side-btn" data-tab="support">🎧 Hỗ trợ khách hàng</button>
+        <button type="button" class="side-btn danger" id="side-logout">↪ Đăng xuất</button>
+      </nav>
+    </aside>
+
+    <section class="main-card">
+      <div class="tab-pane active" id="pane-profile">
+        <h1 class="section-title">Quản lý tài khoản</h1>
+        <form id="profile-form">
+          <div class="field">
+            <label for="inp-name">Tên hiển thị</label>
+            <input type="text" id="inp-name" required />
+          </div>
+          <div class="field">
+            <label for="inp-email">Email / Số điện thoại</label>
+            <input type="text" id="inp-email" readonly />
+          </div>
+          <button type="submit" class="btn-gold">Lưu thay đổi</button>
+        </form>
+      </div>
+
+      <div class="tab-pane" id="pane-library">
+        <h1 class="section-title">Tủ sách cá nhân</h1>
+        <div class="book-list" id="fav-books-list"></div>
+      </div>
+
+      <div class="tab-pane" id="pane-comments">
+        <h1 class="section-title">Bình luận riêng tư &amp; phản hồi của Admin</h1>
+        <p style="font-size:13.5px;color:var(--muted);margin-top:-8px;margin-bottom:16px;">
+          Bấm vào từng bình luận để mở đúng cuốn sách và chương bạn đã đặt câu hỏi.
+        </p>
+        <div id="my-comments-list"></div>
+      </div>
+
+      <div class="tab-pane" id="pane-support">
+        <h1 class="section-title">Hỗ trợ khách hàng</h1>
+        <p style="font-size:14px;line-height:1.7;color:var(--muted);">
+          Cần hỗ trợ về tài khoản, bản quyền sách hoặc đồng bộ ghi chú? Gửi câu hỏi trực tiếp qua mục <strong>Bình luận &amp; phản hồi Admin</strong> hoặc liên hệ đội ngũ Bến Nghé Books.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <script src="user-menu.js"></script>
+  <script>
+    const BOOKS = [
+      { id: 1, title: "Đừng Chạy Theo Số Đông", author: "Kiên Trần" },
+      { id: 2, title: "Chiến Lược Marketing Thực Chiến", author: "Bến Nghé Studio" },
+      { id: 3, title: "Quản Trị Tài Chính Cá Nhân", author: "Nguyễn Hoàng" },
+      { id: 4, title: "Chạy Trong Chánh Niệm", author: "Mackenzie L. Havey" },
+      { id: 5, title: "Tư Duy Khởi Nghiệp Tinh Gọn", author: "Eric Ries (Tóm lược)" },
+      { id: 6, title: "Nghệ Thuật Kể Chuyện Thương Hiệu", author: "Minh Khôi" },
+      { id: 7, title: "Lịch Sử Sài Gòn - Gia Định", author: "Biên khảo Bến Nghé" },
+      { id: 8, title: "Những Mùa Gió Chướng", author: "Trần Thanh" },
+      { id: 9, title: "Đọc Báo Cáo Tài Chính Dễ Hiểu", author: "Lê Minh" },
+      { id: 10, title: "Văn Hóa Đọc Đô Thị", author: "Bến Nghé Books" }
+    ];
+
+    const user = JSON.parse(localStorage.getItem("bn_demo_user") || "null");
+    if (!user) {
+      window.location.href = "index.html";
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".side-btn[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+      document.querySelectorAll(".tab-pane").forEach((p) => p.classList.toggle("active", p.id === `pane-${tab}`));
+    }
+
+    document.querySelectorAll(".side-btn[data-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById("side-logout").addEventListener("click", () => {
+      localStorage.removeItem("bn_demo_user");
+      window.location.href = "index.html";
+    });
+
+    function renderProfile() {
+      const name = user.name || user.email;
+      document.getElementById("acc-name").textContent = name;
+      document.getElementById("acc-email").textContent = user.email || "";
+      document.getElementById("acc-avatar").textContent = name.trim().charAt(0).toUpperCase();
+      document.getElementById("inp-name").value = name;
+      document.getElementById("inp-email").value = user.email || "";
+    }
+
+    document.getElementById("profile-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      user.name = document.getElementById("inp-name").value.trim() || user.email;
+      localStorage.setItem("bn_demo_user", JSON.stringify(user));
+      renderProfile();
+      window.BNUserMenu?.render();
+      alert("Đã lưu thông tin tài khoản.");
+    });
+
+    function renderLibrary() {
+      const favIds = JSON.parse(localStorage.getItem("bn_favorites") || "[]");
+      const readerState = JSON.parse(localStorage.getItem("bennghe_reader_state_v1") || "{}");
+      const bookmarks = readerState.bookmarks || {};
+      const host = document.getElementById("fav-books-list");
+
+      if (!favIds.length) {
+        host.innerHTML = `<div style="color:var(--muted);font-size:14px;">Bạn chưa lưu cuốn sách nào vào tủ sách yêu thích.</div>`;
+        return;
+      }
+
+      host.innerHTML = favIds.map((id) => {
+        const b = BOOKS.find((x) => x.id === id) || { id, title: `Sách #${id}`, author: "Bến Nghé Books" };
+        const bmChapter = bookmarks[`${user.email}:${id}`] || 1;
+        return `
+          <div class="book-item">
+            <div class="book-item-title">${b.title}</div>
+            <div class="book-item-sub">${b.author} · Đánh dấu: Chương ${bmChapter}</div>
+            <a class="link-btn" href="reader.html?id=${encodeURIComponent(id)}&chapter=${bmChapter}">Đọc tiếp →</a>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderComments() {
+      const all = JSON.parse(localStorage.getItem("bn_inline_comments") || "[]");
+      const mine = all.filter((c) => c.userEmail === user.email);
+      const host = document.getElementById("my-comments-list");
+
+      if (!mine.length) {
+        host.innerHTML = `<div style="color:var(--muted);font-size:14px;">Bạn chưa có bình luận riêng tư nào gửi Admin.</div>`;
+        return;
+      }
+
+      host.innerHTML = mine.map((c) => {
+        const target = c.link || `reader.html?id=${encodeURIComponent(c.bookId)}&chapter=${c.chapter}`;
+        return `
+          <div class="cmt-card" onclick="window.location.href='${target}'">
+            <div class="cmt-head">
+              <span>${c.bookTitle} · Chương ${c.chapter}</span>
+              <span>${c.createdAt || ""}</span>
+            </div>
+            ${c.quote ? `<div class="cmt-quote">“${c.quote}”</div>` : ""}
+            <div>${c.text}</div>
+            ${c.adminReply
+              ? `<div class="cmt-reply"><strong>Admin trả lời:</strong> ${c.adminReply}</div>`
+              : `<div style="font-size:12px;color:var(--muted);margin-top:8px;">Đang chờ Admin trả lời...</div>`}
+          </div>
+        `;
+      }).join("");
+    }
+
+    const tabParam = new URLSearchParams(location.search).get("tab");
+    if (["profile", "library", "comments", "support"].includes(tabParam)) {
+      switchTab(tabParam);
+    }
+
+    renderProfile();
+    renderLibrary();
+    renderComments();
+  </script>
+</body>
+</html>
