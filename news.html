@@ -539,6 +539,8 @@
       .article-thumb { width: 126px; height: 92px; }
       .footer-banners-grid { grid-template-columns: 1fr; }
     }
+      /* Giúp thanh menu luôn dính trên đầu khi cuộn trang */
+    #header-root { display: contents; }
   </style>
 </head>
 <body>
@@ -549,7 +551,7 @@
     <div>
       <div class="breadcrumb"><a href="index.html">Trang chủ</a> / <span>Bản tin</span></div>
       <h1 class="page-title">Bản tin Bến Nghé Books</h1>
-      <p class="page-sub">Tin tức nổi bật theo điểm kết hợp, 10 sách mới phát hành và dòng tin cập nhật.</p>
+      <p class="page-sub">Tin tức nổi bật, sách mới phát hành và dòng tin cập nhật.</p>
     </div>
   </div>
 
@@ -568,7 +570,7 @@
     <section class="section-block" aria-label="Tin tức nổi bật">
       <div class="section-head">
         <h2 class="section-title">Tin tức nổi bật</h2>
-        <span class="section-note">Xếp hạng: (Xem×1) + (Bình luận×5) − (Giờ×2)</span>
+        
       </div>
       <div class="featured-grid" id="featured-grid"></div>
     </section>
@@ -577,7 +579,7 @@
     <section class="section-block" aria-label="Sách mới phát hành">
       <div class="section-head">
         <h2 class="section-title">Sách mới phát hành</h2>
-        <span class="section-note" id="upcoming-note">Hiển thị tối đa 10 cuốn gần nhất</span>
+        <span class="section-note" id="upcoming-note"></span>
       </div>
       <div class="upcoming-track" id="upcoming-track"></div>
       <div class="upcoming-actions" id="upcoming-actions"></div>
@@ -587,7 +589,7 @@
     <section class="section-block" aria-label="Tin tức">
       <div class="section-head">
         <h2 class="section-title">Tin tức</h2>
-        <span class="section-note" id="feed-note">Mới nhất lên đầu · 25 bài/trang</span>
+        <span class="section-note" id="feed-note">Mới nhất lên đầu</span>
       </div>
       <div class="content-layout">
         <div>
@@ -612,34 +614,6 @@
       <div style="margin-top:20px; text-align:right;">
         <button type="button" class="btn-navy" id="reader-close">Đóng</button>
       </div>
-    </div>
-  </div>
-
-  <!-- Modal Đăng nhập / Đăng ký -->
-  <div class="modal-backdrop" id="login-backdrop" role="dialog" aria-modal="true" aria-label="Tài khoản độc giả">
-    <div class="modal-card">
-      <div class="modal-tabs">
-        <button type="button" class="modal-tab active" id="tab-login">Đăng nhập</button>
-        <button type="button" class="modal-tab" id="tab-register">Đăng ký</button>
-      </div>
-      <form id="login-form">
-        <input type="email" id="login-email" placeholder="Email của bạn" required />
-        <input type="password" id="login-pass" placeholder="Mật khẩu" required />
-        <div class="modal-actions">
-          <button type="button" class="btn-ghost" id="login-cancel">Đóng</button>
-          <button type="submit" class="btn-navy">Đăng nhập</button>
-        </div>
-      </form>
-      <form id="register-form" style="display:none;">
-        <input type="text" id="reg-name" placeholder="Họ và tên" required />
-        <input type="email" id="reg-email" placeholder="Gmail (ví dụ: ten@gmail.com)" required />
-        <input type="password" id="reg-pass" placeholder="Mật khẩu (tối thiểu 6 ký tự)" minlength="6" required />
-        <div class="form-error" id="reg-error"></div>
-        <div class="modal-actions">
-          <button type="button" class="btn-ghost" id="reg-cancel">Đóng</button>
-          <button type="submit" class="btn-navy">Đăng ký</button>
-        </div>
-      </form>
     </div>
   </div>
 
@@ -720,20 +694,20 @@
         <div class="featured-side-list">
           ${left.map((p) => `
             <div class="featured-mini" data-id="${p.id}">
-              <img src="${p.cover || "assets/news-thumb.png"}" alt="${p.title}" onerror="this.style.background='#1B4686'" />
+              <img src="${p.cover || "assets/news-thumb.png"}" alt="${p.title}" onerror="this.onerror=null;this.src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'" />
               <div><h4>${p.title}</h4><span>${formatDateTime(p.syncedAt)}</span></div>
             </div>
           `).join("")}
         </div>
         <div class="featured-center" data-id="${center.id}">
-          <img class="featured-hero-img" src="${center.cover || "assets/news-hero.png"}" alt="${center.title}" onerror="this.style.background='#133363'" />
+          <img class="featured-hero-img" src="${center.cover || "assets/news-hero.png"}" alt="${center.title}" onerror="this.onerror=null;this.src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'" />
           <h3>${center.title}</h3>
           <p class="featured-sub-bullet">• ${center.desc}</p>
         </div>
         <div class="featured-right-list">
           ${right.map((p) => `
             <div class="featured-right-card" data-id="${p.id}">
-              <img src="${p.cover || "assets/news-right.png"}" alt="${p.title}" onerror="this.style.background='#1B4686'" />
+              <img src="${p.cover || "assets/news-right.png"}" alt="${p.title}" onerror="this.onerror=null;this.src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'" />
               <h4>${p.title}</h4>
             </div>
           `).join("")}
@@ -752,7 +726,6 @@
       const track = document.getElementById("upcoming-track");
       const actions = document.getElementById("upcoming-actions");
       const slice = upcomingPosts.slice(upcomingPage * 5, upcomingPage * 5 + 5);
-      document.getElementById("upcoming-note").textContent = `Đang hiện ${upcomingPosts.length}/10 cuốn gần nhất (cuốn #11+ tự chuyển xuống tin bên dưới)`;
       track.innerHTML = slice.map((p) => `
         <article class="upcoming-card" data-id="${p.id}">
           <div class="upcoming-thumb">
@@ -771,7 +744,7 @@
           if (item) openPost(item);
         });
       });
-      actions.innerHTML = [0, 1].map((pg) => `<button type="button" class="btn-pill ${pg === upcomingPage ? "active" : ""}" data-pg="${pg}">Trang ${pg + 1}</button>`).join("");
+      actions.innerHTML = (upcomingPosts.length > 5 ? [0, 1] : []).map((pg) => `<button type="button" class="btn-pill ${pg === upcomingPage ? "active" : ""}" data-pg="${pg}">Trang ${pg + 1}</button>`).join("");
       actions.querySelectorAll("button").forEach((btn) => btn.addEventListener("click", () => { upcomingPage = Number(btn.dataset.pg); renderUpcoming(); }));
     }
 
@@ -830,13 +803,6 @@
       `).join("");
     }
 
-    const menuToggle = document.getElementById("menu-toggle");
-    const navLinks = document.getElementById("nav-links");
-    menuToggle.addEventListener("click", () => {
-      const open = navLinks.classList.toggle("open");
-      menuToggle.setAttribute("aria-expanded", String(open));
-    });
-
     // Tìm kiếm mờ trên menu
     const stripVN = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
     const searchInput = document.getElementById("menu-search");
@@ -858,56 +824,6 @@
     });
     document.addEventListener("click", (e) => { if (!e.target.closest(".nav-search")) searchDropdown.classList.remove("open"); });
 
-    // Modal Đăng nhập / Đăng ký
-    const loginBackdrop = document.getElementById("login-backdrop");
-    const tabLogin = document.getElementById("tab-login");
-    const tabRegister = document.getElementById("tab-register");
-    const loginForm = document.getElementById("login-form");
-    const registerForm = document.getElementById("register-form");
-    const regError = document.getElementById("reg-error");
-
-    document.getElementById("login-btn").addEventListener("click", () => {
-      navLinks.classList.remove("open");
-      menuToggle.setAttribute("aria-expanded", "false");
-      loginBackdrop.classList.add("open");
-    });
-    document.getElementById("login-cancel").addEventListener("click", () => loginBackdrop.classList.remove("open"));
-    document.getElementById("reg-cancel").addEventListener("click", () => loginBackdrop.classList.remove("open"));
-    loginBackdrop.addEventListener("click", (e) => { if (e.target === loginBackdrop) loginBackdrop.classList.remove("open"); });
-
-    tabLogin.addEventListener("click", () => {
-      tabLogin.classList.add("active");
-      tabRegister.classList.remove("active");
-      loginForm.style.display = "block";
-      registerForm.style.display = "none";
-    });
-    tabRegister.addEventListener("click", () => {
-      tabRegister.classList.add("active");
-      tabLogin.classList.remove("active");
-      loginForm.style.display = "none";
-      registerForm.style.display = "block";
-    });
-
-    loginForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const email = document.getElementById("login-email").value.trim();
-      document.getElementById("login-btn").textContent = email.split("@")[0];
-      loginBackdrop.classList.remove("open");
-    });
-
-    registerForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const name = document.getElementById("reg-name").value.trim();
-      const email = document.getElementById("reg-email").value.trim().toLowerCase();
-      if (!/^[a-z0-9._%+-]+@gmail\.com$/.test(email)) {
-        regError.textContent = "Vui lòng nhập đúng định dạng @gmail.com.";
-        return;
-      }
-      regError.textContent = "Đã kiểm tra định dạng Gmail. Khi nối Supabase Auth, hệ thống sẽ gửi link xác nhận.";
-      document.getElementById("login-btn").textContent = name.split(" ").slice(-1)[0] || "Tài khoản";
-      setTimeout(() => loginBackdrop.classList.remove("open"), 900);
-    });
-
     const bannerImg = document.getElementById("cat-banner-img");
     bannerImg.addEventListener("load", () => document.getElementById("cat-banner").classList.add("has-image"));
     bannerImg.addEventListener("error", () => bannerImg.remove());
@@ -916,6 +832,10 @@
     renderUpcoming();
     renderFeed();
     renderBanners();
+
+    // Bài ở trang chủ có link news.html?post=... sẽ mở trang đọc bài
+    const slug = new URLSearchParams(location.search).get("post");
+    if (slug === "ra-mat-tu-sach-cuoi-nam-2026") location.replace(`post.html?type=news&post=${encodeURIComponent(slug)}`);
   </script>
 
   <div id="footer-root"></div>
