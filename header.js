@@ -171,7 +171,7 @@
             <input type="search" id="menu-search" placeholder="Tìm sách..." autocomplete="off" />
             <div class="search-dropdown" id="search-dropdown"></div>
           </div>
-          <button type="button" class="login-btn" id="login-btn">Đăng nhập</button>
+          <div id="bn-user-menu-root"></div>
           <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="mobile-drawer" aria-label="Mở menu">&#9776;</button>
         </div>
       </div>
@@ -192,11 +192,42 @@
     toggle.setAttribute("aria-expanded", String(open));
   });
 
-  document.getElementById("login-btn")?.addEventListener("click", () => {
-    drawer.classList.remove("open");
-    toggle.setAttribute("aria-expanded", "false");
-    // Tìm cửa sổ đăng nhập lúc bấm, để không bị lỗi khi trang chưa tải xong
-    document.getElementById("login-backdrop")?.classList.add("open");
+  // Tích hợp user-menu.js để thay nút "Đăng nhập" bằng chuông + avatar + mũi tên khi đã đăng nhập
+  function syncUserMenu() {
+    if (window.BNUserMenu && typeof window.BNUserMenu.render === "function") {
+      window.BNUserMenu.render("bn-user-menu-root");
+      const loginBtn = document.getElementById("login-btn");
+      if (loginBtn && !loginBtn.dataset.bnBound) {
+        loginBtn.className = "login-btn";
+        loginBtn.dataset.bnBound = "1";
+        loginBtn.addEventListener("click", () => {
+          drawer.classList.remove("open");
+          toggle.setAttribute("aria-expanded", "false");
+          document.getElementById("login-backdrop")?.classList.add("open");
+        });
+      }
+      return true;
+    }
+    return false;
+  }
+
+  if (!syncUserMenu()) {
+    const existingScript = document.querySelector('script[src*="user-menu.js"]');
+    if (existingScript) {
+      existingScript.addEventListener("load", syncUserMenu, { once: true });
+    } else {
+      const s = document.createElement("script");
+      s.src = "user-menu.js";
+      s.onload = syncUserMenu;
+      document.head.appendChild(s);
+    }
+  }
+
+  window.addEventListener("bn:auth-changed", syncUserMenu);
+  window.addEventListener("storage", (e) => {
+    if (e.key === "bn_demo_user" || e.key === "bn_inline_comments") {
+      syncUserMenu();
+    }
   });
 
   const logoBtn = document.getElementById("logo-btn");
@@ -211,7 +242,6 @@
   const searchInput = document.getElementById("menu-search");
   const searchDropdown = document.getElementById("search-dropdown");
   const stripVN = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
-  // Chặn mã độc nằm trong tên sách hoặc tên tác giả
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   searchInput?.addEventListener("input", () => {
