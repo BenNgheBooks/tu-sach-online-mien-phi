@@ -160,7 +160,7 @@
         </a>
 
         <nav class="desktop-nav" aria-label="Điều hướng chính">
-          <a href="ebooks.html">Sách điện tử</a>
+          <a href="ebooks.html">Sách Trực Tuyến</a>
           <a href="reviews.html">Tóm tắt sách</a>
           <a href="news.html">Bản tin</a>
           <a href="https://bennghebooks.com" target="_blank" rel="noopener">Bến Nghé Books</a>
@@ -177,7 +177,7 @@
       </div>
 
       <nav class="mobile-drawer" id="mobile-drawer" aria-label="Menu di động">
-        <a href="ebooks.html">Sách điện tử</a>
+        <a href="ebooks.html">Sách Trực Tuyến</a>
         <a href="reviews.html">Tóm tắt sách</a>
         <a href="news.html">Bản tin</a>
         <a href="https://bennghebooks.com" target="_blank" rel="noopener">Bến Nghé Books</a>
