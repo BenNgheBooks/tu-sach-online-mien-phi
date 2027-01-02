@@ -1,246 +1,217 @@
-(function () {
-  const mount = document.getElementById("header-root");
-  if (!mount) return;
-
-  document.querySelectorAll(".top-banner-wrap").forEach((el) => {
-    if (!mount.contains(el)) el.remove();
-  });
-
-  document.querySelectorAll("header.menu-bar").forEach((el) => {
-    if (!mount.contains(el)) el.remove();
-  });
-
-  const styleId = "bn-header-style";
-  let style = document.getElementById(styleId);
-  if (!style) {
-    style = document.createElement("style");
-    style.id = styleId;
-    document.head.appendChild(style);
-  }
-
-  style.textContent = `
-    .top-banner-wrap {
-      width: 100%; height: 80px; background: #133363;
-      display: flex; justify-content: center; overflow: hidden;
+(() => {
+  const FOOTER_CSS = `
+    .site-footer {
+      background: linear-gradient(180deg, #1B4686 0%, #133363 100%);
+      color: #FAF8F5;
+      border-top: 3px solid #EBD399;
+      margin-top: 32px;
     }
-    .top-banner {
-      width: 100%; max-width: 1920px; height: 80px; position: relative;
-      display: flex; align-items: center; justify-content: center;
-      color: #FAF8F5; background: linear-gradient(90deg, #133363, #1B4686, #133363);
+    .footer-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 44px 32px 36px;
+      display: grid;
+      grid-template-columns: 310px repeat(4, minmax(0, 1fr));
+      gap: 32px 28px;
+      align-items: start;
     }
-    .top-banner img { width: 100%; height: 80px; object-fit: cover; display: block; }
-    .top-banner-fallback {
-      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-      padding: 0 16px; font-size: 13px; font-weight: 600; text-align: center;
+    .footer-brand-logo {
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      color: #FAF8F5;
+      line-height: 1.05;
+      margin: 0 0 8px;
     }
-    .top-banner img.loaded + .top-banner-fallback { display: none; }
-
-    .menu-bar {
-      position: sticky; top: 0; z-index: 40;
-      background: #1B4686; color: #FAF8F5;
-      border-bottom: 1px solid rgba(250, 248, 245, 0.14);
+    .footer-brand-logo span { color: #EBD399; }
+    .footer-company { margin: 0 0 14px; font-size: 13px; color: rgba(250, 248, 245, 0.86); }
+    .footer-contacts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px 18px;
+      font-size: 13px;
+      color: #FAF8F5;
+      margin-bottom: 20px;
     }
-    .menu-inner {
-      max-width: 1320px; margin: 0 auto; padding: 12px 24px;
-      display: flex; align-items: center; justify-content: space-between; gap: 16px;
-    }
-    .menu-bar .brand-link,
-    .menu-bar #logo-btn {
-      background: transparent !important; border: 0 !important; outline: none !important;
-      box-shadow: none !important; padding: 0 !important; color: #FAF8F5;
-      font-size: 20px; font-weight: 700; cursor: pointer; text-decoration: none;
-      display: inline-flex; align-items: center; gap: 10px; flex-shrink: 0;
-    }
-    .brand-mark {
-      width: 30px; height: 30px; border-radius: 7px;
-      background: #FAF8F5; color: #1B4686;
-      display: inline-flex; align-items: center; justify-content: center;
-      font-size: 13px; font-weight: 800; flex-shrink: 0;
-    }
-
-    .desktop-nav {
-      display: flex; align-items: center; gap: 18px;
-    }
-    .desktop-nav a {
-      color: #FAF8F5; text-decoration: none; font-size: 14px; font-weight: 500;
-      padding: 6px 2px; white-space: nowrap;
-    }
-    .desktop-nav a:hover { color: #EBD399; }
-
-    .header-right {
-      display: flex; align-items: center; gap: 10px; flex-shrink: 0;
-    }
-    .nav-search {
-      position: relative; width: 210px; flex-shrink: 0;
-    }
-    .nav-search input {
-      width: 100%; padding: 7px 12px; border-radius: 8px;
-      border: 1px solid rgba(250, 248, 245, 0.35);
-      background: rgba(255, 255, 255, 0.14); color: #FAF8F5; font-size: 13px; outline: none;
+    .footer-contacts a { color: #FAF8F5; text-decoration: none; }
+    .footer-contacts a:hover { color: #EBD399; text-decoration: underline; }
+    .footer-app-row { display: flex; align-items: center; gap: 16px; }
+    .footer-qr-frame {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      padding: 8px;
+      background: #FFFFFF;
+      flex-shrink: 0;
       box-sizing: border-box;
     }
-    .nav-search input::placeholder { color: rgba(250, 248, 245, 0.72); }
-    .search-dropdown {
-      position: absolute; top: calc(100% + 6px); right: 0; width: 320px; max-width: calc(100vw - 24px);
-      max-height: 320px; overflow-y: auto; background: #FFFFFF; color: #162238;
-      border: 1px solid #E6E1D8; border-radius: 10px;
-      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.22); display: none; z-index: 60;
+    .footer-qr-frame::before,
+    .footer-qr-frame::after,
+    .footer-qr-corners::before,
+    .footer-qr-corners::after {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-color: #EBD399;
+      border-style: solid;
+      pointer-events: none;
     }
-    .search-dropdown.open { display: block; }
-    .search-item { padding: 10px 12px; border-bottom: 1px solid #F1ECE4; cursor: pointer; font-size: 13px; }
-    .search-item:last-child { border-bottom: 0; }
-    .search-item:hover { background: #FAF8F5; }
-
-    .login-btn {
-      color: #1B4686; background: #FAF8F5; font-size: 13px; font-weight: 600;
-      border: 1px solid #FAF8F5; border-radius: 8px;
-      padding: 7px 13px; cursor: pointer; white-space: nowrap; flex-shrink: 0;
-      width: auto;
-    }
-    .login-btn:hover { color: #133363; background: #EBD399; border-color: #EBD399; }
-
-    .menu-toggle {
-      display: none; background: rgba(255, 255, 255, 0.14); color: #FAF8F5;
-      border: 1px solid rgba(250, 248, 245, 0.35); border-radius: 8px;
-      padding: 6px 10px; font-size: 18px; line-height: 1; cursor: pointer; flex-shrink: 0;
-    }
-
-    /* Drawer thẳng đứng chỉ gồm các link điều hướng */
-    .mobile-drawer {
-      display: none;
-      flex-direction: column;
-      padding: 10px 16px 16px;
-      gap: 6px;
-      border-top: 1px solid rgba(250, 248, 245, 0.18);
-      background: #163A70;
-    }
-    .mobile-drawer.open { display: flex; }
-    .mobile-drawer a {
-      display: block;
+    .footer-qr-frame::before { top: -4px; left: -4px; border-width: 3px 0 0 3px; }
+    .footer-qr-frame::after { top: -4px; right: -4px; border-width: 3px 3px 0 0; }
+    .footer-qr-corners::before { bottom: -4px; left: -4px; border-width: 0 0 3px 3px; }
+    .footer-qr-corners::after { bottom: -4px; right: -4px; border-width: 0 3px 3px 0; }
+    .footer-qr-frame img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    /* Có ảnh QR thật thì ẩn hình QR giả */
+    .footer-qr-frame img + .footer-qr-placeholder { display: none; }
+    .footer-qr-placeholder {
       width: 100%;
-      text-align: left;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #133363;
+      background: repeating-conic-gradient(#133363 0% 25%, #FFFFFF 0% 50%) 50% / 14px 14px;
+    }
+    .footer-qr-placeholder span {
+      background: rgba(255, 255, 255, 0.94);
+      padding: 3px 6px;
+      border-radius: 4px;
+    }
+    .footer-stores { display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .store-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 7px;
+      border: 1px solid rgba(250, 248, 245, 0.35);
+      background: rgba(13, 35, 68, 0.72);
       color: #FAF8F5;
       text-decoration: none;
-      font-size: 15px;
-      font-weight: 500;
-      padding: 10px 8px;
-      border-radius: 8px;
-      box-sizing: border-box;
     }
-    .mobile-drawer a:hover { background: rgba(255, 255, 255, 0.1); color: #EBD399; }
-
-    @media (max-width: 1024px) {
-      .desktop-nav { display: none; }
-      .menu-toggle { display: inline-flex; align-items: center; justify-content: center; }
-      .menu-inner { padding: 10px 14px; gap: 8px; }
-      .brand-text { display: none; }
-      .header-right { flex: 1; min-width: 0; justify-content: flex-end; gap: 6px; }
-      .nav-search { flex: 1 1 auto; width: auto; min-width: 90px; position: static; }
-      .nav-search input { padding: 7px 9px; font-size: 16px; }
-      .search-dropdown { left: 12px; right: 12px; width: auto; max-width: none; }
-      .login-btn { padding: 7px 10px; font-size: 12px; }
+    .store-badge:hover { border-color: #EBD399; background: rgba(13, 35, 68, 0.95); }
+    .store-badge-sub { font-size: 9px; text-transform: uppercase; letter-spacing: 0.4px; color: rgba(250, 248, 245, 0.78); line-height: 1.1; }
+    .store-badge-name { font-size: 14px; font-weight: 700; line-height: 1.2; }
+    .footer-col-title { margin: 0 0 14px; font-size: 14px; font-weight: 700; color: #EBD399; }
+    .footer-links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+    .footer-links a {
+      color: rgba(250, 248, 245, 0.86);
+      text-decoration: none;
+      font-size: 13px;
+      line-height: 1.45;
     }
-    @media (max-width: 900px) {
-      .top-banner-wrap, .top-banner, .top-banner img { height: 52px; }
+    .footer-links a:hover { color: #EBD399; text-decoration: underline; }
+    .footer-bottom {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 16px 32px 26px;
+      border-top: 1px solid rgba(250, 248, 245, 0.18);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: rgba(250, 248, 245, 0.72);
+    }
+    @media (max-width: 1120px) {
+      .footer-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .footer-brand-col { grid-column: 1 / -1; }
+    }
+    @media (max-width: 640px) {
+      .footer-inner { grid-template-columns: 1fr; padding: 32px 16px 24px; }
+      .footer-bottom { padding: 14px 16px 22px; }
     }
   `;
 
-  mount.innerHTML = `
-    <div class="top-banner-wrap">
-      <div class="top-banner">
-        <img src="assets/top-banner-1920x80.png" alt="Top Banner Bến Nghé Books" onload="this.classList.add('loaded')" onerror="this.remove()" />
-        <div class="top-banner-fallback">Bến Nghé Books — Tủ sách tuyển chọn &amp; cộng đồng đọc</div>
-      </div>
-    </div>
-    <header class="menu-bar">
-      <div class="menu-inner">
-        <a class="brand-link" id="logo-btn" href="index.html" aria-label="Bến Nghé Books">
-          <span class="brand-mark">BN</span>
-          <span class="brand-text">Bến Nghé Books</span>
-        </a>
-
-        <nav class="desktop-nav" aria-label="Điều hướng chính">
-          <a href="ebooks.html">Sách điện tử</a>
-          <a href="reviews.html">Tóm tắt sách</a>
-          <a href="news.html">Bản tin</a>
-          <a href="https://bennghebooks.com" target="_blank" rel="noopener">Bến Nghé Books</a>
-        </nav>
-
-        <div class="header-right">
-          <div class="nav-search">
-            <input type="search" id="menu-search" placeholder="Tìm sách..." autocomplete="off" />
-            <div class="search-dropdown" id="search-dropdown"></div>
+  const FOOTER_HTML = `
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div class="footer-brand-col">
+          <div class="footer-brand-logo">BẾN NGHÉ <span>BOOKS</span></div>
+          <p class="footer-company">Tủ sách tuyển chọn &amp; cộng đồng đọc Bến Nghé Books</p>
+          <div class="footer-contacts">
+            <a href="tel:0877736289">☎ 0877736289</a>
+            <a href="mailto:support@bennghebooks.com">✉ support@bennghebooks.com</a>
           </div>
-          <button type="button" class="login-btn" id="login-btn">Đăng nhập</button>
-          <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="mobile-drawer" aria-label="Mở menu">&#9776;</button>
+          <div class="footer-app-row">
+            <div class="footer-qr-frame">
+              <span class="footer-qr-corners" aria-hidden="true"></span>
+              <img src="assets/qr-app.png" alt="QR tải ứng dụng Bến Nghé Books" onerror="this.remove()" />
+              <div class="footer-qr-placeholder"><span>QR APP</span></div>
+            </div>
+            <div class="footer-stores">
+              <a class="store-badge" href="https://bennghebooks.com" target="_blank" rel="noopener">
+                <div>
+                  <div class="store-badge-sub">Download on the</div>
+                  <div class="store-badge-name">App Store</div>
+                </div>
+              </a>
+              <a class="store-badge" href="https://bennghebooks.com" target="_blank" rel="noopener">
+                <span>▶</span>
+                <div>
+                  <div class="store-badge-sub">Get it on</div>
+                  <div class="store-badge-name">Google Play</div>
+                </div>
+              </a>
+            </div>
+          </div>
+        </div>
+        <div>
+          <h3 class="footer-col-title">Về chúng tôi</h3>
+          <ul class="footer-links">
+            <li><a href="index.html">Trang chủ</a></li>
+            <li><a href="category.html?group=doc-nhieu">Cơ cấu tủ sách</a></li>
+            <li><a href="ebooks.html">Sách điện tử</a></li>
+            <li><a href="https://bennghebooks.com" target="_blank" rel="noopener">Cửa hàng Bến Nghé Books</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="footer-col-title">Thông tin hữu ích</h3>
+          <ul class="footer-links">
+            <li><a href="https://bennghebooks.com" target="_blank" rel="noopener">Thỏa thuận sử dụng dịch vụ</a></li>
+            <li><a href="https://bennghebooks.com" target="_blank" rel="noopener">Quyền lợi độc giả</a></li>
+            <li><a href="https://bennghebooks.com" target="_blank" rel="noopener">Quy định riêng tư</a></li>
+            <li><a href="https://bennghebooks.com" target="_blank" rel="noopener">Câu hỏi thường gặp</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="footer-col-title">Hỗ trợ khách hàng</h3>
+          <ul class="footer-links">
+            <li><a href="https://bennghebooks.com" target="_blank" rel="noopener">Chính sách đổi trả</a></li>
+            <li><a href="https://bennghebooks.com" target="_blank" rel="noopener">Chính sách thanh toán</a></li>
+            <li><a href="https://bennghebooks.com" target="_blank" rel="noopener">Giải quyết khiếu nại</a></li>
+            <li><a href="https://bennghebooks.com" target="_blank" rel="noopener">Chính sách bảo mật thông tin</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="footer-col-title">Tin tức</h3>
+          <ul class="footer-links">
+            <li><a href="news.html">Bản tin nổi bật</a></li>
+            <li><a href="reviews.html">Tóm tắt sách</a></li>
+            <li><a href="category.html?group=de-xuat">Lịch phát hành</a></li>
+          </ul>
         </div>
       </div>
-
-      <nav class="mobile-drawer" id="mobile-drawer" aria-label="Menu di động">
-        <a href="ebooks.html">Sách điện tử</a>
-        <a href="reviews.html">Tóm tắt sách</a>
-        <a href="news.html">Bản tin</a>
-        <a href="https://bennghebooks.com" target="_blank" rel="noopener">Bến Nghé Books</a>
-      </nav>
-    </header>
+      <div class="footer-bottom">
+        <span>© ${new Date().getFullYear()} Bến Nghé Books. Bảo lưu mọi quyền.</span>
+        <span>Đồng bộ toàn hệ thống</span>
+      </div>
+    </footer>
   `;
 
-  const toggle = document.getElementById("menu-toggle");
-  const drawer = document.getElementById("mobile-drawer");
-  toggle.addEventListener("click", () => {
-    const open = drawer.classList.toggle("open");
-    toggle.setAttribute("aria-expanded", String(open));
-  });
+  if (document.querySelector("footer.site-footer")) return;
+  const style = document.createElement("style");
+  style.textContent = FOOTER_CSS;
+  document.head.appendChild(style);
 
-  document.getElementById("login-btn")?.addEventListener("click", () => {
-    drawer.classList.remove("open");
-    toggle.setAttribute("aria-expanded", "false");
-    // Tìm cửa sổ đăng nhập lúc bấm, để không bị lỗi khi trang chưa tải xong
-    document.getElementById("login-backdrop")?.classList.add("open");
-  });
-
-  const logoBtn = document.getElementById("logo-btn");
-  logoBtn?.addEventListener("click", (e) => {
-    const popupBackdrop = document.getElementById("popup-backdrop");
-    if (popupBackdrop) {
-      e.preventDefault();
-      popupBackdrop.classList.add("open");
-    }
-  });
-
-  const searchInput = document.getElementById("menu-search");
-  const searchDropdown = document.getElementById("search-dropdown");
-  const stripVN = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
-  // Chặn mã độc nằm trong tên sách hoặc tên tác giả
-  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-
-  searchInput?.addEventListener("input", () => {
-    const books = window.BOOKS || [];
-    const q = searchInput.value.trim();
-    if (!q || !books.length) { searchDropdown.classList.remove("open"); return; }
-    const qNorm = stripVN(q);
-    const matches = books.filter((b) => stripVN(`${b.title} ${b.author}`).includes(qNorm)).slice(0, 8);
-    searchDropdown.innerHTML = matches.length
-      ? matches.map((b) => `<div class="search-item" data-id="${esc(b.id)}"><strong>${esc(b.title)}</strong><br><span style="color:#5C6B82">${esc(b.author)}</span></div>`).join("")
-      : `<div class="search-item" style="color:#5C6B82">Không tìm thấy sách phù hợp.</div>`;
-    searchDropdown.querySelectorAll("[data-id]").forEach((el) => {
-      el.addEventListener("click", () => {
-        const book = books.find((b) => String(b.id) === el.dataset.id);
-        searchDropdown.classList.remove("open");
-        drawer.classList.remove("open");
-        toggle.setAttribute("aria-expanded", "false");
-        if (!book) return;
-        if (typeof window.openBookModal === "function") window.openBookModal(book);
-        else if (typeof window.openDetailModal === "function") window.openDetailModal(book);
-        else location.href = `book.html?id=${encodeURIComponent(book.id)}`;
-      });
-    });
-    searchDropdown.classList.add("open");
-  });
-
-  document.addEventListener("click", (e) => {
-    if (!e.target.closest(".nav-search")) {
-      searchDropdown.classList.remove("open");
-    }
-  });
+  const mount = document.getElementById("footer-root");
+  if (mount) {
+    mount.outerHTML = FOOTER_HTML;
+  } else {
+    document.body.insertAdjacentHTML("beforeend", FOOTER_HTML);
+  }
 })();
