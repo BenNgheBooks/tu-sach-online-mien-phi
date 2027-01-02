@@ -24,6 +24,9 @@
       overflow-x: hidden;
     }
 
+    /* Giúp thanh menu luôn dính trên đầu khi cuộn trang */
+    #header-root { display: contents; }
+
     /* 1. Top Banner cố định 1920x80px */
     .top-banner-wrap {
       width: 100%;
@@ -795,7 +798,7 @@
     heroWrap.addEventListener("mouseleave", startHeroTimer);
 
     const SHELVES = [
-      { slug: "doc-nhieu", title: "Được Đọc Nhiều", subtitle: "Cố định trên đầu · Xếp hạng theo cấu hình Admin", sort: "views_desc", limit: 20, all: true },
+      { slug: "doc-nhieu", title: "Được Đọc Nhiều", subtitle: "Những cuốn sách được độc giả đọc nhiều nhất", sort: "views_desc", limit: 20, all: true },
       { slug: "de-xuat", title: "Được Đề Xuất", subtitle: "Tuyển chọn bởi Ban biên tập Bến Nghé Books", category: "Đề Xuất", sort: "manual", limit: 18 },
       { slug: "kinh-doanh", title: "Kinh Doanh", subtitle: "Vận hành, chiến lược và khởi nghiệp", category: "Kinh Doanh", sort: "title_asc", limit: 16 },
       { slug: "tai-chinh", title: "Tài Chính", subtitle: "Quản trị dòng tiền, đầu tư và tích sản", category: "Tài Chính", sort: "views_desc", limit: 16 },
@@ -933,7 +936,7 @@
           <div class="shelf-head">
             <div>
               <h2 class="shelf-title">${shelf.title}</h2>
-              <p class="shelf-sub">${shelf.subtitle} · Hàng ${curPage}/${totalPages} (${perRow} cuốn/hàng · ${items.length} cuốn)</p>
+              <p class="shelf-sub">${shelf.subtitle}</p>
             </div>
             <a class="view-all" href="category.html?group=${encodeURIComponent(shelf.slug)}">Xem tất cả ›</a>
           </div>
@@ -1016,12 +1019,21 @@
     const popupBackdrop = document.getElementById("popup-backdrop");
     const openPopup = () => popupBackdrop.classList.add("open");
     const closePopup = () => popupBackdrop.classList.remove("open");
-    window.addEventListener("DOMContentLoaded", () => {
+    // Chỉ hiện popup khi có ảnh; thiếu ảnh thì bỏ popup (bấm logo sẽ về trang chủ)
+    const popupImg = popupBackdrop.querySelector("img");
+    const showPopupOnce = () => {
       if (!sessionStorage.getItem("bn_popup_shown")) {
         openPopup();
         sessionStorage.setItem("bn_popup_shown", "1");
       }
-    });
+    };
+    const dropPopup = () => popupBackdrop.remove();
+    if (popupImg.complete) {
+      if (popupImg.naturalWidth) showPopupOnce(); else dropPopup();
+    } else {
+      popupImg.addEventListener("load", showPopupOnce);
+      popupImg.addEventListener("error", dropPopup);
+    }
     document.getElementById("logo-btn").addEventListener("click", openPopup);
     document.getElementById("popup-close").addEventListener("click", closePopup);
     popupBackdrop.addEventListener("click", (e) => { if (e.target === popupBackdrop) closePopup(); });
@@ -1052,24 +1064,18 @@
       registerForm.style.display = "block";
     });
 
+    // Chưa có database nên KHÔNG giả vờ đăng nhập / đăng ký thành công
+    const NOT_READY = "Chức năng tài khoản đang được xây dựng. Bạn vui lòng quay lại sau.";
     loginForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      const email = document.getElementById("login-email").value.trim();
-      document.getElementById("login-btn").textContent = email.split("@")[0];
-      loginBackdrop.classList.remove("open");
+      loginForm.reset();
+      alert(NOT_READY);
     });
 
     registerForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      const name = document.getElementById("reg-name").value.trim();
-      const email = document.getElementById("reg-email").value.trim().toLowerCase();
-      if (!/^[a-z0-9._%+-]+@gmail\.com$/.test(email)) {
-        regError.textContent = "Vui lòng nhập đúng định dạng @gmail.com.";
-        return;
-      }
-      regError.textContent = "Đã kiểm tra định dạng Gmail. Khi nối Supabase Auth, hệ thống sẽ gửi link xác nhận.";
-      document.getElementById("login-btn").textContent = name.split(" ").slice(-1)[0] || "Tài khoản";
-      setTimeout(() => loginBackdrop.classList.remove("open"), 900);
+      registerForm.reset();
+      regError.textContent = NOT_READY;
     });
 
     // Tóm tắt sách (9 bài mới nhất + banner vuông nhỏ) & Bản tin (8 Tin tức nổi bật)
