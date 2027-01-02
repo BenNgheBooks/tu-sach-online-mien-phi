@@ -439,66 +439,6 @@
     }
     .comment-meta { font-size: 11.5px; color: var(--muted); margin-bottom: 4px; }
 
-    /* Modal Đăng nhập / Đăng ký */
-    .auth-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(11, 23, 42, 0.72);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 100;
-    }
-    .auth-backdrop.open { display: flex; }
-    .auth-modal {
-      position: relative;
-      width: 100%;
-      max-width: 420px;
-      background: #FFFFFF;
-      color: #162238;
-      border-radius: 18px;
-      padding: 26px 24px 20px;
-      box-shadow: 0 24px 55px rgba(9, 20, 38, 0.4);
-    }
-    .auth-title { margin: 0 0 6px; text-align: center; font-size: 22px; font-weight: 800; color: var(--navy-dark); }
-    .auth-subtitle { margin: 0 0 18px; text-align: center; font-size: 13.5px; color: #5C6B82; }
-    .auth-field { margin-bottom: 11px; }
-    .auth-modal input[type="text"],
-    .auth-modal input[type="password"] {
-      width: 100%;
-      padding: 11px 13px;
-      border: 1px solid #CBD5E1;
-      border-radius: 10px;
-      font-size: 14px;
-    }
-    .auth-submit {
-      width: 100%;
-      padding: 11px 16px;
-      border: 0;
-      border-radius: 999px;
-      background: var(--navy);
-      color: #FFFFFF;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      margin-top: 4px;
-    }
-    .auth-footer {
-      margin-top: 14px;
-      text-align: center;
-      font-size: 13.5px;
-      color: #334155;
-    }
-    .auth-link {
-      background: transparent;
-      border: 0;
-      color: var(--navy);
-      font-weight: 700;
-      cursor: pointer;
-      padding: 0;
-    }
-
     @media (max-width: 980px) {
       .reader-shell { padding: 0 56px; }
       .nav-arrow.prev { left: 6px; width: 38px; height: 38px; }
@@ -603,51 +543,9 @@
     </div>
   </div>
 
-  <!-- Modal Đăng nhập / Đăng ký -->
-  <div class="auth-backdrop" id="auth-backdrop" aria-hidden="true">
-    <div class="auth-modal">
-      <button type="button" class="close-btn" id="close-auth" style="position:absolute;top:14px;right:14px;">&times;</button>
-
-      <div id="auth-login-view">
-        <h3 class="auth-title">Đăng nhập</h3>
-        <p class="auth-subtitle" id="auth-reason">Đăng nhập để lưu sách</p>
-        <form id="login-form">
-          <div class="auth-field">
-            <input type="text" id="login-account" placeholder="Tên đăng nhập / Email / SĐT" required />
-          </div>
-          <div class="auth-field">
-            <input type="password" id="login-pass" placeholder="Mật khẩu" required />
-          </div>
-          <div class="auth-error" id="login-error" style="color:#B91C1C;font-size:13px;margin-bottom:8px;"></div>
-          <button type="submit" class="auth-submit">Đăng nhập</button>
-        </form>
-        <div class="auth-footer">
-          Chưa có tài khoản? <button type="button" class="auth-link" id="to-register">Đăng ký ngay</button>
-        </div>
-      </div>
-
-      <div id="auth-register-view" style="display:none;">
-        <h3 class="auth-title">Đăng ký tài khoản</h3>
-        <p class="auth-subtitle">Đăng ký để lưu sách yêu thích và đánh dấu trang</p>
-        <form id="register-form">
-          <div class="auth-field">
-            <input type="text" id="reg-name" placeholder="Tên hiển thị" required />
-          </div>
-          <div class="auth-field">
-            <input type="text" id="reg-account" placeholder="Email hoặc Số điện thoại" required />
-          </div>
-          <div class="auth-field">
-            <input type="password" id="reg-pass" placeholder="Mật khẩu (tối thiểu 6 ký tự)" minlength="6" required />
-          </div>
-          <div class="auth-error" id="register-error" style="color:#B91C1C;font-size:13px;margin-bottom:8px;"></div>
-          <button type="submit" class="auth-submit">Đăng ký</button>
-        </form>
-        <div class="auth-footer">
-          Đã có tài khoản? <button type="button" class="auth-link" id="to-login">Đăng nhập ngay</button>
-        </div>
-      </div>
-    </div>
-  </div>
+  <!-- Lấy cửa sổ Đăng nhập / Đăng ký từ header.js (thanh menu được ẩn đi) -->
+  <div id="header-root" style="display:none;"></div>
+  <script src="header.js"></script>
 
   <script>
     const BOOKS = [
@@ -743,20 +641,12 @@
       localStorage.setItem(READER_KEY, JSON.stringify(state));
     }
 
-    function openAuth(reasonText) {
-      document.getElementById("login-error").textContent = "";
-      document.getElementById("register-error").textContent = "";
-      document.getElementById("auth-reason").textContent = reasonText || "Đăng nhập để lưu sách";
-      document.getElementById("auth-login-view").style.display = "block";
-      document.getElementById("auth-register-view").style.display = "none";
-      document.getElementById("auth-backdrop").classList.add("open");
-    }
-    function closeAuth() {
-      document.getElementById("auth-backdrop").classList.remove("open");
+    function openAuth() {
+      window.dispatchEvent(new CustomEvent("bn:open-auth", { detail: { mode: "login" } }));
     }
     function requireLogin(reasonText, onSuccess) {
       if (getUser()) onSuccess();
-      else openAuth(reasonText);
+      else openAuth();
     }
 
     function getSameCategorySuggestions() {
@@ -1112,28 +1002,9 @@
       });
     });
 
-    document.getElementById("close-auth").addEventListener("click", closeAuth);
-    document.getElementById("to-register").addEventListener("click", () => {
-      document.getElementById("auth-login-view").style.display = "none";
-      document.getElementById("auth-register-view").style.display = "block";
-    });
-    document.getElementById("to-login").addEventListener("click", () => {
-      document.getElementById("auth-register-view").style.display = "none";
-      document.getElementById("auth-login-view").style.display = "block";
-    });
-
-    // Chưa có database nên chưa đăng nhập / đăng ký thật được
-    const NOT_READY = "Chức năng tài khoản đang được xây dựng. Bạn vui lòng quay lại sau.";
-    [["login-form", "login-error"], ["register-form", "register-error"]].forEach(([formId, errorId]) => {
-      document.getElementById(formId).addEventListener("submit", (e) => {
-        e.preventDefault();
-        e.target.reset();
-        document.getElementById(errorId).textContent = NOT_READY;
-      });
-    });
-
     // Đăng nhập / đăng xuất ở tab khác thì cập nhật nút ♡ và 🔖
     window.addEventListener("storage", syncHeaderButtons);
+    window.addEventListener("bn:auth-changed", syncHeaderButtons);
 
     applyAppearance();
     renderChapter();
