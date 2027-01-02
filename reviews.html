@@ -591,6 +591,8 @@
       .article-title { font-size: 16px; }
       .footer-banners-grid { grid-template-columns: 1fr; }
     }
+      /* Giúp thanh menu luôn dính trên đầu khi cuộn trang */
+    #header-root { display: contents; }
   </style>
 </head>
 <body>
@@ -603,7 +605,7 @@
     <div>
       <div class="breadcrumb"><a href="index.html">Trang chủ</a> / <span>Tóm tắt &amp; Review sách</span></div>
       <h1 class="page-title">Tóm tắt &amp; Review sách</h1>
-      <p class="page-sub">Blog chuyên sâu theo nhóm &amp; tag ẩn — hỗ trợ bài dẫn link ngoài đồng bộ thời gian và bài viết gốc.</p>
+      <p class="page-sub">Review sách, chân dung tác giả và phân tích thơ.</p>
     </div>
     <div class="total-badge" id="total-badge">0 bài viết</div>
   </div>
@@ -649,18 +651,6 @@
     </section>
   </main>
 
-  <!-- Modal đọc bài nội bộ (Phương thức 2) -->
-  <div class="reader-backdrop" id="reader-backdrop" role="dialog" aria-modal="true" aria-label="Nội dung bài viết">
-    <div class="reader-card">
-      <h2 id="reader-title" style="margin:0 0 6px;"></h2>
-      <div class="reader-meta" id="reader-meta"></div>
-      <div class="reader-content" id="reader-content"></div>
-      <div class="reader-actions">
-        <button type="button" class="btn-navy" id="reader-close">Đóng</button>
-      </div>
-    </div>
-  </div>
-
   <!-- Modal Đăng nhập / Đăng ký -->
   <div class="modal-backdrop" id="login-backdrop" role="dialog" aria-modal="true" aria-label="Tài khoản độc giả">
     <div class="modal-card">
@@ -689,12 +679,10 @@
     </div>
   </div>
 
+  <script src="bai-viet-data.js"></script>
   <script>
-    // Cấu hình tên website/domain tập trung (đổi ở đây -> bài 'internal' tự đổi nguồn)
-    const SITE_CONFIG = {
-      name: "Bến Nghé Books",
-      domain: "bennghebooks.com"
-    };
+    const SITE_CONFIG = window.SITE_CONFIG;
+    const POSTS = window.POSTS;
 
     // Banner dọc bên phải: 240x480px, tối đa 6 khung
     const MAX_SIDE_BANNERS = 6;
@@ -746,39 +734,6 @@
       }
     ];
 
-    const POSTS = [
-      { id: 1, group: "review-sach", hiddenTags: ["kinh-te", "jared-diamond"], mode: "external", title: "Súng, Vi Trùng và Thép: Địa lý định hình lịch sử?", desc: "Bài dẫn sang chuyên mục phân tích dài kỳ để kéo traffic về bài gốc, bàn về cách môi trường địa lý chi phối tốc độ phát triển xã hội.", cover: "assets/post-diamond.png", externalUrl: "https://bennghebooks.com", sourceOverride: "Bến Nghé Editorial", syncedAt: "2026-12-30T09:00:00Z" },
-      { id: 2, group: "review-sach", hiddenTags: ["kinh-te"], mode: "internal", title: "Review #02: Dòng Tiền Trong Doanh Nghiệp Nhỏ", desc: "Tóm tắt các nguyên tắc quản trị vốn lưu động, dự phòng thanh khoản và tránh bẫy tăng trưởng nóng.", cover: "", syncedAt: "2026-12-29T20:15:00Z", content: "Bài mẫu #02 (Kinh tế)." },
-      { id: 3, group: "review-sach", hiddenTags: ["chinh-tri"], mode: "external", title: "Review #03: Quyền Lực Mềm & Ngoại Giao Văn Hóa", desc: "Góc nhìn tham khảo về cách các quốc gia xây dựng ảnh hưởng dài hạn thông qua giáo dục và xuất bản.", cover: "", externalUrl: "https://bennghebooks.com", sourceOverride: "Bến Nghé Blog", syncedAt: "2026-12-29T17:05:00Z" },
-      { id: 4, group: "review-sach", hiddenTags: ["marketing"], mode: "internal", title: "Review #04: Định Vị Thương Hiệu Trong Thời Đại Nhiễu Loạn", desc: "Cách giữ thông điệp cốt lõi rõ ràng khi khách hàng tiếp xúc với quá nhiều quảng cáo mỗi ngày.", cover: "", syncedAt: "2026-12-29T14:40:00Z", content: "Bài mẫu #04 (Marketing)." },
-      { id: 5, group: "review-sach", hiddenTags: ["quan-su"], mode: "external", title: "Review #05: Binh Pháp & Chiến Lược Dữ Liệu", desc: "Đối chiếu nguyên lý tập trung lực lượng, địa thế và thông tin bất đối xứng trong quản trị hiện đại.", cover: "", externalUrl: "https://bennghebooks.com", sourceOverride: "Tạp Chí Đọc", syncedAt: "2026-12-29T11:20:00Z" },
-      { id: 6, group: "review-sach", hiddenTags: ["tieu-thuyet"], mode: "internal", title: "Review #06: Những Chuyến Tàu Đêm Không Ga Cuối", desc: "Cảm nhận về nhịp kể tiết chế, đối thoại tinh tế và chiều sâu tâm lý nhân vật.", cover: "", syncedAt: "2026-12-29T08:10:00Z", content: "Bài mẫu #06 (Tiểu thuyết)." },
-      { id: 7, group: "review-sach", hiddenTags: ["kinh-te"], mode: "internal", title: "Review #07: Lạm Phát, Lãi Suất & Chu Kỳ Tín Dụng", desc: "Giải thích ngắn gọn cách chính sách tiền tệ tác động đến giá sách, chi phí in ấn và tiêu dùng.", cover: "", syncedAt: "2026-12-28T19:50:00Z", content: "Bài mẫu #07 (Kinh tế)." },
-      { id: 8, group: "review-sach", hiddenTags: ["marketing"], mode: "external", title: "Review #08: Tâm Lý Học Giá & Hành Vi Mua Sắm", desc: "Những hiệu ứng nhận thức thường gặp trong thương mại điện tử và cách trình bày sản phẩm minh bạch.", cover: "", externalUrl: "https://bennghebooks.com", sourceOverride: "Bến Nghé Blog", syncedAt: "2026-12-28T16:30:00Z" },
-      { id: 9, group: "review-sach", hiddenTags: ["chinh-tri"], mode: "internal", title: "Review #09: Thể Chế & Niềm Tin Xã Hội", desc: "Tóm lược luận điểm về vai trò của luật chơi minh bạch trong phát triển đô thị bền vững.", cover: "", syncedAt: "2026-12-28T13:15:00Z", content: "Bài mẫu #09 (Chính trị)." },
-      { id: 10, group: "review-sach", hiddenTags: ["quan-su"], mode: "internal", title: "Review #10: Hậu Cần — Yếu Tố Quyết Định Trận Đánh", desc: "Nhìn lại các chiến dịch lịch sử dưới góc độ chuỗi cung ứng, thời tiết và khả năng duy trì lực lượng.", cover: "", syncedAt: "2026-12-28T09:45:00Z", content: "Bài mẫu #10 (Quân sự)." },
-      { id: 11, group: "review-sach", hiddenTags: ["tieu-thuyet"], mode: "external", title: "Review #11: Đô Thị Trong Văn Chương Đương Đại", desc: "Cách các nhà văn biến con hẻm, quán cà phê và tiếng còi tàu thành nhân vật có linh hồn.", cover: "", externalUrl: "https://bennghebooks.com", sourceOverride: "Tạp Chí Đọc", syncedAt: "2026-12-27T20:25:00Z" },
-      { id: 12, group: "review-sach", hiddenTags: ["kinh-te", "jared-diamond"], mode: "internal", title: "Review #12: Phân Bổ Tài Sản Cho Người Làm Nghề Tự Do Phân Bổ Tài Sản Cho Người Làm Nghề Tự Do Phân Bổ Tài Sản Cho Người Làm Nghề Tự Do", desc: "Gợi ý chia tỷ trọng thu nhập không cố định để vừa tái đầu tư vừa giữ an toàn cá nhân. Gợi ý chia tỷ trọng thu nhập không cố định để vừa tái đầu tư vừa giữ an toàn cá nhân. Gợi ý chia tỷ trọng thu nhập không cố định để vừa tái đầu tư vừa giữ an toàn cá nhân. Gợi ý chia tỷ trọng thu nhập không cố định để vừa tái đầu tư vừa giữ an toàn cá nhân. Gợi ý chia tỷ trọng thu nhập không cố định để vừa tái đầu tư vừa giữ an toàn cá nhân.", cover: "", syncedAt: "2026-12-27T17:10:00Z", content: "Bài mẫu #12 (Kinh tế, tag ẩn Jared Diamond)." },
-      { id: 13, group: "review-sach", hiddenTags: ["marketing"], mode: "external", title: "Review #13: Content Dài Hạn Hay Chiến Dịch Ngắn Hạn?", desc: "Bài phân tích cân bằng giữa SEO/tủ sách nội dung và các đợt kích cầu theo mùa.", cover: "", externalUrl: "https://bennghebooks.com", sourceOverride: "Bến Nghé Editorial", syncedAt: "2026-12-27T14:00:00Z" },
-      { id: 14, group: "review-sach", hiddenTags: ["tieu-thuyet"], mode: "internal", title: "Review #14: Nghệ Thuật Mở Đầu Cuốn Tiểu Thuyết", desc: "Bóc tách 5 cách dẫn nhập giữ chân người đọc ngay từ trang đầu tiên.", cover: "", syncedAt: "2026-12-27T10:35:00Z", content: "Bài mẫu #14 (Tiểu thuyết)." },
-      { id: 15, group: "review-sach", hiddenTags: ["chinh-tri"], mode: "internal", title: "Review #15: Lịch Sử Báo Chí & Dư Luận Công Chúng", desc: "Nhìn lại vai trò của báo chí trong việc định hình nhận thức xã hội qua từng thời kỳ.", cover: "", syncedAt: "2026-12-26T21:00:00Z", content: "Bài mẫu #15 (Chính trị)." },
-      { id: 16, group: "review-sach", hiddenTags: ["quan-su"], mode: "internal", title: "Review #16: Sai Lầm Tính Toán Trong Lịch Sử Quân Sự", desc: "Những bài học về đánh giá sai đối thủ, chủ quan mùa vụ và thiếu kênh phản biện.", cover: "", syncedAt: "2026-12-26T18:20:00Z", content: "Bài mẫu #16 (Quân sự)." },
-      { id: 17, group: "review-sach", hiddenTags: ["kinh-te", "jared-diamond"], mode: "external", title: "Review #17: Tái Đọc Các Công Trình Liên Ngành", desc: "Gợi ý danh sách đọc nối tiếp khi bạn đã hoàn thành nhóm sách kinh tế - lịch sử.", cover: "", externalUrl: "https://bennghebooks.com", sourceOverride: "Bến Nghé Blog", syncedAt: "2026-12-26T15:05:00Z" },
-      { id: 18, group: "review-sach", hiddenTags: ["kinh-te"], mode: "internal", title: "Review #18: Đọc Báo Cáo Lưu Chuyển Tiền Tệ", desc: "Phân biệt lợi nhuận kế toán và tiền mặt thực chảy vào tài khoản.", cover: "", syncedAt: "2026-12-26T11:40:00Z", content: "Bài mẫu #18." },
-      { id: 19, group: "review-sach", hiddenTags: ["marketing"], mode: "internal", title: "Review #19: Tối Ưu Trang Đích Cho Tủ Sách", desc: "Các điểm chạm giúp người đọc chuyển từ xem tóm tắt sang đặt mua bản in.", cover: "", syncedAt: "2026-12-26T08:15:00Z", content: "Bài mẫu #19." },
-      { id: 20, group: "review-sach", hiddenTags: ["tieu-thuyet"], mode: "external", title: "Review #20: Không Gian Ký Ức Trong Văn Xuôi", desc: "Dẫn sang bài phân tích chi tiết cách xây dựng motif lặp lại trong truyện dài.", cover: "", externalUrl: "https://bennghebooks.com", sourceOverride: "Tạp Chí Đọc", syncedAt: "2026-12-25T19:30:00Z" },
-      { id: 21, group: "review-sach", hiddenTags: ["chinh-tri"], mode: "internal", title: "Review #21: Đô Thị Hóa & Quy Hoạch Bền Vững", desc: "Tổng hợp các tranh luận về mật độ dân cư, mảng xanh và giao thông công cộng.", cover: "", syncedAt: "2026-12-25T16:10:00Z", content: "Bài mẫu #21." },
-      { id: 22, group: "review-sach", hiddenTags: ["quan-su"], mode: "internal", title: "Review #22: Vai Trò Tình Báo & Phản Gián", desc: "Ghi chú về tính xác thực của nguồn tin trong các quyết định then chốt.", cover: "", syncedAt: "2026-12-25T12:50:00Z", content: "Bài mẫu #22." },
-      { id: 23, group: "review-sach", hiddenTags: ["kinh-te"], mode: "external", title: "Review #23: Chuỗi Cung Ứng Sau Đứt Gãy", desc: "Bài dẫn về chiến lược đa dạng hóa nhà cung cấp và tồn kho an toàn.", cover: "", externalUrl: "https://bennghebooks.com", sourceOverride: "Bến Nghé Editorial", syncedAt: "2026-12-25T09:25:00Z" },
-      { id: 24, group: "review-sach", hiddenTags: ["marketing"], mode: "internal", title: "Review #24: Kể Chuyện Qua Bao Bì Sách", desc: "Cách phối màu, chất liệu giấy và gáy sách tạo nhận diện riêng trên kệ.", cover: "", syncedAt: "2026-12-24T20:00:00Z", content: "Bài mẫu #24." },
-      { id: 25, group: "review-sach", hiddenTags: ["tieu-thuyet"], mode: "internal", title: "Review #25: Đối Thoại Ngầm Trong Kịch & Truyện", desc: "Những gì nhân vật không nói ra thường quyết định cao trào của chương.", cover: "", syncedAt: "2026-12-24T16:45:00Z", content: "Bài mẫu #25." },
-      { id: 26, group: "review-sach", hiddenTags: ["kinh-te"], mode: "internal", title: "Trang 2 · Review #26: Chi Phí Cơ Hội Khi Mở Rộng", desc: "Bài đầu tiên của trang 2 — kiểm tra phân trang khi vượt quá 25 bài.", cover: "", syncedAt: "2026-12-24T13:20:00Z", content: "Bài mẫu #26 (Trang 2)." },
-      { id: 27, group: "review-sach", hiddenTags: ["chinh-tri"], mode: "external", title: "Trang 2 · Review #27: Lịch Sử Hiến Pháp & Pháp Quyền", desc: "Bài dẫn sang chuyên mục tư liệu về cấu trúc phân quyền hiện đại.", cover: "", externalUrl: "https://bennghebooks.com", sourceOverride: "Bến Nghé Blog", syncedAt: "2026-12-24T09:55:00Z" },
-      { id: 28, group: "review-sach", hiddenTags: ["quan-su"], mode: "internal", title: "Trang 2 · Review #28: Địa Hình Đồi Núi & Tốc Độ Hành Quân", desc: "Tóm tắt các ví dụ kinh điển về thích nghi địa hình trong chiến dịch.", cover: "", syncedAt: "2026-12-23T18:30:00Z", content: "Bài mẫu #28 (Trang 2)." },
-      { id: 29, group: "review-sach", hiddenTags: ["marketing"], mode: "internal", title: "Trang 2 · Review #29: Giữ Chân Độc Giả Sau Lần Mua Đầu", desc: "Cách xây dựng bản tin định kỳ và chuỗi bài đọc gợi ý theo chủ đề.", cover: "", syncedAt: "2026-12-23T15:00:00Z", content: "Bài mẫu #29 (Trang 2)." },
-      { id: 30, group: "review-sach", hiddenTags: ["tieu-thuyet", "jared-diamond"], mode: "external", title: "Trang 2 · Review #30: Biên Niên Sử Những Vùng Đất Xa", desc: "Bài cuối của trang 2 trong bộ 30 bài test logic phân trang.", cover: "", externalUrl: "https://bennghebooks.com", sourceOverride: "Tạp Chí Đọc", syncedAt: "2026-12-23T10:00:00Z" }
-    ];
-
     const PAGE_SIZE = 25;
     let activeGroup = "review-sach";
     let activeTag = "all";
@@ -790,15 +745,8 @@
     bannerImg.addEventListener("load", () => bannerEl.classList.add("has-image"));
     bannerImg.addEventListener("error", () => bannerImg.remove());
 
-    const menuToggle = document.getElementById("menu-toggle");
-    const navLinks = document.getElementById("nav-links");
-    menuToggle.addEventListener("click", () => {
-      const open = navLinks.classList.toggle("open");
-      menuToggle.setAttribute("aria-expanded", String(open));
-    });
-
     function resolveSourceName(post) {
-      return post.mode === "internal" ? SITE_CONFIG.name : (post.sourceOverride || SITE_CONFIG.domain);
+      return post.mode === "internal" ? SITE_CONFIG.name : (post.sourceOverride || "Nguồn ngoài");
     }
 
     function formatDateTime(iso) {
@@ -857,10 +805,7 @@
         window.open(post.externalUrl, "_blank", "noopener");
         return;
       }
-      document.getElementById("reader-title").textContent = post.title;
-      document.getElementById("reader-meta").textContent = `Nguồn: ${resolveSourceName(post)} · ${formatDateTime(post.syncedAt)}`;
-      document.getElementById("reader-content").textContent = post.content || post.desc;
-      readerBackdrop.classList.add("open");
+      location.href = `post.html?id=${encodeURIComponent(post.id)}`;
     }
 
     function renderFilters() {
@@ -989,10 +934,6 @@
       renderPosts();
     });
 
-    const readerBackdrop = document.getElementById("reader-backdrop");
-    document.getElementById("reader-close").addEventListener("click", () => readerBackdrop.classList.remove("open"));
-    readerBackdrop.addEventListener("click", (e) => { if (e.target === readerBackdrop) readerBackdrop.classList.remove("open"); });
-
     // Tìm kiếm mờ
     const stripVN = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
     const searchInput = document.getElementById("menu-search");
@@ -1023,8 +964,6 @@
     const regError = document.getElementById("reg-error");
 
     document.getElementById("login-btn").addEventListener("click", () => {
-      navLinks.classList.remove("open");
-      menuToggle.setAttribute("aria-expanded", "false");
       loginBackdrop.classList.add("open");
     });
     document.getElementById("login-cancel").addEventListener("click", () => loginBackdrop.classList.remove("open"));
@@ -1044,25 +983,24 @@
       registerForm.style.display = "block";
     });
 
+    // Chưa có database nên KHÔNG giả vờ đăng nhập / đăng ký thành công
+    const NOT_READY = "Chức năng tài khoản đang được xây dựng. Bạn vui lòng quay lại sau.";
     loginForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      const email = document.getElementById("login-email").value.trim();
-      document.getElementById("login-btn").textContent = email.split("@")[0];
-      loginBackdrop.classList.remove("open");
+      loginForm.reset();
+      alert(NOT_READY);
     });
 
     registerForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      const name = document.getElementById("reg-name").value.trim();
-      const email = document.getElementById("reg-email").value.trim().toLowerCase();
-      if (!/^[a-z0-9._%+-]+@gmail\.com$/.test(email)) {
-        regError.textContent = "Vui lòng nhập đúng định dạng @gmail.com.";
-        return;
-      }
-      regError.textContent = "Đã kiểm tra định dạng Gmail. Khi nối Supabase Auth, hệ thống sẽ gửi link xác nhận.";
-      document.getElementById("login-btn").textContent = name.split(" ").slice(-1)[0] || "Tài khoản";
-      setTimeout(() => loginBackdrop.classList.remove("open"), 900);
+      registerForm.reset();
+      regError.textContent = NOT_READY;
     });
+
+    // Link từ trang chủ dạng reviews.html?post=... sẽ mở đúng bài
+    const slug = new URLSearchParams(location.search).get("post");
+    const homeSlugs = ["sung-vi-trung-va-thep", "dong-tien-trong-doanh-nghiep-nho", "quyen-luc-mem-ngoai-giao-van-hoa", "dinh-vi-thuong-hieu", "binh-phap-chien-luoc-du-lieu", "nhung-chuyen-tau-dem", "lam-phat-lai-suat-chu-ky-tin-dung", "tam-ly-hoc-gia", "the-che-niem-tin-xa-hoi"];
+    if (homeSlugs.includes(slug)) location.replace(`post.html?id=${homeSlugs.indexOf(slug) + 1}`);
 
     renderSideBanners();
     renderFooterBanners();
