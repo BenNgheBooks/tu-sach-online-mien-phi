@@ -226,7 +226,7 @@
             <input type="search" id="menu-search" placeholder="Tìm sách..." autocomplete="off" />
             <div class="search-dropdown" id="search-dropdown"></div>
           </div>
-          <div id="bn-user-menu-root"></div>
+          <div id="bn-user-menu-root"><button type="button" class="login-btn" id="login-btn">Đăng nhập</button></div>
           <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="mobile-drawer" aria-label="Mở menu">&#9776;</button>
         </div>
       </div>
@@ -352,16 +352,6 @@
     authBackdrop.classList.remove("open");
   }
 
-  function finishAuth(account, displayName) {
-    const cleanAcc = String(account || "").trim();
-    const name = (displayName || (cleanAcc.includes("@") ? cleanAcc.split("@")[0] : cleanAcc) || "Độc giả").trim();
-    const userObj = { id: "u_" + cleanAcc, name, email: cleanAcc };
-    localStorage.setItem(USER_KEY, JSON.stringify(userObj));
-    closeAuthModal();
-    syncUserMenu();
-    window.dispatchEvent(new CustomEvent("bn:auth-changed", { detail: userObj }));
-  }
-
   const toggle = document.getElementById("menu-toggle");
   const drawer = document.getElementById("mobile-drawer");
   toggle.addEventListener("click", () => {
@@ -372,20 +362,20 @@
   function syncUserMenu() {
     if (window.BNUserMenu && typeof window.BNUserMenu.render === "function") {
       window.BNUserMenu.render("bn-user-menu-root");
-      const loginBtn = document.getElementById("login-btn");
-      if (loginBtn && !loginBtn.dataset.bnBound) {
-        loginBtn.className = "login-btn";
-        loginBtn.dataset.bnBound = "1";
-        loginBtn.addEventListener("click", () => {
-          drawer.classList.remove("open");
-          toggle.setAttribute("aria-expanded", "false");
-          openAuthModal("login");
-        });
-      }
       return true;
     }
     return false;
   }
+
+  // Chặn cửa sổ đăng nhập cũ của từng trang, chỉ mở một cửa sổ của header
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest("#login-btn")) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    drawer.classList.remove("open");
+    toggle.setAttribute("aria-expanded", "false");
+    openAuthModal("login");
+  }, true);
 
   if (!syncUserMenu()) {
     const existingScript = document.querySelector('script[src*="user-menu.js"]');
@@ -422,67 +412,21 @@
     });
   });
 
-  document.getElementById("bn-forgot-btn")?.addEventListener("click", () => {
-    const acc = document.getElementById("bn-login-account").value.trim();
-    document.getElementById("bn-login-error").textContent = acc
-      ? `Hướng dẫn khôi phục mật khẩu đã được ghi nhận cho "${acc}".`
-      : "Vui lòng nhập tên đăng nhập / email / số điện thoại trước.";
-  });
+  // Chưa có database: không lưu mật khẩu, không giả vờ đăng nhập thành công
+  const NOT_READY = "Chức năng tài khoản đang được xây dựng. Bạn vui lòng quay lại sau.";
+  const showNotReady = (id) => { document.getElementById(id).textContent = NOT_READY; };
+  localStorage.removeItem(USERS_DB_KEY); // xoá mật khẩu bản thử đã lưu trên máy
 
-  document.getElementById("bn-login-form")?.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const acc = document.getElementById("bn-login-account").value.trim();
-    const pass = document.getElementById("bn-login-pass").value;
-    const agree = document.getElementById("bn-login-agree").checked;
-    if (!agree) {
-      document.getElementById("bn-login-error").textContent = "Bạn cần đồng ý với Điều khoản sử dụng và Chính sách bảo mật.";
-      return;
-    }
-    const users = JSON.parse(localStorage.getItem(USERS_DB_KEY) || "{}");
-    const existing = users[acc.toLowerCase()];
-    if (existing && existing.password && existing.password !== pass) {
-      document.getElementById("bn-login-error").textContent = "Mật khẩu chưa chính xác.";
-      return;
-    }
-    e.target.reset();
-    finishAuth(acc, existing?.name);
-  });
-
-  document.getElementById("bn-register-form")?.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const acc = document.getElementById("bn-reg-phone").value.trim();
-    const pass = document.getElementById("bn-reg-pass").value;
-    const repass = document.getElementById("bn-reg-repass").value;
-    const agree = document.getElementById("bn-reg-agree").checked;
-    const marketing = document.getElementById("bn-reg-marketing").checked;
-
-    if (pass.length < 6) {
-      document.getElementById("bn-reg-error").textContent = "Mật khẩu phải có ít nhất 6 ký tự.";
-      return;
-    }
-    if (pass !== repass) {
-      document.getElementById("bn-reg-error").textContent = "Nhập lại mật khẩu không khớp.";
-      return;
-    }
-    if (!agree) {
-      document.getElementById("bn-reg-error").textContent = "Bạn cần đồng ý với Điều khoản sử dụng và Chính sách bảo mật.";
-      return;
-    }
-
-    const users = JSON.parse(localStorage.getItem(USERS_DB_KEY) || "{}");
-    const name = acc.includes("@") ? acc.split("@")[0] : `Độc giả ${acc.slice(-4)}`;
-    users[acc.toLowerCase()] = { name, password: pass, marketing };
-    localStorage.setItem(USERS_DB_KEY, JSON.stringify(users));
-
-    e.target.reset();
-    finishAuth(acc, name);
-  });
-
-  authBackdrop.querySelectorAll("[data-social]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const provider = btn.dataset.social;
-      finishAuth(`${provider.toLowerCase()}@bennghebooks.com`, `Tài khoản ${provider}`);
+  document.getElementById("bn-forgot-btn")?.addEventListener("click", () => showNotReady("bn-login-error"));
+  [["bn-login-form", "bn-login-error"], ["bn-register-form", "bn-reg-error"]].forEach(([formId, errorId]) => {
+    document.getElementById(formId)?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      e.target.reset();
+      showNotReady(errorId);
     });
+  });
+  authBackdrop.querySelectorAll("[data-social]").forEach((btn) => {
+    btn.addEventListener("click", () => showNotReady(btn.closest("#bn-login-view") ? "bn-login-error" : "bn-reg-error"));
   });
 
   const logoBtn = document.getElementById("logo-btn");
