@@ -125,25 +125,27 @@
       border-color: var(--gold);
     }
 
-    /* Vùng đọc chính */
+    /* Vùng đọc chính — trải rộng đều, không bị cắt cụt */
     .reader-shell {
       position: relative;
-      max-width: 900px;
+      width: 100%;
+      max-width: 1180px;
       margin: 24px auto 64px;
-      padding: 0 18px;
+      padding: 0 72px;
     }
     .paper-card {
+      width: 100%;
       background: var(--paper);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 36px 42px;
-      min-height: 62vh;
+      padding: 38px 48px;
+      min-height: calc(100vh - 122px);
       box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
       position: relative;
     }
     .chapter-heading {
       margin: 0 0 8px;
-      font-size: 24px;
+      font-size: 25px;
       font-weight: 800;
       color: var(--navy);
     }
@@ -152,7 +154,7 @@
       font-size: 13px;
       color: var(--muted);
       padding-bottom: 16px;
-      margin-bottom: 22px;
+      margin-bottom: 24px;
       border-bottom: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
@@ -161,7 +163,7 @@
     }
     .chapter-content {
       font-size: var(--reader-font);
-      line-height: 1.85;
+      line-height: 1.88;
       color: var(--text);
     }
     .chapter-content p {
@@ -197,30 +199,35 @@
     .nav-arrow.prev { left: 16px; }
     .nav-arrow.next { right: 16px; }
 
-    /* Trang ngắt quãng giữa các chương */
+    /* Trang ngắt quãng giữa các chương — nền xám mờ đồng nhất, không lồng khung trắng */
     .interstitial-card {
-      margin-top: 28px;
-      background: rgba(100, 116, 139, 0.14);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 1px dashed rgba(100, 116, 139, 0.45);
+      width: 100%;
+      min-height: calc(100vh - 122px);
+      background: rgba(100, 116, 139, 0.18);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px dashed rgba(100, 116, 139, 0.42);
       border-radius: 16px;
-      padding: 28px 24px;
+      padding: 44px 36px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
       text-align: center;
       color: var(--text);
     }
     body.theme-dark .interstitial-card {
-      background: rgba(148, 163, 184, 0.14);
+      background: rgba(148, 163, 184, 0.16);
     }
     .inter-book {
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 10px;
-      margin-bottom: 22px;
+      margin-bottom: 24px;
     }
     .inter-cover {
-      width: 112px;
+      width: 120px;
       aspect-ratio: 2 / 3;
       border-radius: 10px;
       overflow: hidden;
@@ -232,45 +239,51 @@
       padding: 8px;
       font-size: 12px;
       font-weight: 800;
-      box-shadow: 0 12px 24px rgba(0,0,0,0.2);
+      box-shadow: 0 12px 24px rgba(0,0,0,0.22);
     }
     .inter-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .inter-title { margin: 0; font-size: 19px; font-weight: 800; }
-    .inter-author { font-size: 13.5px; color: var(--muted); font-weight: 600; }
+    .inter-title { margin: 0; font-size: 20px; font-weight: 800; }
+    .inter-author { font-size: 14px; color: var(--muted); font-weight: 600; }
     .inter-next-hint {
       margin: 6px 0 0;
-      font-size: 13px;
+      font-size: 13.5px;
       color: var(--navy);
       font-weight: 700;
     }
     body.theme-dark .inter-next-hint { color: var(--gold); }
 
+    .inter-suggest-wrap { width: 100%; max-width: 920px; }
     .inter-suggest-title {
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 800;
-      margin: 0 0 12px;
+      margin: 0 0 14px;
       color: var(--muted);
       text-transform: uppercase;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.5px;
     }
     .inter-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
+      gap: 14px;
       text-align: left;
     }
     .inter-mini {
       display: flex;
       gap: 10px;
       align-items: center;
-      background: var(--paper);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
+      background: rgba(148, 163, 184, 0.14);
+      border: 1px solid rgba(100, 116, 139, 0.28);
+      border-radius: 12px;
+      padding: 12px;
       text-decoration: none;
       color: var(--text);
+      transition: background 0.15s, border-color 0.15s, transform 0.15s;
     }
-    .inter-mini:hover { border-color: var(--navy); transform: translateY(-1px); }
+    .inter-mini:hover {
+      background: rgba(148, 163, 184, 0.24);
+      border-color: var(--navy);
+      transform: translateY(-1px);
+    }
     .inter-mini-cov {
       width: 46px;
       height: 66px;
@@ -289,14 +302,14 @@
       padding: 2px;
     }
     .inter-mini-info { min-width: 0; }
-    .inter-mini-title { font-size: 13px; font-weight: 700; line-height: 1.3; margin-bottom: 3px; }
-    .inter-mini-author { font-size: 11.5px; color: var(--muted); }
+    .inter-mini-title { font-size: 13.5px; font-weight: 700; line-height: 1.3; margin-bottom: 3px; }
+    .inter-mini-author { font-size: 12px; color: var(--muted); }
 
     .inter-actions {
-      margin-top: 20px;
+      margin-top: 24px;
       display: flex;
       justify-content: center;
-      gap: 10px;
+      gap: 12px;
       flex-wrap: wrap;
     }
     .btn-primary {
@@ -304,18 +317,18 @@
       color: #FFFFFF;
       border: 0;
       border-radius: 10px;
-      padding: 10px 18px;
+      padding: 11px 20px;
       font-weight: 700;
       cursor: pointer;
       font-size: 14px;
     }
     .btn-primary:hover { background: var(--navy-dark); }
     .btn-soft {
-      background: var(--paper);
+      background: rgba(148, 163, 184, 0.18);
       color: var(--text);
-      border: 1px solid var(--border);
+      border: 1px solid rgba(100, 116, 139, 0.35);
       border-radius: 10px;
-      padding: 10px 16px;
+      padding: 11px 18px;
       font-weight: 700;
       cursor: pointer;
       font-size: 14px;
@@ -487,13 +500,18 @@
     }
 
     @media (max-width: 980px) {
+      .reader-shell { padding: 0 56px; }
       .nav-arrow.prev { left: 6px; width: 38px; height: 38px; }
       .nav-arrow.next { right: 6px; width: 38px; height: 38px; }
     }
     @media (max-width: 680px) {
-      .paper-card { padding: 22px 18px; }
+      .reader-shell { padding: 0 14px; margin: 16px auto 48px; }
+      .paper-card, .interstitial-card { padding: 22px 18px; min-height: calc(100vh - 96px); }
       .inter-grid { grid-template-columns: 1fr; }
       .topbar-title { max-width: 130px; }
+      .nav-arrow { top: auto; bottom: 14px; transform: none; }
+      .nav-arrow.prev { left: 18px; }
+      .nav-arrow.next { right: 18px; }
     }
   </style>
 </head>
@@ -522,7 +540,6 @@
 
   <main class="reader-shell" id="reader-shell">
     <article class="paper-card" id="reader-stage"></article>
-    <div id="scroll-interstitial-slot"></div>
   </main>
 
   <!-- Drawer Mục lục -->
@@ -702,14 +719,17 @@
     state.bookmarks = state.bookmarks || {};
     state.comments = state.comments || {};
 
-    // Ưu tiên số chương trên URL (?chapter=...)
     let currentChapterIndex = 0;
     if (requestedChapterNum !== null) {
       currentChapterIndex = Math.min(requestedChapterNum - 1, chapters.length - 1);
     } else if (typeof state.chapterByBook[bookMeta.id] === "number") {
       currentChapterIndex = Math.min(state.chapterByBook[bookMeta.id], chapters.length - 1);
     }
-    let currentPageIndex = 0; // Dùng cho chế độ Lật trang; === pages.length là trang ngắt quãng
+
+    // Chế độ Lật trang: 0..pages.length-1 là trang đọc, pages.length là trang gợi ý giữa chương
+    // Chế độ Cuộn dọc: false là trang đọc chương, true là trang gợi ý chuyển chương
+    let currentPageIndex = 0;
+    let isScrollInterstitial = false;
     let pendingAuthAction = null;
 
     function getUser() {
@@ -747,8 +767,10 @@
       return shuffled.slice(0, 3);
     }
 
-    function buildInterstitialHtml(isFlipMode) {
-      const nextCh = chapters[currentChapterIndex + 1];
+    function buildInterstitialHtml(isFlipMode, isBackwardFromNextChapter = false) {
+      const targetCh = isBackwardFromNextChapter
+        ? chapters[currentChapterIndex]
+        : chapters[currentChapterIndex + 1];
       const suggestions = getSameCategorySuggestions();
       const coverHtml = bookMeta.cover
         ? `<img src="${bookMeta.cover}" alt="${bookMeta.title}" />`
@@ -770,28 +792,25 @@
       }).join("");
 
       return `
-        <div class="interstitial-card">
-          <div class="inter-book">
-            <div class="inter-cover">${coverHtml}</div>
-            <h3 class="inter-title">${bookMeta.title}</h3>
-            <div class="inter-author">Tác giả: ${bookMeta.author}</div>
-            <div class="inter-next-hint">${
-              nextCh
-                ? (isFlipMode ? `Bấm mũi tên phải (›) để sang ${nextCh.title}` : `Cuộn xuống tiếp hoặc bấm nút bên dưới để sang ${nextCh.title}`)
-                : "Bạn đã đọc đến chương cuối cùng của cuốn sách này."
-            }</div>
-          </div>
+        <div class="inter-book">
+          <div class="inter-cover">${coverHtml}</div>
+          <h3 class="inter-title">${bookMeta.title}</h3>
+          <div class="inter-author">Tác giả: ${bookMeta.author}</div>
+          <div class="inter-next-hint">${
+            targetCh
+              ? (isFlipMode
+                  ? `Bấm mũi tên phải (›) để sang ${targetCh.title}, hoặc mũi tên trái (‹) để quay lại`
+                  : `Bấm mũi tên phải (›) hoặc cuộn thêm để sang ${targetCh.title}`)
+              : "Bạn đã đọc đến chương cuối cùng của cuốn sách này."
+          }</div>
+        </div>
+        <div class="inter-suggest-wrap">
           <div class="inter-suggest-title">Gợi ý sách cùng thể loại</div>
           <div class="inter-grid">${sugHtml}</div>
-          ${nextCh ? `
-            <div class="inter-actions">
-              <button type="button" class="btn-primary" id="btn-go-next-chapter">Đọc tiếp ${nextCh.title} →</button>
-            </div>
-          ` : `
-            <div class="inter-actions">
-              <a class="btn-soft" href="book.html?id=${encodeURIComponent(bookMeta.id)}" style="text-decoration:none;">Về trang chi tiết sách</a>
-            </div>
-          `}
+        </div>
+        <div class="inter-actions">
+          ${targetCh ? `<button type="button" class="btn-primary" id="btn-go-next-chapter">Đọc tiếp ${targetCh.title} →</button>` : ""}
+          <a class="btn-soft" href="book.html?id=${encodeURIComponent(bookMeta.id)}" style="text-decoration:none;">Về trang chi tiết sách</a>
         </div>
       `;
     }
@@ -835,17 +854,16 @@
       document.getElementById("back-link").href = `book.html?id=${encodeURIComponent(bookMeta.id)}`;
 
       const stage = document.getElementById("reader-stage");
-      const interSlot = document.getElementById("scroll-interstitial-slot");
       const prevBtn = document.getElementById("btn-prev");
       const nextBtn = document.getElementById("btn-next");
 
       if (state.mode === "flip") {
-        // Chế độ Lật trang
-        interSlot.innerHTML = "";
-        const totalSteps = ch.pages.length; // page 0..totalSteps-1, còn step === totalSteps là trang ngắt quãng
+        const totalSteps = ch.pages.length;
         if (currentPageIndex >= totalSteps) {
-          stage.innerHTML = buildInterstitialHtml(true);
+          stage.className = "interstitial-card";
+          stage.innerHTML = buildInterstitialHtml(true, false);
         } else {
+          stage.className = "paper-card";
           const paras = ch.pages[currentPageIndex].map((p) => `<p>${p}</p>`).join("");
           stage.innerHTML = `
             <h1 class="chapter-heading">${ch.title}</h1>
@@ -859,19 +877,25 @@
         prevBtn.disabled = currentChapterIndex === 0 && currentPageIndex === 0;
         nextBtn.disabled = currentChapterIndex === chapters.length - 1 && currentPageIndex >= totalSteps;
       } else {
-        // Chế độ Cuộn dọc trang
-        const allParas = ch.pages.flat().map((p) => `<p>${p}</p>`).join("");
-        stage.innerHTML = `
-          <h1 class="chapter-heading">${ch.title}</h1>
-          <div class="chapter-subline">
-            <span>Chế độ: Cuộn dọc trang</span>
-            <span>Chương ${ch.num} / ${chapters.length}</span>
-          </div>
-          <div class="chapter-content">${allParas}</div>
-        `;
-        interSlot.innerHTML = buildInterstitialHtml(false);
-        prevBtn.disabled = currentChapterIndex === 0;
-        nextBtn.disabled = currentChapterIndex === chapters.length - 1;
+        if (isScrollInterstitial) {
+          stage.className = "interstitial-card";
+          stage.innerHTML = buildInterstitialHtml(false, false);
+          prevBtn.disabled = false;
+          nextBtn.disabled = currentChapterIndex >= chapters.length - 1;
+        } else {
+          stage.className = "paper-card";
+          const allParas = ch.pages.flat().map((p) => `<p>${p}</p>`).join("");
+          stage.innerHTML = `
+            <h1 class="chapter-heading">${ch.title}</h1>
+            <div class="chapter-subline">
+              <span>Chế độ: Cuộn dọc trang</span>
+              <span>Chương ${ch.num} / ${chapters.length}</span>
+            </div>
+            <div class="chapter-content">${allParas}</div>
+          `;
+          prevBtn.disabled = currentChapterIndex === 0;
+          nextBtn.disabled = currentChapterIndex === chapters.length - 1 && false;
+        }
       }
 
       const nextChapterBtn = document.getElementById("btn-go-next-chapter");
@@ -880,6 +904,7 @@
           if (currentChapterIndex < chapters.length - 1) {
             currentChapterIndex++;
             currentPageIndex = 0;
+            isScrollInterstitial = false;
             renderChapter();
             window.scrollTo({ top: 0, behavior: "smooth" });
           }
@@ -901,6 +926,7 @@
         btn.addEventListener("click", () => {
           currentChapterIndex = Number(btn.dataset.ch);
           currentPageIndex = 0;
+          isScrollInterstitial = false;
           closeDrawer("toc-drawer");
           renderChapter();
           window.scrollTo({ top: 0, behavior: "smooth" });
@@ -924,7 +950,6 @@
     function openDrawer(id) { document.getElementById(id).classList.add("open"); }
     function closeDrawer(id) { document.getElementById(id).classList.remove("open"); }
 
-    // Sự kiện các nút trên thanh Header
     document.getElementById("btn-toc").addEventListener("click", () => openDrawer("toc-drawer"));
     document.getElementById("btn-settings").addEventListener("click", () => openDrawer("settings-drawer"));
     document.getElementById("btn-comments").addEventListener("click", () => openDrawer("comments-drawer"));
@@ -977,11 +1002,15 @@
         if (currentPageIndex > 0) currentPageIndex--;
         else if (currentChapterIndex > 0) {
           currentChapterIndex--;
-          currentPageIndex = chapters[currentChapterIndex].pages.length - 1;
+          currentPageIndex = chapters[currentChapterIndex].pages.length; // quay về trang gợi ý giữa 2 chương
         }
-      } else if (currentChapterIndex > 0) {
-        currentChapterIndex--;
-        currentPageIndex = 0;
+      } else {
+        if (isScrollInterstitial) {
+          isScrollInterstitial = false;
+        } else if (currentChapterIndex > 0) {
+          currentChapterIndex--;
+          isScrollInterstitial = true;
+        }
       }
       renderChapter();
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -995,30 +1024,38 @@
           currentChapterIndex++;
           currentPageIndex = 0;
         }
-      } else if (currentChapterIndex < chapters.length - 1) {
-        currentChapterIndex++;
-        currentPageIndex = 0;
+      } else {
+        if (!isScrollInterstitial) {
+          isScrollInterstitial = true;
+        } else if (currentChapterIndex < chapters.length - 1) {
+          currentChapterIndex++;
+          isScrollInterstitial = false;
+        }
       }
       renderChapter();
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
 
-    // Chế độ cuộn dọc: kéo xuống đáy thêm 1 lần cuộn nữa sẽ qua chương mới
+    // Chế độ cuộn dọc: kéo xuống đáy thêm 1 lần cuộn nữa sẽ mở trang gợi ý; cuộn tiếp ở trang gợi ý sẽ sang chương mới
     let scrollAdvanceLock = false;
     window.addEventListener("wheel", (e) => {
       if (state.mode !== "scroll" || scrollAdvanceLock || e.deltaY <= 30) return;
       const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 8;
-      if (atBottom && currentChapterIndex < chapters.length - 1) {
-        scrollAdvanceLock = true;
-        currentChapterIndex++;
-        currentPageIndex = 0;
+      if (!atBottom) return;
+      scrollAdvanceLock = true;
+      if (!isScrollInterstitial) {
+        isScrollInterstitial = true;
         renderChapter();
         window.scrollTo({ top: 0, behavior: "smooth" });
-        setTimeout(() => { scrollAdvanceLock = false; }, 900);
+      } else if (currentChapterIndex < chapters.length - 1) {
+        currentChapterIndex++;
+        isScrollInterstitial = false;
+        renderChapter();
+        window.scrollTo({ top: 0, behavior: "smooth" });
       }
+      setTimeout(() => { scrollAdvanceLock = false; }, 700);
     }, { passive: true });
 
-    // Đóng Drawer
     document.querySelectorAll("[data-close]").forEach((btn) => {
       btn.addEventListener("click", () => closeDrawer(btn.dataset.close));
     });
@@ -1026,11 +1063,11 @@
       bd.addEventListener("click", (e) => { if (e.target === bd) bd.classList.remove("open"); });
     });
 
-    // Cài đặt
     document.querySelectorAll("[data-mode]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.mode = btn.dataset.mode;
         currentPageIndex = 0;
+        isScrollInterstitial = false;
         saveState();
         applyAppearance();
         renderChapter();
@@ -1054,7 +1091,6 @@
       applyAppearance();
     });
 
-    // Bình luận
     document.getElementById("comment-form").addEventListener("submit", (e) => {
       e.preventDefault();
       requireLogin("Đăng nhập để bình luận", () => {
@@ -1073,7 +1109,6 @@
       });
     });
 
-    // Modal Đăng nhập / Đăng ký
     document.getElementById("close-auth").addEventListener("click", closeAuth);
     document.getElementById("to-register").addEventListener("click", () => {
       document.getElementById("auth-login-view").style.display = "none";
