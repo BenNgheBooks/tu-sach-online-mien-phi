@@ -319,6 +319,8 @@
       .shelf-arrow.prev { left: 4px; }
       .shelf-arrow.next { right: 4px; }
     }
+    /* Giúp thanh menu luôn dính trên đầu khi cuộn trang */
+    #header-root { display: contents; }
   </style>
 </head>
 <body>
@@ -459,101 +461,12 @@
     </section>
   </main>
 
-  <!-- Modal Đăng nhập / Đăng ký -->
-  <div class="auth-backdrop" id="book-auth-backdrop" aria-hidden="true">
-    <div class="auth-modal">
-      <button type="button" class="auth-close" id="close-auth-modal" aria-label="Đóng">&times;</button>
-
-      <div id="auth-view-login">
-        <h3 class="auth-title">Đăng nhập</h3>
-        <p class="auth-subtitle">Đăng nhập với mật khẩu</p>
-
-        <form id="book-login-form">
-          <div class="auth-field">
-            <input type="text" id="login-account" placeholder="Tên đăng nhập/Số điện thoại hoặc Email" required />
-          </div>
-          <div class="auth-field">
-            <div class="auth-input-wrap">
-              <input type="password" id="login-pass" placeholder="Mật khẩu" required />
-              <button type="button" class="eye-btn" data-toggle-pass="login-pass" aria-label="Hiện/ẩn mật khẩu">👁</button>
-            </div>
-          </div>
-          <div class="auth-forgot-row">
-            <button type="button" class="auth-link" id="btn-forgot-pass">Quên mật khẩu</button>
-          </div>
-          <label class="auth-check">
-            <input type="checkbox" id="login-agree" required />
-            <span>Tôi đã đọc và đồng ý với <a class="auth-link" href="#" onclick="return false;">Điều khoản sử dụng</a> và <a class="auth-link" href="#" onclick="return false;">Chính sách bảo mật thông tin</a> của Bến Nghé Books</span>
-          </label>
-          <button type="submit" class="auth-submit-pill">Đăng nhập</button>
-        </form>
-
-        <div class="auth-divider">Hoặc đăng nhập với</div>
-        <div class="auth-social-row">
-          <button type="button" class="auth-social-btn" data-social="Facebook">f Facebook</button>
-          <button type="button" class="auth-social-btn" data-social="Google">G Google</button>
-        </div>
-
-        <div class="auth-footer">
-          Bạn chưa có tài khoản? <button type="button" class="auth-link" id="goto-register">Đăng ký ngay</button>
-        </div>
-      </div>
-
-      <div id="auth-view-register" style="display:none;">
-        <h3 class="auth-title">Đăng ký tài khoản</h3>
-        <p class="auth-subtitle">Đăng ký để bình luận và theo dõi quá trình đọc sách</p>
-
-        <form id="book-register-form">
-          <div class="auth-field">
-            <input type="text" id="reg-username" placeholder="Tên đăng nhập" required />
-          </div>
-          <div class="auth-field">
-            <input type="text" id="reg-account" placeholder="Số điện thoại hoặc Email" required />
-          </div>
-          <div class="auth-field">
-            <div class="auth-input-wrap">
-              <input type="password" id="reg-pass" placeholder="Mật khẩu" minlength="6" required />
-              <button type="button" class="eye-btn" data-toggle-pass="reg-pass" aria-label="Hiện/ẩn mật khẩu">👁</button>
-            </div>
-            <div class="auth-hint">Mật khẩu bao gồm ít nhất 6 ký tự</div>
-          </div>
-          <div class="auth-field">
-            <div class="auth-input-wrap">
-              <input type="password" id="reg-pass2" placeholder="Nhập lại mật khẩu" minlength="6" required />
-              <button type="button" class="eye-btn" data-toggle-pass="reg-pass2" aria-label="Hiện/ẩn mật khẩu">👁</button>
-            </div>
-            <div class="auth-hint">Mật khẩu bao gồm ít nhất 6 ký tự</div>
-          </div>
-          <label class="auth-check">
-            <input type="checkbox" id="reg-agree" required />
-            <span>Tôi đã đọc và đồng ý với <a class="auth-link" href="#" onclick="return false;">Điều khoản sử dụng</a>, <a class="auth-link" href="#" onclick="return false;">Quy chế hoạt động</a> và <a class="auth-link" href="#" onclick="return false;">Chính sách bảo mật thông tin</a> của Bến Nghé Books</span>
-          </label>
-          <label class="auth-check">
-            <input type="checkbox" id="reg-marketing" />
-            <span>(Không bắt buộc) Tôi đồng ý cho Bến Nghé Books sử dụng thông tin để gợi ý sách phù hợp và gửi bản tin qua Email, SMS, Zalo. Tôi có thể rút lại đồng ý bất kỳ lúc nào.</span>
-          </label>
-          <button type="submit" class="auth-submit-pill">Đăng ký</button>
-        </form>
-
-        <div class="auth-divider">Hoặc đăng ký với</div>
-        <div class="auth-social-row">
-          <button type="button" class="auth-social-btn" data-social="Facebook">f Facebook</button>
-          <button type="button" class="auth-social-btn" data-social="Google">G Google</button>
-        </div>
-
-        <div class="auth-footer">
-          Bạn đã có tài khoản? <button type="button" class="auth-link" id="goto-login">Đăng nhập ngay</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <div id="footer-root"></div>
   <script src="footer.js"></script>
 
   <script>
     const SHELF_CONFIG = {
-      popular: { slug: "doc-nhieu", subtitle: "Cố định trên đầu · Xếp hạng theo cấu hình Admin", all: true, sort: "views_desc", limit: 20 },
+      popular: { slug: "doc-nhieu", subtitle: "Những cuốn sách được độc giả đọc nhiều nhất", all: true, sort: "views_desc", limit: 20 },
       recommended: { slug: "de-xuat", subtitle: "Tuyển chọn bởi Ban biên tập Bến Nghé Books", category: "Đề Xuất", sort: "manual", limit: 18 }
     };
 
@@ -595,6 +508,7 @@
     }
 
     const BOOKS = buildBooks();
+    const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
     const BOOK_CHAPTER_COUNTS = { 1: 300, 2: 100 };
     const DEMO_TITLES = [
@@ -657,45 +571,9 @@
     let favorites = JSON.parse(localStorage.getItem("bn_favorites") || "[]");
     let reviews = JSON.parse(localStorage.getItem(stateKey("reviews")) || "[]");
     let qas = JSON.parse(localStorage.getItem(stateKey("qa")) || '[{"id":1,"userId":"admin-demo","asker":"Độc giả","question":"Bản này có cập nhật chương mới không?","answer":"Có, Ban biên tập cập nhật định kỳ theo từng quý.","isNewForUser":false}]');
-    let pendingAuthAction = null;
 
-    function syncHeader() {
-      const authBtn = document.getElementById("login-btn");
-      if (authBtn) authBtn.textContent = user ? user.name : "Đăng nhập";
-    }
-
-    function openAuthModal(onSuccess) {
-      pendingAuthAction = onSuccess || null;
-      const headerLoginBackdrop = document.getElementById("login-backdrop");
-      if (headerLoginBackdrop) {
-        headerLoginBackdrop.classList.add("open");
-        const poll = setInterval(() => {
-          const savedUser = JSON.parse(localStorage.getItem("bn_demo_user") || "null");
-          if (savedUser) {
-            user = savedUser;
-            clearInterval(poll);
-            syncHeader();
-            renderFavBtn();
-            if (typeof pendingAuthAction === "function") {
-              const fn = pendingAuthAction;
-              pendingAuthAction = null;
-              fn();
-            }
-          }
-        }, 400);
-        setTimeout(() => clearInterval(poll), 30000);
-        return;
-      }
-      const backdrop = document.getElementById("book-auth-backdrop");
-      backdrop.classList.add("open");
-      backdrop.setAttribute("aria-hidden", "false");
-    }
-
-    function closeAuthModal() {
-      const backdrop = document.getElementById("book-auth-backdrop");
-      backdrop.classList.remove("open");
-      backdrop.setAttribute("aria-hidden", "true");
-      pendingAuthAction = null;
+    function openAuthModal() {
+      window.dispatchEvent(new CustomEvent("bn:open-auth", { detail: { mode: "login" } }));
     }
 
     function requireLogin(onSuccess) {
@@ -704,7 +582,7 @@
         onSuccess();
         return;
       }
-      openAuthModal(onSuccess);
+      openAuthModal();
     }
 
     function switchTab(tabName) {
@@ -799,10 +677,10 @@
         ? reviews.map((r) => `
           <div class="item-card">
             <div class="item-meta">
-              <span><strong>${r.asker}</strong> · ${r.createdAt || "Vừa xong"}</span>
+              <span><strong>${esc(r.asker)}</strong> · ${r.createdAt || "Vừa xong"}</span>
               <span class="star-badge">${"★".repeat(r.stars)}${"☆".repeat(5 - r.stars)}</span>
             </div>
-            <div>${r.comment}</div>
+            <div>${esc(r.comment)}</div>
           </div>
         `).join("")
         : `
@@ -833,19 +711,19 @@
       detailEl.innerHTML = reviews.map((r) => `
         <div class="item-card">
           <div class="item-meta">
-            <span><strong>${r.asker}</strong> · ${r.createdAt || "Vừa xong"}</span>
+            <span><strong>${esc(r.asker)}</strong> · ${r.createdAt || "Vừa xong"}</span>
             <span class="star-badge">${"★".repeat(r.stars)}${"☆".repeat(5 - r.stars)}</span>
           </div>
-          <div>${r.comment}</div>
+          <div>${esc(r.comment)}</div>
         </div>
       `).join("");
 
       const qaEl = document.getElementById("qa-list");
       qaEl.innerHTML = qas.map((q) => `
         <div class="item-card">
-          <div class="item-meta"><strong>${q.asker}</strong> đã hỏi</div>
-          <div>${q.question}</div>
-          ${q.answer ? `<div class="qa-answer"><strong>Admin trả lời:</strong> ${q.answer}</div>` : `<div class="qa-pending">Đang chờ Admin phản hồi...</div>`}
+          <div class="item-meta"><strong>${esc(q.asker)}</strong> đã hỏi</div>
+          <div>${esc(q.question)}</div>
+          ${q.answer ? `<div class="qa-answer"><strong>Admin trả lời:</strong> ${esc(q.answer)}</div>` : `<div class="qa-pending">Đang chờ Admin phản hồi...</div>`}
         </div>
       `).join("");
     }
@@ -922,7 +800,7 @@
 
       const totalPages = Math.max(1, Math.ceil(list.length / perRow));
       const curPage = Math.min(totalPages, Math.floor(st.offset / perRow) + 1);
-      subEl.textContent = `${cfg.subtitle} · Hàng ${curPage}/${totalPages} (${perRow} cuốn/hàng · ${list.length} cuốn)`;
+      subEl.textContent = cfg.subtitle;
       prevBtn.hidden = st.offset <= 0;
       nextBtn.hidden = list.length <= perRow;
       nextBtn.disabled = st.offset >= maxOffset;
@@ -992,70 +870,6 @@
       document.getElementById("qa-composer").classList.remove("open");
     });
 
-    function showAuthView(mode) {
-      document.getElementById("auth-view-login").style.display = mode === "login" ? "block" : "none";
-      document.getElementById("auth-view-register").style.display = mode === "register" ? "block" : "none";
-    }
-
-    function finishAuthLogin(displayName, account) {
-      user = { id: "user_" + account.toLowerCase(), name: displayName, email: account };
-      localStorage.setItem("bn_demo_user", JSON.stringify(user));
-      syncHeader();
-      renderFavBtn();
-      const fn = pendingAuthAction;
-      closeAuthModal();
-      if (typeof fn === "function") fn();
-    }
-
-    document.getElementById("goto-register").addEventListener("click", () => showAuthView("register"));
-    document.getElementById("goto-login").addEventListener("click", () => showAuthView("login"));
-    document.getElementById("close-auth-modal").addEventListener("click", closeAuthModal);
-    document.getElementById("book-auth-backdrop").addEventListener("click", (e) => {
-      if (e.target.id === "book-auth-backdrop") closeAuthModal();
-    });
-
-    document.querySelectorAll("[data-toggle-pass]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const input = document.getElementById(btn.dataset.togglePass);
-        if (input) input.type = input.type === "password" ? "text" : "password";
-      });
-    });
-
-    document.getElementById("btn-forgot-pass").addEventListener("click", () => {
-      alert("Chức năng khôi phục mật khẩu qua Email/SĐT sẽ hoạt động khi nối Supabase.");
-    });
-
-    document.querySelectorAll("[data-social]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        alert(`Đăng nhập nhanh bằng ${btn.dataset.social} sẽ hoạt động khi cấu hình OAuth trên Supabase.`);
-      });
-    });
-
-    document.getElementById("book-login-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const account = document.getElementById("login-account").value.trim();
-      const pass = document.getElementById("login-pass").value;
-      if (!account || !pass) return;
-      const displayName = account.includes("@") ? account.split("@")[0] : account;
-      e.target.reset();
-      finishAuthLogin(displayName, account);
-    });
-
-    document.getElementById("book-register-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const username = document.getElementById("reg-username").value.trim();
-      const account = document.getElementById("reg-account").value.trim();
-      const p1 = document.getElementById("reg-pass").value;
-      const p2 = document.getElementById("reg-pass2").value;
-      if (!username || !account) return;
-      if (p1 !== p2) {
-        alert("Mật khẩu nhập lại chưa khớp!");
-        return;
-      }
-      e.target.reset();
-      finishAuthLogin(username, account);
-    });
-
     document.getElementById("btn-favorite").addEventListener("click", () => {
       requireLogin(() => {
         if (favorites.includes(book.id)) favorites = favorites.filter((id) => id !== book.id);
@@ -1095,7 +909,15 @@
       });
     });
 
-    syncHeader();
+    // Cập nhật nút Yêu thích khi đăng nhập / đăng xuất
+    const refreshUser = () => {
+      user = JSON.parse(localStorage.getItem("bn_demo_user") || "null");
+      renderFavBtn();
+    };
+    window.addEventListener("bn:auth-changed", refreshUser);
+    window.addEventListener("storage", refreshUser);
+
+    window.BOOKS = BOOKS; // để ô tìm sách trên header hoạt động
     renderTOC();
     renderHero();
     renderCommunity();
